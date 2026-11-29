@@ -1478,9 +1478,15 @@ app.patch('/api/admin/drivers/:id/periodic-verification/review',auth,only('ADMIN
  const note=decision==='APPROVED'?(mode==='VEHICLE_ONLY'?'Ադմինի պահանջած մեքենայի 4 արտաքին լուսանկարների ստուգումը հաստատվել է։ Պատվերների հասանելիությունը վերականգնվել է։':'72-ժամյա մեքենայի լուսանկարների և դեմքի սելֆիի ստուգումը հաստատվել է։ Նոր լուսանկարները դարձել են գործող, իսկ նախորդ հաստատված տարբերակները ավտոմատ փոխարինվել են։ Պատվերների հասանելիությունը վերականգնվել է։'):(mode==='VEHICLE_ONLY'?'Մեքենայի նոր լուսանկարները մերժվել են։ Պատճառ՝ ':'72-ժամյա ստուգումը մերժվել է։ Պատճառ՝ ')+reason+'։ Խնդրում ենք կրկին ուղարկել լուսանկարները։';
  const updateData=decision==='APPROVED'?{
   periodicVehicleVerificationStatus:'APPROVED',periodicVehicleVerificationDueAt:dueAt,manualVehicleVerificationRequired:false,periodicVehicleVerificationMode:'FULL',
-  approvedPeriodicVehicleFront:d.periodicVehicleFront,approvedPeriodicVehicleBack:d.periodicVehicleBack,approvedPeriodicVehicleLeft:d.periodicVehicleLeft,approvedPeriodicVehicleRight:d.periodicVehicleRight,approvedPeriodicFaceSelfie:d.periodicFaceSelfie,
+  // Keep only the latest approved exterior set; replacing these columns overwrites the previous images.
+  approvedPeriodicVehicleFront:d.periodicVehicleFront,approvedPeriodicVehicleBack:d.periodicVehicleBack,approvedPeriodicVehicleLeft:d.periodicVehicleLeft,approvedPeriodicVehicleRight:d.periodicVehicleRight,
+  approvedPeriodicFaceSelfie:mode==='FULL'?d.periodicFaceSelfie:d.approvedPeriodicFaceSelfie,
   periodicVehicleFront:null,periodicVehicleBack:null,periodicVehicleLeft:null,periodicVehicleRight:null,periodicFaceSelfie:null
- }:{periodicVehicleVerificationStatus:'REJECTED'};
+ }:{
+  // Rejected uploads are discarded immediately instead of accumulating in storage.
+  periodicVehicleVerificationStatus:'REJECTED',
+  periodicVehicleFront:null,periodicVehicleBack:null,periodicVehicleLeft:null,periodicVehicleRight:null,periodicFaceSelfie:null
+ };
  const user=await prisma.user.update({where:{id:d.id},data:updateData});
  await sendUserNotification(d.id,{title:decision==='APPROVED'?'Պարբերական ստուգումը հաստատված է':'Պարբերական ստուգումը մերժվել է',message:note,type:'PERIODIC_VEHICLE_REVIEW_RESULT'});
  res.json({success:true,user:publicUser(user),message:note});
