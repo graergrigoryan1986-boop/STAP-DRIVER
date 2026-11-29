@@ -86,7 +86,7 @@ function connectRealtime(){
  realtimeSocket.on('driver:balance-updated',data=>{if(currentUser?.role==='DRIVER'&&data?.driverId===currentUser.id&&Number.isFinite(Number(data.balanceAmd))){currentUser.balanceAmd=Number(data.balanceAmd);const amount=$('#driverBalanceAmount');if(amount)amount.textContent=money(currentUser.balanceAmd);refresh();}});
   realtimeSocket.on('order:status-changed',data=>{announceOrderStatus(data);refresh()});
   realtimeSocket.on('order:eta-updated',()=>refresh());
-  realtimeSocket.on('driver:verification-required',()=>refresh());
+  realtimeSocket.on('driver:verification-required',data=>{showLiveNotification({title:'Ադմինը պահանջել է նոր լուսանկարներ',message:data?.manual?'Խնդրում ենք ուղարկել մեքենայի 4 նոր արտաքին լուսանկարները։ Մինչև հաստատումը պատվերները հասանելի չեն։':'Վարորդական ստուգման համար անհրաժեշտ է լրացուցիչ գործողություն։'});refresh()});
   realtimeSocket.on('driver:account-updated',()=>refresh());
   realtimeSocket.on('order:new',data=>{if(currentUser?.role==='DRIVER')announceOrderStatus({...data,status:'OPEN',message:'Նոր պատվեր է հասանելի։'});refresh()});
   realtimeSocket.on('notification:new',data=>{showLiveNotification(data);refresh();if(currentUser?.role==='ADMIN'&&['VEHICLE_PHOTO_REVIEW','PROFILE_PHOTO_REVIEW','PERIODIC_VEHICLE_REVIEW','DRIVER_DOCUMENTS_REVIEW'].includes(data?.type))refreshAdminPhotoReviewNotifications()});
