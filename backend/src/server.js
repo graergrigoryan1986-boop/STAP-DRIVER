@@ -646,7 +646,7 @@ app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHea
   orderCode:await generateUniqueOrderCode(),customerId:customer.id,isUrgent:input.isUrgent,approachFeeAmd,demandCoefficientPercent:demand.demandCoefficientPercent,urgentExtraChargeAmd,demandCoefficientChargeAmd:demandExtraChargeAmd,phonePrimary:input.phone,dispatchMode,serviceId:service?.id||null,serviceCapability:requiredCapability||null,serviceTitle:service?.title||null,serviceRequirements:service?.requirements||service?.description||null,servicePriceAmd,requiredLicenseCategory,
   pickupAddress:route.pickupDistrict+' վարչական շրջան',destinationAddress:route.destinationDistrict+' վարչական շրջան',
   routeDistricts:route.routeDistricts,routeNeighborhoods:[],fareAmd,requiredLicenseCategory:input.requiredLicenseCategory,
-  transmissionType:input.transmissionType,note:input.note,pickupNote:input.pickupNote||null,destinationNote:input.destinationNote||null
+  phoneSecondary:input.phoneSecondary||null,passengerCount:input.passengerCount,transmissionType:input.transmissionType,vehicleFuelType:input.vehicleFuelType,note:input.note,pickupNote:input.pickupNote||null,destinationNote:input.destinationNote||null
  }});
  const guestEvent={id:order.id,isTest:false,pickupAddress:order.pickupAddress,destinationAddress:order.destinationAddress,fareAmd:order.fareAmd,isUrgent:order.isUrgent,approachFeeAmd:order.approachFeeAmd,demandCoefficientPercent:order.demandCoefficientPercent,demandCoefficientChargeAmd:order.demandCoefficientChargeAmd,serviceTitle:order.serviceTitle,createdAt:order.createdAt};
   if(dispatchMode!=='NETWORK')await emitOrderToEligibleDrivers(eligibleDrivers,guestEvent);else await emitNetworkOrderToEligibleDrivers(guestEvent);
