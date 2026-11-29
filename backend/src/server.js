@@ -549,7 +549,7 @@ app.post('/api/orders', auth, only('CUSTOMER'), asyncRoute(async (req, res) => {
     pickupDistrict:z.string().trim().min(2).max(80).optional(),destinationDistrict:z.string().trim().min(2).max(80).optional(),pickupAddress:z.string().trim().min(3).max(300).optional(),destinationAddress:z.string().trim().min(3).max(300).optional(),senderName:z.string().trim().max(120).optional(),senderPhone:z.string().trim().max(30).optional(),recipientPhone:z.string().trim().max(30).optional(),recipientName:z.string().trim().max(120).optional(),parcelAccepted:z.boolean().optional(),
     serviceId:z.string().trim().min(1).max(80).optional(),
     extraChargeAmd:z.number().int().min(0).max(1000000).default(0),isUrgent:z.boolean().default(false),
-    requiredLicenseCategory:z.string().trim().min(1).max(5).default('B'),transmissionType:z.enum(['AUTOMATIC','MANUAL']).default('AUTOMATIC'),vehicleFuelType:z.enum(['PETROL','ELECTRIC','HYBRID']).default('PETROL'),passengerCount:z.number().int().min(1).max(5).default(1),
+    requiredLicenseCategory:z.string().trim().min(1).max(5).default('B'),transmissionType:z.enum(['AUTOMATIC','MANUAL']).default('AUTOMATIC'),vehicleFuelType:z.enum(['PETROL','ELECTRIC','HYBRID']).default('PETROL'),passengerCount:z.number().int().min(1).max(8).default(1),
     note:z.string().max(1000).optional(),pickupNote:z.string().trim().max(500).optional().or(z.literal('')),destinationNote:z.string().trim().max(500).optional().or(z.literal('')),isTest:z.boolean().default(false)
   }).parse(req.body);
   const contentRow=await prisma.siteContent.findUnique({where:{id:'main'}});
