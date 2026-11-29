@@ -2954,3 +2954,25 @@ button,a{min-width:0;max-width:100%;overflow-wrap:anywhere}
  #orderForm .customer-booking-step,.neon-form-group,.customer-wizard-page{padding:13px!important}
  #orderForm button[type=submit],.neon-dispatch-form .neon-create-order{width:100%;min-height:52px}
 }
+
+/* STAP DRIVER approved customer booking luxury layout */
+.customer-luxury-booking{display:grid;gap:18px;padding:14px 0 4px}
+.customer-luxury-group{background:linear-gradient(145deg,#171717,#080808 72%);border:1px solid rgba(224,183,93,.55);border-radius:22px;padding:18px 16px;box-shadow:0 12px 32px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.035)}
+.customer-luxury-group>h4{display:flex;align-items:center;gap:12px;color:#f1ca79;font-size:16px;letter-spacing:.045em;margin:0 0 16px}
+.customer-luxury-group>h4 span{display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#f6d58b,#b98735);color:#17110a;font-weight:900}
+.customer-luxury-group label{display:grid;gap:9px;color:#f0ca7b;font-weight:700;margin:12px 0}
+.customer-luxury-group input:not([type=radio]):not([type=checkbox]),.customer-luxury-group select,.customer-luxury-group textarea{width:100%;min-height:54px;border:1px solid rgba(222,185,111,.55);border-radius:14px;background:linear-gradient(145deg,#252525,#151515);color:#fff;padding:13px 15px;font-size:16px;box-sizing:border-box}
+.customer-luxury-group input::placeholder,.customer-luxury-group textarea::placeholder{color:#aaa}
+.customer-luxury-group .customer-booking-step{background:transparent;border:0;padding:0;margin:0}
+.customer-luxury-group .customer-booking-step h4{display:none}
+.customer-luxury-group .customer-vehicle-options{display:grid;grid-template-columns:1fr;gap:8px}
+.customer-luxury-group .customer-passenger-picker{border:0;padding:0;margin:0}
+.customer-luxury-group .customer-passenger-picker legend{color:#f0ca7b;font-weight:800;margin-bottom:12px}
+.customer-luxury-group .customer-passenger-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.customer-luxury-group .customer-passenger-options label{margin:0}
+.customer-luxury-group .customer-passenger-options span{display:grid;place-items:center;min-height:46px;border:1px solid #b98d43;border-radius:12px;background:#171717;color:#f5d48d}
+.customer-luxury-group .customer-passenger-options input:checked+span{background:linear-gradient(145deg,#f4d58d,#bd8d3d);color:#17110a}
+.customer-luxury-group .customer-contact-fields{display:grid;gap:6px}
+.customer-luxury-group .customer-contact-fields h4{color:#f0ca7b;margin:4px 0}
+.customer-luxury-submit{width:100%;min-height:64px;margin-top:6px;border:1px solid #f3d48a!important;border-radius:18px!important;background:linear-gradient(110deg,#f5d58c,#c28f3e)!important;color:#15110b!important;font-weight:900!important;font-size:18px!important;box-shadow:0 8px 26px rgba(190,139,55,.25)}
+@media(max-width:520px){.customer-luxury-group{padding:15px 13px;border-radius:18px}.customer-luxury-group>h4{font-size:14px}.customer-luxury-group .customer-passenger-options{grid-template-columns:repeat(4,minmax(0,1fr))}}
