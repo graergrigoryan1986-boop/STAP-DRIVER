@@ -744,9 +744,7 @@ async function customerView(){
      <label class="customer-urgent-choice"><input type="checkbox" name="isUrgent"> Շտապ պատվեր (լրացուցիչ 2,500 ֏)</label>
     </section>
     <label>Վերցնելու հասցե<input name="pickupAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
-    <label class="route-note-field">Մեկնարկի վայրի լրացուցիչ նշում<textarea name="pickupNote" rows="2" maxlength="500" placeholder="Ըստ ցանկության"></textarea></label>
     <label>Նպատակակետի հասցե<input name="destinationAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
-    <label class="route-note-field">Վերջնակետի վայրի լրացուցիչ նշում<textarea name="destinationNote" rows="2" maxlength="500" placeholder="Ըստ ցանկության"></textarea></label>
     <label class="route-note-field general-order-note">Ընդհանուր լրացուցիչ նշումներ<textarea name="note" rows="2" maxlength="1000" placeholder="Օրինակ՝ X ռեստորանի հետին մուտք, զանգահարել ժամանելիս, հատուկ պայմաններ"></textarea></label>
     <section class="premium-delivery-fields" id="premiumDeliveryFields" hidden>
      <div class="premium-delivery-heading"><span>STAP DRIVER · DELIVERY</span><h4>ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ</h4><strong>5,000 ֏ · ԱՄԲՈՂՋ ԵՐԵՎԱՆՈՒՄ</strong><p>Ապահով և վստահելի առաքում՝ ֆիքսված գործընկերների կողմից։</p></div>
@@ -764,7 +762,6 @@ async function customerView(){
      </div>
      <label class="delivery-parcel-weight">Առաքանու քաշը (կգ, առավելագույնը՝ 10 կգ)<input name="parcelWeightKg" type="number" min="0.1" max="10" step="0.1" required placeholder="Օրինակ՝ 2.5"></label><div class="delivery-consent-panel"><strong class="delivery-consent-title">ՊԱՐՏԱԴԻՐ ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ ԵՎ ՀԱՄԱՁԱՅՆՈՒԹՅՈՒՆ</strong><p><b>Ծառայության արժեք՝ 5,000 ֏</b> (շտապ պատվերի դեպքում՝ լրացուցիչ 2,500 ֏)։</p><p>Առաքանին չպետք է գերազանցի 10 կգ-ը։ Այն պետք է լինի բաց, տեսանելի և ստուգելի, թափանցիկ, չկոտրվող ու չփչացող։</p><p>Առաքումն իրականացվում է STAP DRIVER-ի ֆիքսված գործընկերների կողմից։ Ուղարկողի և ստացողի հասցեներն ու հեռախոսահամարները լրացվում են առանձին։ Պատվերը հրապարակվում է վարորդների ընդհանուր ցանցում։</p><label class="parcel-acceptance delivery-consent-check"><input type="checkbox" name="parcelAccepted" required><span>Կարդացել և հասկացել եմ վերոնշյալ տեղեկությունը, հաստատում եմ, որ առաքանին չի գերազանցում 10 կգ-ը և համապատասխանում է նշված պայմաններին և համաձայն եմ առաքման պայմաններին։ <b>(Պարտադիր է պատվերը ուղարկելու համար)</b></span></label></div>
     </section>
-    <label class="fare-field"><span>Լրացուցիչ հավելավճար՝ դրամով</span><input name="extraChargeAmd" type="number" min="0" max="1000000" step="100" value="0"></label>
     <label class="fare-field"><span>Վերջնական ուղեվարձ՝ դրամով</span><input name="fareAmd" type="number" readonly required></label>
     <p class="fare-breakdown" data-fare-breakdown></p><p class="route-preview" data-route-preview>Ընտրեք վարչական շրջանները՝ գինը հաշվարկելու համար։</p>
     <label>Պահանջվող վարորդական կարգ<select name="requiredLicenseCategory"><option>B</option><option>A</option><option>A1</option><option>B1</option><option>C1</option><option>C</option><option>D1</option><option>D</option><option>BE</option><option>C1E</option><option>CE</option><option>D1E</option><option>DE</option><option>AM</option><option>T</option></select></label>
@@ -886,11 +883,8 @@ async function customerView(){
    const vehicle=form.querySelector('.customer-vehicle-options');
    const license=form.querySelector('[name="requiredLicenseCategory"]')?.closest('label');
    const pickup=form.querySelector('label:has([name="pickupAddress"])');
-   const pickupNote=form.querySelector('[name="pickupNote"]')?.closest('label');
    const destination=form.querySelector('label:has([name="destinationAddress"])');
-   const destinationNote=form.querySelector('[name="destinationNote"]')?.closest('label');
    const delivery=form.querySelector('#premiumDeliveryFields');
-   const fareExtras=form.querySelector('[name="extraChargeAmd"]')?.closest('label');
    const fare=form.querySelector('[name="fareAmd"]')?.closest('label');
    const breakdown=form.querySelector('[data-fare-breakdown]');
    const routePreview=form.querySelector('[data-route-preview]');
@@ -902,11 +896,10 @@ async function customerView(){
    // Ծառայությունն արդեն ընտրվել է նախորդ էկրանին․ պատվերի քայլերում այն կրկին չենք ցուցադրում։
    if(service)service.hidden=true;
    if(details)details.hidden=true;
-   [pickupNote,destinationNote].forEach(node=>node?.remove());
    const steps=[
     {title:'ՔԱՅԼ 1 · ՊԱՏՎԵՐԻ ԺԱՄԱՆԱԿԸ',nodes:[time]},
     {title:'ՔԱՅԼ 2 · ՄԵՔԵՆԱ ԵՎ ՀԱՍՑԵՆԵՐ',nodes:[vehicle,license,pickup,destination,delivery]},
-    {title:'ՔԱՅԼ 3 · ԳԻՆ ԵՎ ՀԱՍՏԱՏՈՒՄ',nodes:[fareExtras,fare,breakdown,routePreview,passengers,note]}
+    {title:'ՔԱՅԼ 3 · ԳԻՆ ԵՎ ՀԱՍՏԱՏՈՒՄ',nodes:[fare,breakdown,routePreview,passengers,note]}
    ];
    const panels=[];
    steps.forEach((step,index)=>{
@@ -1019,7 +1012,7 @@ function renderOrders(root,orders,kind){
   const routeDistrictInfo=(o.routeDistricts?.length?'<div class="driver-order-fact driver-order-note"><span>🗺️ Սակագնի հաշվարկ՝ վարչական շրջանների քարտեզով</span><strong>'+esc(o.routeDistricts.join(' → '))+'</strong><small>Երթուղին անցնում է '+new Set(o.routeDistricts).size+' տարբեր վարչական շրջանով</small></div>':'')+(o.routeDistanceMeters?'<div class="driver-order-fact"><span>Հեռավորություն</span><strong>'+(o.routeDistanceMeters/1000).toFixed(1)+' կմ</strong></div>':'');
   const districtMap=(kind==='mine'&&currentUser.role==='DRIVER'&&['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(o.status)&&o.routeDistricts?.length)?'<section class="driver-district-mini-map"><div class="driver-district-map-heading"><strong>🗺️ ՊԱՏՎԵՐԻ ՎԱՐՉԱԿԱՆ ՇՐՋԱՆՆԵՐ</strong><small>Միայն այս պատվերի շրջանը / շրջանները</small></div><div class="driver-district-map-grid">'+[...new Set(o.routeDistricts)].map((district,i)=>'<span class="driver-district-map-tile active"><i>'+(i+1)+'</i>'+esc(district)+'</span>').join('')+'</div><div class="driver-district-map-route">'+esc([...new Set(o.routeDistricts)].join(' → '))+'</div></section>':'';
   const urgentInfo=o.isUrgent?'<div class="urgent-order-badge">⚡ ՇՏԱՊ · ՀԵՆՑ ՀԻՄԱ · Վարորդին հասանելի շտապ հավելավճար՝ '+money(o.urgentExtraChargeAmd||2500)+'</div>':'';
-  const serviceInfo=o.serviceId==='premium-delivery'?'<div class="delivery-order-badge">📦 ԱՌԱՔՄԱՆ ՊԱՏՎԵՐ · '+esc(o.serviceTitle||'Առաքում')+'</div>':o.serviceTitle?'<div class="driver-service-order-info driver-service-compact"><span>ԾԱՌԱՅՈՒԹՅՈՒՆ</span><strong>'+esc(o.serviceTitle)+'</strong>'+(o.servicePriceAmd?'<b>+'+money(o.servicePriceAmd)+'</b>':'')+'</div>':'';const details=serviceInfo+urgentInfo+districtMap+routeDistrictInfo+'<div class="driver-order-route"><div class="driver-route-point pickup"><span>🟢</span><div><small>ՄԵԿՆԱՐԿԻ ՎԱՅՐ</small><strong>'+esc(o.pickupAddress)+'</strong>'+(o.pickupNote?'<small class="route-point-note">📝 '+esc(o.pickupNote)+'</small>':'')+'</div></div><div class="driver-route-line"></div><div class="driver-route-point destination"><span>🏁</span><div><small>ՆՊԱՏԱԿԱԿԵՏ</small><strong>'+esc(o.destinationAddress)+'</strong>'+(o.destinationNote?'<small class="route-point-note">📝 '+esc(o.destinationNote)+'</small>':'')+'</div></div></div>' +(o.note?'<div class="driver-order-fact driver-order-note driver-general-order-note"><span>📝 Ընդհանուր լրացուցիչ նշումներ</span><strong>'+esc(o.note)+'</strong></div>':'') +(o.intermediateCommunities?.length?'<div class="driver-order-fact driver-order-note"><span>📍 Միջանկյալ համայնքներ</span><strong>'+esc(o.intermediateCommunities.join(' · '))+'</strong></div>':'');
+  const serviceInfo=o.serviceId==='premium-delivery'?'<div class="delivery-order-badge">📦 ԱՌԱՔՄԱՆ ՊԱՏՎԵՐ · '+esc(o.serviceTitle||'Առաքում')+'</div>':o.serviceTitle?'<div class="driver-service-order-info driver-service-compact"><span>ԾԱՌԱՅՈՒԹՅՈՒՆ</span><strong>'+esc(o.serviceTitle)+'</strong>'+(o.servicePriceAmd?'<b>+'+money(o.servicePriceAmd)+'</b>':'')+'</div>':'';const orderVehicleInfo=(o.serviceId!=='premium-delivery'&&(o.transmissionType||o.vehicleFuelType))?'<div class="customer-order-vehicle-choice"><strong>🚘 ՄԵՔԵՆԱՅԻ ՊԱՀԱՆՋՆԵՐ</strong><span>Փոխանցման տուփ՝ '+(o.transmissionType==='MANUAL'?'Մեխանիկական':'Ավտոմատ')+'</span><span>Շարժիչ՝ '+({PETROL:'Բենզին',ELECTRIC:'Էլեկտրական',HYBRID:'Հիբրիդ'}[o.vehicleFuelType]||'Նշված չէ')+'</span></div>':'';const details=serviceInfo+orderVehicleInfo+urgentInfo+districtMap+routeDistrictInfo+'<div class="driver-order-route"><div class="driver-route-point pickup"><span>🟢</span><div><small>ՄԵԿՆԱՐԿԻ ՎԱՅՐ</small><strong>'+esc(o.pickupAddress)+'</strong>'+(o.pickupNote?'<small class="route-point-note">📝 '+esc(o.pickupNote)+'</small>':'')+'</div></div><div class="driver-route-line"></div><div class="driver-route-point destination"><span>🏁</span><div><small>ՆՊԱՏԱԿԱԿԵՏ</small><strong>'+esc(o.destinationAddress)+'</strong>'+(o.destinationNote?'<small class="route-point-note">📝 '+esc(o.destinationNote)+'</small>':'')+'</div></div></div>' +(o.note?'<div class="driver-order-fact driver-order-note driver-general-order-note"><span>📝 Ընդհանուր լրացուցիչ նշումներ</span><strong>'+esc(o.note)+'</strong></div>':'') +(o.intermediateCommunities?.length?'<div class="driver-order-fact driver-order-note"><span>📍 Միջանկյալ համայնքներ</span><strong>'+esc(o.intermediateCommunities.join(' · '))+'</strong></div>':'');
   const inspection=o.serviceId!=='premium-delivery'&&o.vehicleInspectionPassed?'<div class="driver-inspection-confirmed">✓ Մեքենան ստուգված է և համապատասխանում է ծառայության պահանջներին</div>':'';
   const feedback=o.driverFeedbackTags?.length?'<div class="driver-order-fact driver-order-note"><span>📝 Վարորդի նշումները</span><strong>'+esc(o.driverFeedbackTags.join(' · '))+(o.driverFeedbackComment?' — '+esc(o.driverFeedbackComment):'')+'</strong></div>':'';
   const nextOrderFlag=kind==='mine'&&index===0?'<div class="driver-next-order-label">★ ՀԱՋՈՐԴ ԿԱՏԱՐՎՈՂ ՊԱՏՎԵՐ · ՄԱՆՐԱՄԱՍՆԵՐԸ ՄԻՇՏ ՏԵՍԱՆԵԼԻ ԵՆ</div>':'';
