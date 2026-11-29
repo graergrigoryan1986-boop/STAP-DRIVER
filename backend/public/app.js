@@ -40,6 +40,15 @@ function playUrgentSelectionTone(){
   });
  }catch(error){console.warn('Urgent selection sound unavailable',error)}
 }
+function showLiveNotification(data){
+ const title=String(data?.title||'Նոր ծանուցում'),detail=String(data?.message||'');
+ let toast=document.getElementById('orderStatusLiveToast');
+ if(!toast){toast=document.createElement('aside');toast.id='orderStatusLiveToast';toast.className='order-status-live-toast';toast.setAttribute('role','alert');toast.setAttribute('aria-live','assertive');document.body.appendChild(toast)}
+ toast.innerHTML='<strong></strong><span></span>';
+ toast.querySelector('strong').textContent=title;toast.querySelector('span').textContent=detail;
+ toast.classList.add('visible');clearTimeout(toast._hideTimer);toast._hideTimer=setTimeout(()=>toast.classList.remove('visible'),10000);
+ try{playUrgentSelectionTone()}catch(_){}
+}
 function announceOrderStatus(data){
  const labels={OPEN:'Նոր պատվեր',ACCEPTED:'Վարորդն ընդունել է պատվերը',ARRIVED:'Վարորդը տեղում է',IN_PROGRESS:'Ուղևորությունը սկսվել է',COMPLETED:'Պատվերն ավարտվել է',CANCELLED:'Պատվերը չեղարկվել է'};
  const label=labels[data?.status]||'Պատվերի կարգավիճակը փոխվել է';
@@ -59,22 +68,32 @@ function connectRealtime(){
  if(realtimeSocket)realtimeSocket.disconnect();
  realtimeSocket=window.io({auth:{token},transports:['websocket','polling']});
  const refresh=()=>{
-  // Never rebuild an active page because of a realtime event. This preserves
-  // open menus, panels, completed-order views, photo viewers and touch state.
-  // Dedicated order polling updates list contents without replacing the screen.
-  return;
+  if(!currentUser||!token)return;
+  if(realtimeRefreshTimer)clearTimeout(realtimeRefreshTimer);
+  realtimeRefreshTimer=setTimeout(async()=>{
+   realtimeRefreshTimer=null;
+   try{
+    if(currentUser.role==='DRIVER'){
+     const me=await api('/api/me');currentUser=me.user;await driverView();
+    }else if(currentUser.role==='ADMIN'){
+     await adminView();
+    }else if(currentUser.role==='CUSTOMER'){
+     await customerView();
+    }
+   }catch(error){console.warn('STAP live data refresh failed:',error.message)}
+  },300);
  };
  realtimeSocket.on('driver:balance-updated',data=>{if(currentUser?.role==='DRIVER'&&data?.driverId===currentUser.id&&Number.isFinite(Number(data.balanceAmd))){currentUser.balanceAmd=Number(data.balanceAmd);const amount=$('#driverBalanceAmount');if(amount)amount.textContent=money(currentUser.balanceAmd);}});
   realtimeSocket.on('order:status-changed',data=>{announceOrderStatus(data);refresh()});
   realtimeSocket.on('order:eta-updated',()=>refresh());
-  realtimeSocket.on('driver:verification-required',async()=>{if(currentUser?.role!=='DRIVER')return;try{const data=await api('/api/me');currentUser=data.user;await driverView()}catch(error){console.warn('Driver verification refresh failed:',error.message)}});
+  realtimeSocket.on('driver:verification-required',()=>refresh());
+  realtimeSocket.on('driver:account-updated',()=>refresh());
   realtimeSocket.on('order:new',data=>{if(currentUser?.role==='DRIVER')announceOrderStatus({...data,status:'OPEN',message:'Նոր պատվեր է հասանելի։'});refresh()});
-  ['order:cancelled','order:accepted','order:fare-updated','order:completed','notification:new','site-content:updated'].forEach(eventName=>realtimeSocket.on(eventName,refresh));
+  realtimeSocket.on('notification:new',data=>{showLiveNotification(data);refresh();if(currentUser?.role==='ADMIN'&&['VEHICLE_PHOTO_REVIEW','PROFILE_PHOTO_REVIEW','PERIODIC_VEHICLE_REVIEW','DRIVER_DOCUMENTS_REVIEW'].includes(data?.type))refreshAdminPhotoReviewNotifications()});
+  ['order:cancelled','order:accepted','order:fare-updated','order:completed','site-content:updated'].forEach(eventName=>realtimeSocket.on(eventName,refresh));
+  realtimeSocket.on('connect',()=>{refresh()});
   if(realtimeFallbackTimer)clearInterval(realtimeFallbackTimer);
   realtimeFallbackTimer=setInterval(()=>{if(!realtimeSocket?.connected)refresh()},5000);
-  // Socket reconnects must not reset the user's current screen.
-
- realtimeSocket.on('notification:new',data=>{if(currentUser?.role==='ADMIN'&&['VEHICLE_PHOTO_REVIEW','PROFILE_PHOTO_REVIEW','PERIODIC_VEHICLE_REVIEW','DRIVER_DOCUMENTS_REVIEW'].includes(data?.type))refreshAdminPhotoReviewNotifications()});
  realtimeSocket.on('rating:updated',()=>{if(currentUser?.role==='ADMIN'){if($('#adminCustomersPanel'))loadAdminCustomers();const ratingsTab=$('#dashboard [data-admin-tab="ratings"]');if(ratingsTab?.classList.contains('active'))ratingsTab.click();}});
  realtimeSocket.on('connect_error',error=>console.warn('STAP live connection:',error.message));
 }
