@@ -881,13 +881,12 @@ async function customerView(){
   <section class="customer-panel customer-step-panel" data-customer-content="booking" hidden>
    <div class="customer-panel-head"><h3>Պատվերի տվյալներ</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
    <form id="orderForm">
-    <label class="fare-field service-select-field"><span>Ընտրեք ծառայությունը</span><select name="serviceId" ${publishedServices.length?"required":""}><option value="">${publishedServices.length?"Ընտրեք ծառայությունը":"Ստանդարտ ուղևորափոխադրում"}</option>${publishedServices.map(item=>'<option value="'+esc(item.id)+'" data-price="'+Number(item.priceAmd||0)+'" data-dispatch="'+esc(item.dispatchMode||'NETWORK')+'" data-capability="'+esc(item.requiredCapability||'')+'" data-requirement="'+esc(item.requirements||item.description||'')+'" data-extra-info="'+esc(item.extraInfo||'')+'">'+esc(item.title)+' · '+money(item.priceAmd||0)+'</option>').join('')}</select></label>
-    <div id="customerServiceDetails" class="customer-service-details" hidden></div>
+    <input type="hidden" name="serviceId" value="">
     <section class="customer-booking-step customer-booking-time" id="customerBookingTime">
      <h4>01 · ՊԱՏՎԵՐԻ ԺԱՄԱՆԱԿԸ</h4>
      <label>Ե՞րբ է անհրաժեշտ ծառայությունը<select name="scheduleType"><option value="NOW">Հիմա</option><option value="SCHEDULED">Նախնական ամրագրում</option></select></label>
      <label id="customerScheduledAtField" hidden>Ընտրեք օրը և ժամը<input name="scheduledAtLocal" type="datetime-local" min="${new Date().toISOString().slice(0,16)}" disabled></label>
-     <label class="customer-urgent-choice"><input type="checkbox" name="isUrgent"> Շտապ պատվեր</label>
+     
     </section>
     <label>Վերցնելու հասցե<input name="pickupAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
     <label>Նպատակակետի հասցե<input name="destinationAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
@@ -910,14 +909,15 @@ async function customerView(){
     </section>
     <input name="fareAmd" type="hidden" readonly required>
     
-    <label>Պահանջվող վարորդական կարգ<select name="requiredLicenseCategory"><option>B</option><option>A</option><option>A1</option><option>B1</option><option>C1</option><option>C</option><option>D1</option><option>D</option><option>BE</option><option>C1E</option><option>CE</option><option>D1E</option><option>DE</option><option>AM</option><option>T</option></select></label>
+    
     <div class="customer-vehicle-options"><label class="customer-choice-field"><span>Փոխանցման տուփ</span><select name="transmissionType"><option value="AUTOMATIC">Ավտոմատ</option><option value="MANUAL">Մեխանիկական</option></select></label><label class="customer-choice-field"><span>⛽ ՇԱՐԺԻՉԻ ՏԵՍԱԿ</span><select name="vehicleFuelType"><option value="PETROL">⛽ Բենզին</option><option value="ELECTRIC">⚡ Էլեկտրո</option><option value="HYBRID">♻️ Հիբրիդ</option></select></label></div>
+    <section class="customer-contact-fields"><h4>ԿԱՊԻ ՏՎՅԱԼՆԵՐ</h4><label>Հեռախոսահամար<input name="phonePrimary" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+374 XX XXX XXX" value="${esc(currentUser.phone||'')}"></label><label>Լրացուցիչ հեռախոսահամար (ըստ ցանկության)<input name="phoneSecondary" type="tel" inputmode="tel" placeholder="+374 XX XXX XXX"></label></section>
     <fieldset class="customer-passenger-picker"><legend>👥 ՈՒՂԵՎՈՐՆԵՐԻ ՔԱՆԱԿԸ</legend><div class="customer-passenger-options"><label><input type="radio" name="passengerCount" value="1" checked><span>1</span></label><label><input type="radio" name="passengerCount" value="2" ><span>2</span></label><label><input type="radio" name="passengerCount" value="3" ><span>3</span></label><label><input type="radio" name="passengerCount" value="4" ><span>4</span></label><label><input type="radio" name="passengerCount" value="5" ><span>5</span></label><label><input type="radio" name="passengerCount" value="6"><span>6</span></label><label><input type="radio" name="passengerCount" value="7"><span>7</span></label><label><input type="radio" name="passengerCount" value="8"><span>8</span></label></div></fieldset>
-    <button class="primary" type="submit">Պատվիրել մեքենա</button>
+    <button class="primary customer-luxury-submit" type="submit">Հաստատել պատվերը</button>
    </form>
   </section>
-  <section class="customer-panel customer-step-panel" data-customer-content="rules" hidden><div class="customer-panel-head"><h3>Ծառայության կանոնները</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">Պատվերը ձևակերպելուց առաջ ընտրեք գործող սակագինը և ծանոթացեք դրա պայմաններին։ Տրամադրեք ճշգրիտ մեկնարկային ու վերջնակետային վարչական շրջանները, հասցեները և կապի տվյալները։ Վերջնական արժեքը հաստատվում է մինչև պատվերի ուղարկումը։</div></section>
-  <section class="customer-panel customer-step-panel" data-customer-content="requirements" hidden><div class="customer-panel-head"><h3>Պարտադիր պահանջներ</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy" id="customerRequirementsCopy">Պարտադիր դաշտերը կախված են նախապես ընտրված ծառայությունից։ Առաքման դեպքում լրացրեք ուղարկողի և ստացողի անունները, հեռախոսահամարները, հասցեները, առաքանու քաշը՝ առավելագույնը 10 կգ, և հաստատեք առաքման պայմանները։ Սթափ վարորդի ծառայության դեպքում լրացրեք վարչական շրջանները, հասցեները և ուղևորների տվյալները։</div></section>
+  <section class="customer-panel customer-step-panel" data-customer-content="rules" hidden><div class="customer-panel-head"><h3>Ծառայության կանոնները</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">Լրացրեք պատվերի ժամը, մեքենայի տվյալները, մեկնարկի և նշանակման հասցեները, ուղևորների քանակն ու կապի տվյալները։</div></section>
+  <section class="customer-panel customer-step-panel" data-customer-content="requirements" hidden><div class="customer-panel-head"><h3>Պարտադիր պահանջներ</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy" id="customerRequirementsCopy">Պատվերը հաստատելու համար անհրաժեշտ են ճշգրիտ հասցեներ, գործող հեռախոսահամար և ուղևորների քանակ։</div></section>
   <section class="customer-panel customer-step-panel" data-customer-content="legal" hidden><div class="customer-panel-head"><h3>Իրավական ակտեր</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">STAP DRIVER-ը պատվերների կազմակերպման հարթակ է։ Պատվերի ուղարկմամբ հաճախորդը հաստատում է, որ ներկայացված տվյալները ճիշտ են և ծանոթացել է ընտրված ծառայության պայմաններին։</div></section>
   <section class="customer-panel customer-step-panel" data-customer-content="privacy" hidden><div class="customer-panel-head"><h3>Գաղտնիության քաղաքականություն</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">Պատվերի կատարման համար տրամադրված տվյալներն օգտագործվում են պատվերի կազմակերպման, կապի և ծառայության մատուցման նպատակով։ Խնդրում ենք տրամադրել միայն անհրաժեշտ և ճշգրիտ տեղեկություններ։</div></section>
   <section class="customer-panel customer-step-panel" data-customer-content="about" hidden><div class="customer-panel-head"><h3>Մեր մասին</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">STAP DRIVER · Սթափ վարորդի և ուղևորափոխադրման ծառայությունների պատվերների կազմակերպման հարթակ Երևանում։</div></section>
@@ -978,7 +978,11 @@ async function customerView(){
   if(bookingForm){const chosenService=bookingForm.querySelector('[name="serviceId"]');if(chosenService){chosenService.hidden=true;chosenService.style.display='none';}const serviceDetails=$('#customerServiceDetails');if(serviceDetails){serviceDetails.hidden=true;serviceDetails.style.display='none';}}
   bookingPanel?.scrollIntoView({behavior:'smooth',block:'start'});
  };
- document.querySelectorAll('[data-customer-panel]').forEach(button=>button.addEventListener('click',()=>toggleCustomerPanel(button.dataset.customerPanel)));
+ document.querySelectorAll('[data-customer-panel]').forEach(button=>button.addEventListener('click',()=>{
+  const key=button.dataset.customerPanel;
+  if(key==='new'){document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=panel.dataset.customerContent!=='booking';panel.style.display=panel.dataset.customerContent==='booking'?'':'none'});document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.toggle('active',item===button));$('[data-customer-content="booking"]')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  toggleCustomerPanel(key);
+ }));
  document.querySelectorAll('[data-customer-close]').forEach(button=>button.addEventListener('click',()=>{
   document.querySelectorAll('[data-customer-content]').forEach(panel=>panel.hidden=true);
   document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.remove('active'));
@@ -1010,7 +1014,7 @@ async function customerView(){
   const scheduleSelect=customerBookingForm.querySelector('[name="scheduleType"]');
   const scheduleField=$('#customerScheduledAtField');
   const scheduleDate=customerBookingForm.querySelector('[name="scheduledAtLocal"]');
-  const urgentField=customerBookingForm.querySelector('[name="isUrgent"]');
+  const urgentField=null;
   const syncSchedule=()=>{
    const scheduled=scheduleSelect?.value==='SCHEDULED';
    if(scheduleField)scheduleField.hidden=!scheduled;
@@ -1027,77 +1031,18 @@ async function customerView(){
   scheduleDate?.addEventListener('input',syncSchedule);
   scheduleDate?.addEventListener('change',syncSchedule);
   syncSchedule();
-  const buildCustomerBookingWizard=()=>{
-   const form=customerBookingForm;
-   if(form.querySelector('#customerBookingWizard'))return;
-   const service=form.querySelector('.service-select-field');
-   const details=form.querySelector('#customerServiceDetails');
-   const time=form.querySelector('#customerBookingTime');
-   const vehicle=form.querySelector('.customer-vehicle-options');
-   const license=form.querySelector('[name="requiredLicenseCategory"]')?.closest('label');
-   const pickup=form.querySelector('label:has([name="pickupAddress"])');
-   const destination=form.querySelector('label:has([name="destinationAddress"])');
-   const delivery=form.querySelector('#premiumDeliveryFields');
-   const fare=form.querySelector('[name="fareAmd"]')?.closest('label');
-   const breakdown=form.querySelector('[data-fare-breakdown]');
-   const routePreview=form.querySelector('[data-route-preview]');
-   const passengers=form.querySelector('.customer-passenger-picker');
-   const note=form.querySelector('[name="note"]')?.closest('label');
-   // Մնում է միայն մեկ ընդհանուր լրացուցիչ նշումների դաշտ։
-   ['pickupNote','destinationNote'].forEach(name=>{const field=form.querySelector('[name="'+name+'"]');const wrap=field?.closest('label')||field;if(wrap)wrap.remove();});
-   const submit=form.querySelector('button[type="submit"]');
-   const wizard=document.createElement('div');wizard.id='customerBookingWizard';wizard.className='customer-booking-wizard';
-   const progress=document.createElement('div');progress.className='customer-wizard-progress';progress.setAttribute('aria-label','Պատվերի լրացման քայլերը');
-   // Ծառայությունն արդեն ընտրվել է նախորդ էկրանին․ պատվերի քայլերում այն կրկին չենք ցուցադրում։
-   if(service){service.hidden=true;service.style.display='none';service.setAttribute('aria-hidden','true');}
-   if(details){details.hidden=true;details.style.display='none';details.setAttribute('aria-hidden','true');}
-   // The selected service remains only as a form value; never reopen the service catalogue during booking.
-   form.querySelectorAll('[data-customer-content="new"],[data-customer-content="tariff-details"]').forEach(panel=>{panel.hidden=true;panel.style.display='none';});
-   // Ծառայության ընտրությունը մնում է միայն «Նոր պատվեր» սկզբնական էկրանին։
-   const steps=[
-    {title:'ՔԱՅԼ 1 · ՊԱՏՎԵՐԻ ԺԱՄԱՆԱԿԸ',nodes:[time]},
-    {title:'ՔԱՅԼ 2 · ՄԵՔԵՆԱ ԵՎ ՀԱՍՑԵՆԵՐ',nodes:[vehicle,license,pickup,destination,delivery]},
-    {title:'ՔԱՅԼ 3 · ԳԻՆ ԵՎ ՀԱՍՏԱՏՈՒՄ',nodes:[fare,breakdown,routePreview,passengers,note]}
-   ];
-   const panels=[];
-   steps.forEach((step,index)=>{
-    const panel=document.createElement('section');panel.className='customer-wizard-page';panel.dataset.wizardStep=String(index);panel.hidden=index!==0;
-    const heading=document.createElement('h4');heading.className='customer-wizard-heading';heading.textContent=step.title;panel.appendChild(heading);
-    step.nodes.forEach(node=>{if(node&&node.parentElement===form)panel.appendChild(node);});
-    const nav=document.createElement('div');nav.className='customer-wizard-nav';
-    if(index>0){const back=document.createElement('button');back.type='button';back.className='customer-wizard-back';back.textContent='← Նախորդ էջ';back.dataset.wizardBack='';nav.appendChild(back);}
-    if(index<steps.length-1){const next=document.createElement('button');next.type='button';next.className='primary customer-wizard-next';next.textContent='Հաստատել և հաջորդ էջ →';next.dataset.wizardNext='';nav.appendChild(next);}
-    else if(submit){submit.textContent='ՀԱՍՏԱՏԵԼ ԵՎ ՊԱՏՎԻՐԵԼ';nav.appendChild(submit);}
-    panel.appendChild(nav);panels.push(panel);wizard.appendChild(panel);
-    const dot=document.createElement('span');dot.className='customer-wizard-dot';dot.textContent=String(index+1);dot.title=step.title;progress.appendChild(dot);
-   });
-   form.insertBefore(wizard,form.firstChild);
-   wizard.insertBefore(progress,wizard.firstChild);
-   let current=0;
-   const showStep=(index)=>{
-    current=Math.max(0,Math.min(panels.length-1,index));
-    panels.forEach((panel,i)=>panel.hidden=i!==current);
-    [...progress.children].forEach((dot,i)=>{dot.classList.toggle('active',i===current);dot.classList.toggle('completed',i<current);});
-    const pageHeading=panels[current].querySelector('.customer-wizard-heading');
-    if(pageHeading)pageHeading.setAttribute('aria-live','polite');
-    wizard.scrollIntoView({behavior:'smooth',block:'start'});
-   };
-   const validatePage=(panel)=>{
-    const fields=[...panel.querySelectorAll('input,select,textarea')].filter(el=>!el.disabled&&!el.closest('[hidden]')&&el.type!=='button'&&el.type!=='submit');
-    for(const field of fields){if(!field.checkValidity()){field.reportValidity();field.focus();return false;}}
-    return true;
-   };
-   wizard.addEventListener('click',event=>{
-    const next=event.target.closest('[data-wizard-next]'),back=event.target.closest('[data-wizard-back]');
-    if(next){if(validatePage(panels[current]))showStep(current+1);}
-    if(back)showStep(current-1);
-   });
-   form.noValidate=true;
-   form._validateBookingWizard=()=>{
-    for(let i=0;i<panels.length;i++){if(!validatePage(panels[i])){showStep(i);return false;}}
-    return true;
-   };
-   showStep(0);
+const buildCustomerBookingWizard=()=>{
+   const form=customerBookingForm;if(form.querySelector('#customerBookingWizard'))return;
+   form.querySelector('.service-select-field')?.remove();form.querySelector('#customerServiceDetails')?.remove();
+   form.querySelector('#premiumDeliveryFields')?.remove();
+   const fare=form.querySelector('[name="fareAmd"]');if(fare)fare.value='0';
+   const time=form.querySelector('#customerBookingTime'),vehicle=form.querySelector('.customer-vehicle-options');
+   const pickup=form.querySelector('label:has([name="pickupAddress"])'),destination=form.querySelector('label:has([name="destinationAddress"])');
+   const note=form.querySelector('[name="note"]')?.closest('label'),contact=form.querySelector('.customer-contact-fields'),passengers=form.querySelector('.customer-passenger-picker'),submit=form.querySelector('button[type="submit"]');
+   const groups=[['01','ԺԱՄԱՆԱԿԱՑՈՒՅՑ',[time]],['02','ՄԵՔԵՆԱ ԵՎ ՓՈԽԱՆՑՄԱՆ ՏՈՒՓ',[vehicle]],['03','ՄԵԿՆԱՐԿԻ ԵՎ ՆՇԱՆԱԿՄԱՆ ՀԱՍՑԵՆԵՐ',[pickup,destination,note]],['04','ՈՒՂԵՎՈՐՆԵՐ ԵՎ ԿԱՊ',[passengers,contact]]];
+   const wizard=document.createElement('div');wizard.id='customerBookingWizard';wizard.className='customer-booking-wizard customer-luxury-booking';
+   groups.forEach(([num,title,nodes])=>{const section=document.createElement('section');section.className='customer-luxury-group';const h=document.createElement('h4');h.innerHTML='<span>'+num+'</span>'+title;section.appendChild(h);nodes.forEach(node=>{if(node&&node.parentElement===form)section.appendChild(node)});wizard.appendChild(section)});
+   if(submit)wizard.appendChild(submit);form.insertBefore(wizard,form.firstChild);
   };
   buildCustomerBookingWizard();
  }
@@ -1108,18 +1053,18 @@ async function customerView(){
   const submitButton=bookingForm.querySelector('button[type="submit"]'),originalButtonText=submitButton?.textContent||'';
   if(submitButton){submitButton.disabled=true;submitButton.textContent='ՊԱՏՎԵՐԸ ՈՒՂԱՐԿՎՈՒՄ Է…'}
   try{
-   const f=new FormData(bookingForm),isDelivery=f.get('serviceId')==='premium-delivery';
+   const f=new FormData(bookingForm),isDelivery=false;
    if(!isDelivery&&(!String(f.get('pickupAddress')||'').trim()||!String(f.get('destinationAddress')||'').trim()))throw new Error('Լրացրեք մեկնարկի և նպատակակետի հասցեները։');
    if(isDelivery){const parcelWeight=Number(f.get('parcelWeightKg'));if(!Number.isFinite(parcelWeight)||parcelWeight<=0||parcelWeight>10)throw new Error('Առաքանու քաշը պետք է լինի 0.1-ից 10 կգ։');if(!f.get('parcelAccepted'))throw new Error('Նախ հաստատեք առաքանու պայմանները։');if(!f.get('senderName')||!f.get('senderPhone')||!f.get('recipientName')||!f.get('recipientPhone'))throw new Error('Լրացրեք ուղարկողի և ստացողի անուններն ու հեռախոսահամարները։');if(!([...bookingForm.querySelectorAll('[name="pickupAddress"]')].find(field=>!field.disabled)?.value||'').trim()||!([...bookingForm.querySelectorAll('[name="destinationAddress"]')].find(field=>!field.disabled)?.value||'').trim())throw new Error('Լրացրեք երկու ամբողջական հասցեները։');}
    else {const fareField=bookingForm.querySelector('[name="fareAmd"]');if(fareField)fareField.value='0';}
    await api('/api/orders',{method:'POST',body:JSON.stringify({
-    pickupDistrict:undefined,destinationDistrict:undefined,
+    pickupDistrict:undefined,destinationDistrict:undefined,phonePrimary:f.get('phonePrimary'),phoneSecondary:f.get('phoneSecondary')||undefined,
     pickupAddress:f.get('pickupAddress'),destinationAddress:f.get('destinationAddress'),
     senderName:isDelivery?f.get('senderName'):undefined,senderPhone:isDelivery?f.get('senderPhone'):undefined,recipientPhone:isDelivery?f.get('recipientPhone'):undefined,recipientName:isDelivery?f.get('recipientName'):undefined,parcelAccepted:isDelivery?f.get('parcelAccepted')==='on':undefined,
     serviceId:f.get('serviceId')||undefined,
     fareAmd:0,extraChargeAmd:0,
     scheduleType:f.get('scheduleType')||'NOW',scheduledAt:f.get('scheduleType')==='NOW'?undefined:new Date(f.get('scheduledAtLocal')).toISOString(),
-    isUrgent:f.get('isUrgent')==='on',requiredLicenseCategory:isDelivery?undefined:f.get('requiredLicenseCategory'),
+    isUrgent:false,requiredLicenseCategory:isDelivery?undefined:f.get('requiredLicenseCategory'),
     transmissionType:isDelivery?undefined:f.get('transmissionType'),vehicleFuelType:isDelivery?undefined:f.get('vehicleFuelType'),passengerCount:isDelivery?undefined:Number(f.get('passengerCount')||1),
     pickupNote:isDelivery?undefined:f.get('pickupNote')||undefined,destinationNote:isDelivery?undefined:f.get('destinationNote')||undefined,note:isDelivery?('Առաքանու քաշ՝ '+f.get('parcelWeightKg')+' կգ. '+(f.get('note')||'')):f.get('note')||undefined,
     isTest:f.get('isTest')==='on'
