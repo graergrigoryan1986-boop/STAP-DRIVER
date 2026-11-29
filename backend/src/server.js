@@ -63,7 +63,7 @@ const DRIVER_PERIODIC_VERIFICATION_MS = 72 * 60 * 60 * 1000;
 function periodicVerificationState(user, now = new Date()) {
   const verificationStart = user?.driverVerifiedAt || user?.createdAt;
   const dueAt = user?.periodicVehicleVerificationDueAt || (verificationStart ? new Date(new Date(verificationStart).getTime() + DRIVER_PERIODIC_VERIFICATION_MS) : null);
-  return { required:Boolean(user?.isVerified && dueAt && now.getTime() >= new Date(dueAt).getTime()), dueAt, status:user?.periodicVehicleVerificationStatus||'NOT_DUE' };
+  return { required:Boolean(user?.isVerified && (user?.manualVehicleVerificationRequired || (dueAt && now.getTime() >= new Date(dueAt).getTime()))), dueAt, status:user?.periodicVehicleVerificationStatus||'NOT_DUE', mode:user?.periodicVehicleVerificationMode||'FULL', manualRequired:Boolean(user?.manualVehicleVerificationRequired) };
 }
 async function emitOrderToEligibleDrivers(drivers,event) {
   const ids=(drivers||[]).map(driver=>driver.id).filter(Boolean);
@@ -81,7 +81,7 @@ const publicUser = user => ({
   balanceAmd: user.balanceAmd, driverNegativeBalanceLimitAmd: user.driverNegativeBalanceLimitAmd ?? 0, rating: user.rating, driverLicense: user.driverLicense,
   driverFirstNameLatin: user.driverFirstNameLatin, driverLastNameLatin: user.driverLastNameLatin,
   driverPatronymicLatin: user.driverPatronymicLatin, driverLicenseSeries: user.driverLicenseSeries,
-  driverLicenseExpiresAt: user.driverLicenseExpiresAt, driverLicenseIssuedAt: user.driverLicenseIssuedAt, driverLicenseCategories: user.driverLicenseCategories, driverTransmission: user.driverTransmission, vehicleMake:user.vehicleMake, vehicleModel:user.vehicleModel, vehicleYear:user.vehicleYear, vehiclePlate:user.vehiclePlate, vehicleColor:user.vehicleColor, vehicleDocumentsStatus:user.vehicleDocumentsStatus, vehicleVerificationMessage:user.vehicleVerificationMessage, driverDeliveryEnabled:user.driverDeliveryEnabled, periodicVehicleVerificationStatus:user.periodicVehicleVerificationStatus||'NOT_DUE', periodicVehicleVerificationDueAt:periodicVerificationState(user).dueAt, periodicVehicleVerificationSubmittedAt:user.periodicVehicleVerificationSubmittedAt, periodicVehicleVerificationRequired:periodicVerificationState(user).required, driverDocumentsStatus: user.driverDocumentsStatus, driverVerifiedAt: user.driverVerifiedAt, driverVerificationMessage: user.driverVerificationMessage, driverExperienceMonths: user.driverExperienceMonths, dateOfBirth: user.dateOfBirth, createdAt: user.createdAt
+  driverLicenseExpiresAt: user.driverLicenseExpiresAt, driverLicenseIssuedAt: user.driverLicenseIssuedAt, driverLicenseCategories: user.driverLicenseCategories, driverTransmission: user.driverTransmission, vehicleMake:user.vehicleMake, vehicleModel:user.vehicleModel, vehicleYear:user.vehicleYear, vehiclePlate:user.vehiclePlate, vehicleColor:user.vehicleColor, vehicleDocumentsStatus:user.vehicleDocumentsStatus, vehicleVerificationMessage:user.vehicleVerificationMessage, driverDeliveryEnabled:user.driverDeliveryEnabled, periodicVehicleVerificationStatus:user.periodicVehicleVerificationStatus||'NOT_DUE', periodicVehicleVerificationMode:user.periodicVehicleVerificationMode||'FULL', manualVehicleVerificationRequired:Boolean(user.manualVehicleVerificationRequired), periodicVehicleVerificationDueAt:periodicVerificationState(user).dueAt, periodicVehicleVerificationSubmittedAt:user.periodicVehicleVerificationSubmittedAt, periodicVehicleVerificationRequired:periodicVerificationState(user).required, driverDocumentsStatus: user.driverDocumentsStatus, driverVerifiedAt: user.driverVerifiedAt, driverVerificationMessage: user.driverVerificationMessage, driverExperienceMonths: user.driverExperienceMonths, dateOfBirth: user.dateOfBirth, createdAt: user.createdAt
 });
 const normalizePhone = value => { let digits=String(value||'').replace(/\D/g,''); if(digits.startsWith('00'))digits=digits.slice(2); if(digits.startsWith('374'))return '+374'+digits.slice(3); if(digits.startsWith('0')&&digits.length===9)return '+374'+digits.slice(1); return digits?'+'+digits:''; };
 const guestEmailForPhone = phone => 'guest+' + createHash('sha256').update(normalizePhone(phone)).digest('hex').slice(0,32) + '@guest.stap.invalid';
@@ -1428,31 +1428,47 @@ app.patch('/api/admin/drivers/:id/vehicle/review',auth,only('ADMIN'),asyncRoute(
 app.post('/api/drivers/periodic-verification',auth,only('DRIVER'),verifiedDriver,asyncRoute(async(req,res)=>{
  const state=periodicVerificationState(req.user);
  if(!state.required)return res.status(409).json({error:'Պարբերական ստուգման ժամկետը դեռ չի լրացել։'});
- const input=z.object({front:z.string().min(100).max(3500000),back:z.string().min(100).max(3500000),left:z.string().min(100).max(3500000),right:z.string().min(100).max(3500000),selfie:z.string().min(100).max(3500000)}).parse(req.body);
+ const mode=req.user.periodicVehicleVerificationMode||'FULL';
+ const input=z.object({front:z.string().min(100).max(3500000),back:z.string().min(100).max(3500000),left:z.string().min(100).max(3500000),right:z.string().min(100).max(3500000),selfie:mode==='FULL'?z.string().min(100).max(3500000):z.string().optional()}).parse(req.body);
  const decode=value=>{const m=value.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/i);if(!m)throw new Error('Բոլոր նկարները պետք է լինեն JPEG ձևաչափով։');const b=Buffer.from(m[1],'base64');if(!b.length||b.length>2500000)throw new Error('Յուրաքանչյուր նկարը պետք է լինի առավելագույնը 2.5 ՄԲ։');return encryptPrivate(b)};
- const user=await prisma.user.update({where:{id:req.user.id},data:{periodicVehicleFront:decode(input.front),periodicVehicleBack:decode(input.back),periodicVehicleLeft:decode(input.left),periodicVehicleRight:decode(input.right),periodicFaceSelfie:decode(input.selfie),periodicVehicleVerificationStatus:'PENDING_REVIEW',periodicVehicleVerificationSubmittedAt:new Date()}});
+ const user=await prisma.user.update({where:{id:req.user.id},data:{periodicVehicleFront:decode(input.front),periodicVehicleBack:decode(input.back),periodicVehicleLeft:decode(input.left),periodicVehicleRight:decode(input.right),periodicFaceSelfie:input.selfie?decode(input.selfie):null,periodicVehicleVerificationStatus:'PENDING_REVIEW',periodicVehicleVerificationSubmittedAt:new Date()}});
  const admins=await prisma.user.findMany({where:{role:'ADMIN'},select:{id:true}});
- const message='Վարորդ '+req.user.name+' ('+req.user.phone+') ներկայացրել է 72-ժամյա մեքենայի արտաքին լուսանկարների և դեմքի սելֆիի ստուգումը։';
+ const message='Վարորդ '+req.user.name+' ('+req.user.phone+') ներկայացրել է '+(mode==='VEHICLE_ONLY'?'ադմինի պահանջած մեքենայի 4 արտաքին լուսանկարները':'72-ժամյա մեքենայի արտաքին լուսանկարների և դեմքի սելֆիի ստուգումը')+'։';
  if(admins.length){await prisma.notification.createMany({data:admins.map(a=>({userId:a.id,title:'72-ԺԱՄՅԱ ՎԱՐՈՐԴԻ ՍՏՈՒԳՈՒՄ',message,type:'PERIODIC_VEHICLE_REVIEW'}))});for(const admin of admins)io.to('user:'+admin.id).emit('notification:new',{title:'72-ԺԱՄՅԱ ՎԱՐՈՐԴԻ ՍՏՈՒԳՈՒՄ',message,type:'PERIODIC_VEHICLE_REVIEW',createdAt:new Date()});}
  res.json({success:true,user:publicUser(user),message:'Լուսանկարներն ուղարկվեցին ադմինին։ Մինչև հաստատումը ցանցի պատվերները փակ են։'});
 }));
+app.post('/api/admin/drivers/:id/request-vehicle-photos',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+ const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
+ if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
+ if(driver.periodicVehicleVerificationStatus==='PENDING_REVIEW')return res.status(409).json({error:'Վարորդն արդեն լուսանկարներ է ուղարկել, սպասեք ստուգման ավարտին։'});
+ const now=new Date();
+ await prisma.user.update({where:{id:driver.id},data:{manualVehicleVerificationRequired:true,periodicVehicleVerificationMode:'VEHICLE_ONLY',periodicVehicleVerificationDueAt:now,periodicVehicleVerificationStatus:'NOT_DUE',periodicVehicleFront:null,periodicVehicleBack:null,periodicVehicleLeft:null,periodicVehicleRight:null,periodicFaceSelfie:null}});
+ const message='Ադմինը պահանջել է մեքենայի նոր արտաքին լուսանկարներ։ Խնդրում ենք վարորդի պրոֆիլի վերևում բացված պարտադիր ստուգման բաժնից ուղարկել մեքենայի 4 կողմերի նկարները։ Մինչև հաստատումը պատվերները հասանելի չեն։';
+ await prisma.notification.create({data:{userId:driver.id,title:'ՊԱՀԱՆՋՎՈՒՄ ԵՆ ՄԵՔԵՆԱՅԻ ՆՈՐ ԼՈՒՍԱՆԿԱՐՆԵՐ',message,type:'MANUAL_VEHICLE_VERIFICATION'}});
+ io.to('user:'+driver.id).emit('notification:new',{title:'ՊԱՀԱՆՋՎՈՒՄ ԵՆ ՄԵՔԵՆԱՅԻ ՆՈՐ ԼՈՒՍԱՆԿԱՐՆԵՐ',message,type:'MANUAL_VEHICLE_VERIFICATION',createdAt:now});
+ io.to('user:'+driver.id).emit('driver:verification-required',{manual:true});
+ res.json({success:true,message:'Մեքենայի 4 նոր լուսանկարների պահանջն ուղարկվեց վարորդին։ Պատվերների հասանելիությունը սահմանափակված է մինչև հաստատումը։'});
+}));
+
 app.get('/api/admin/drivers/:id/periodic-verification',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
- const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{id:true,name:true,periodicVehicleVerificationStatus:true,periodicVehicleVerificationDueAt:true,periodicVehicleVerificationSubmittedAt:true,periodicVehicleFront:true,periodicVehicleBack:true,periodicVehicleLeft:true,periodicVehicleRight:true,periodicFaceSelfie:true,approvedPeriodicVehicleFront:true,approvedPeriodicVehicleBack:true,approvedPeriodicVehicleLeft:true,approvedPeriodicVehicleRight:true,approvedPeriodicFaceSelfie:true}});
+ const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{id:true,name:true,periodicVehicleVerificationStatus:true,periodicVehicleVerificationMode:true,manualVehicleVerificationRequired:true,periodicVehicleVerificationDueAt:true,periodicVehicleVerificationSubmittedAt:true,periodicVehicleFront:true,periodicVehicleBack:true,periodicVehicleLeft:true,periodicVehicleRight:true,periodicFaceSelfie:true,approvedPeriodicVehicleFront:true,approvedPeriodicVehicleBack:true,approvedPeriodicVehicleLeft:true,approvedPeriodicVehicleRight:true,approvedPeriodicFaceSelfie:true}});
  if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  const image=b=>b?'data:image/jpeg;base64,'+decryptPrivate(b).toString('base64'):null;
- res.json({verification:{id:d.id,name:d.name,status:d.periodicVehicleVerificationStatus,dueAt:d.periodicVehicleVerificationDueAt,submittedAt:d.periodicVehicleVerificationSubmittedAt,photos:{front:image(d.periodicVehicleFront),back:image(d.periodicVehicleBack),left:image(d.periodicVehicleLeft),right:image(d.periodicVehicleRight),selfie:image(d.periodicFaceSelfie)},approvedPhotos:{front:image(d.approvedPeriodicVehicleFront),back:image(d.approvedPeriodicVehicleBack),left:image(d.approvedPeriodicVehicleLeft),right:image(d.approvedPeriodicVehicleRight),selfie:image(d.approvedPeriodicFaceSelfie)}}});
+ res.json({verification:{id:d.id,name:d.name,status:d.periodicVehicleVerificationStatus,mode:d.periodicVehicleVerificationMode||'FULL',manualRequired:Boolean(d.manualVehicleVerificationRequired),dueAt:d.periodicVehicleVerificationDueAt,submittedAt:d.periodicVehicleVerificationSubmittedAt,photos:{front:image(d.periodicVehicleFront),back:image(d.periodicVehicleBack),left:image(d.periodicVehicleLeft),right:image(d.periodicVehicleRight),selfie:image(d.periodicFaceSelfie)},approvedPhotos:{front:image(d.approvedPeriodicVehicleFront),back:image(d.approvedPeriodicVehicleBack),left:image(d.approvedPeriodicVehicleLeft),right:image(d.approvedPeriodicVehicleRight),selfie:image(d.approvedPeriodicFaceSelfie)}}});
 }));
 app.patch('/api/admin/drivers/:id/periodic-verification/review',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  if(d.periodicVehicleVerificationStatus!=='PENDING_REVIEW')return res.status(409).json({error:'Պարբերական ստուգման սպասող հայտ չկա։'});
- if(decision==='APPROVED'&&![d.periodicVehicleFront,d.periodicVehicleBack,d.periodicVehicleLeft,d.periodicVehicleRight,d.periodicFaceSelfie].every(Boolean))return res.status(409).json({error:'Բոլոր 4 արտաքին լուսանկարները և դեմքի սելֆին պարտադիր են։'});
+ const mode=d.periodicVehicleVerificationMode||'FULL';
+  if(decision==='APPROVED'&&![d.periodicVehicleFront,d.periodicVehicleBack,d.periodicVehicleLeft,d.periodicVehicleRight].every(Boolean))return res.status(409).json({error:'Մեքենայի բոլոր 4 արտաքին լուսանկարները պարտադիր են։'});
+  if(decision==='APPROVED'&&mode==='FULL'&&!d.periodicFaceSelfie)return res.status(409).json({error:'Դեմքի սելֆին պարտադիր է այս ստուգման համար։'});
  if(decision==='REJECTED'&&!reason)return res.status(400).json({error:'Մերժման պատճառը պարտադիր է։'});
  const dueAt=decision==='APPROVED'?new Date(Date.now()+DRIVER_PERIODIC_VERIFICATION_MS):d.periodicVehicleVerificationDueAt;
  const note=decision==='APPROVED'?'72-ժամյա մեքենայի լուսանկարների և դեմքի սելֆիի ստուգումը հաստատվել է։ Նոր լուսանկարները դարձել են գործող, իսկ նախորդ հաստատված տարբերակները ավտոմատ փոխարինվել են։ Պատվերների հասանելիությունը վերականգնվել է։':'72-ժամյա ստուգումը մերժվել է։ Պատճառ՝ '+reason+'։ Խնդրում ենք կրկին ուղարկել լուսանկարները։';
  const updateData=decision==='APPROVED'?{
-  periodicVehicleVerificationStatus:'APPROVED',periodicVehicleVerificationDueAt:dueAt,
+  periodicVehicleVerificationStatus:'APPROVED',periodicVehicleVerificationDueAt:dueAt,manualVehicleVerificationRequired:false,periodicVehicleVerificationMode:'FULL',
   approvedPeriodicVehicleFront:d.periodicVehicleFront,approvedPeriodicVehicleBack:d.periodicVehicleBack,approvedPeriodicVehicleLeft:d.periodicVehicleLeft,approvedPeriodicVehicleRight:d.periodicVehicleRight,approvedPeriodicFaceSelfie:d.periodicFaceSelfie,
   periodicVehicleFront:null,periodicVehicleBack:null,periodicVehicleLeft:null,periodicVehicleRight:null,periodicFaceSelfie:null
  }:{periodicVehicleVerificationStatus:'REJECTED'};
@@ -1672,7 +1688,7 @@ app.patch('/api/admin/drivers/:id/documents/review',auth,only('ADMIN'),asyncRout
  if(decision==='REJECTED'&&!reason)return res.status(400).json({error:'Մերժման պատճառը պարտադիր է։'});
  const approved=decision==='APPROVED',status=approved?'APPROVED':decision;
  const note=approved?'Ձեր փաստաթղթերի և լուսանկարների ստուգումը հաջողությամբ անցել է։ Ձեր վարորդի պրոֆիլը հաստատված է։':decision==='REJECTED'?'Փաստաթղթերը մերժվել են։ Պատճառ՝ '+reason+'։ Խնդրում ենք ուղղել և կրկին ուղարկել։':'Ստուգման հարցումը չեղարկվել է ադմինի կողմից։ Կարող եք կրկին ներբեռնել և ուղարկել փաստաթղթերը։';
- const verifiedAt=approved?new Date():null;const user=await prisma.user.update({where:{id:driver.id},data:{driverDocumentsStatus:status,isVerified:approved,driverVerifiedAt:verifiedAt,periodicVehicleVerificationDueAt:approved?new Date(verifiedAt.getTime()+DRIVER_PERIODIC_VERIFICATION_MS):null,periodicVehicleVerificationStatus:'NOT_DUE',driverVerificationMessage:note}});
+ const verifiedAt=approved?new Date():null;const user=await prisma.user.update({where:{id:driver.id},data:{driverDocumentsStatus:status,isVerified:approved,driverVerifiedAt:verifiedAt,periodicVehicleVerificationDueAt:approved?new Date(verifiedAt.getTime()+DRIVER_PERIODIC_VERIFICATION_MS):null,periodicVehicleVerificationStatus:'NOT_DUE',periodicVehicleVerificationMode:'FULL',manualVehicleVerificationRequired:false,driverVerificationMessage:note}});
  await prisma.notification.create({data:{userId:driver.id,title:approved?'Վարորդի պրոֆիլը հաստատված է':decision==='REJECTED'?'Փաստաթղթերը մերժվել են':'Ստուգման հարցումը չեղարկվել է',message:note,type:decision}});
  res.json({driver:publicUser(user),message:approved?'Փաստաթղթերի ստուգումը հաջողությամբ ավարտվեց։':decision==='REJECTED'?'Մերժման ծանուցումն ուղարկվեց վարորդին։':'Չեղարկման ծանուցումն ուղարկվեց վարորդին։'});
 }));
