@@ -2709,3 +2709,9 @@ img,video,svg,iframe{max-width:100%}
 .customer-ticket-vehicle img{width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin-top:5px}
 .customer-ticket-vehicle-pending{border-style:dashed;opacity:.9}
 @media(max-width:480px){.customer-wizard-nav{flex-direction:column}.customer-wizard-nav button{width:100%}}
+
+
+/* Customer order vehicle requirements are shown as a distinct, readable block */
+#dashboard .customer-ticket-requested-vehicle{margin:12px 13px;padding:14px 15px;display:grid;gap:7px;border:1px solid rgba(199,166,91,.72);border-radius:13px;background:linear-gradient(135deg,rgba(199,166,91,.15),rgba(255,255,255,.035));color:#f5f0e7}
+#dashboard .customer-ticket-requested-vehicle strong{color:#e7c77f;font-size:12px;letter-spacing:.035em}
+#dashboard .customer-ticket-requested-vehicle span{font-size:13px;color:#eee4d1}
