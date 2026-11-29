@@ -302,6 +302,20 @@ function enhanceAdminBookingForm(form){
   const span=document.createElement('span');span.textContent=input.name==='phonePrimary'?'Հեռախոսահամար':input.name==='phoneSecondary'?'Լրացուցիչ հեռախոսահամար':'Լրացուցիչ նշումներ';
   input.parentNode.insertBefore(label,input);label.append(span,input);
  });
+ const schedule=form.querySelector('[name="scheduleType"]');
+ if(schedule&&!schedule.dataset.customerSegmented){
+  schedule.dataset.customerSegmented='1';
+  const labels={NOW:'Հիմա',TODAY:'Այսօր',TOMORROW:'Վաղը',SCHEDULED:'Նախնական օր և ժամ'};
+  const choices=document.createElement('div');choices.className='customer-segments customer-time-segments admin-time-segments';
+  [...schedule.options].forEach(option=>{
+   const button=document.createElement('button');button.type='button';button.textContent=labels[option.value]||option.textContent;
+   button.classList.toggle('active',option.selected);
+   button.addEventListener('click',()=>{schedule.value=option.value;schedule.dispatchEvent(new Event('change',{bubbles:true}));choices.querySelectorAll('button').forEach(item=>item.classList.toggle('active',item===button));});
+   choices.appendChild(button);
+  });
+  schedule.hidden=true;schedule.insertAdjacentElement('afterend',choices);
+  schedule.addEventListener('change',()=>choices.querySelectorAll('button').forEach((button,index)=>button.classList.toggle('active',schedule.options[index]?.selected)));
+ }
  const fuel=form.querySelector('[name="vehicleFuelType"]')?.closest('label')?.querySelector('span');
  if(fuel)fuel.textContent='ՇԱՐԺԻՉԻ ՏԵՍԱԿ';
  const transmission=form.querySelector('[name="transmissionType"]')?.closest('label')?.querySelector('span');
