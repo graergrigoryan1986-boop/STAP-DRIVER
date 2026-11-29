@@ -1068,42 +1068,49 @@ async function customerView(){
 const buildCustomerBookingWizard=()=>{
    const form=customerBookingForm;if(form.querySelector('#customerBookingWizard'))return;
    form.querySelector('.service-select-field')?.remove();form.querySelector('#customerServiceDetails')?.remove();
-   form.querySelector('#premiumDeliveryFields')?.remove();
+   form.querySelector('#premiumDeliveryFields')?.remove();form.querySelector('.booking-form-heading')?.remove();
    const fare=form.querySelector('[name="fareAmd"]');if(fare)fare.value='0';
-   form.querySelector('.booking-form-heading')?.remove();
    const time=form.querySelector('#customerBookingTime'),vehicle=form.querySelector('.customer-vehicle-options');
    const transmission=vehicle?.querySelector('[name="transmissionType"]')?.closest('label');
    const fuel=vehicle?.querySelector('[name="vehicleFuelType"]')?.closest('label');
    const pickup=form.querySelector('label:has([name="pickupAddress"])'),destination=form.querySelector('label:has([name="destinationAddress"])');
    const note=form.querySelector('[name="note"]')?.closest('label'),contact=form.querySelector('.customer-contact-fields'),passengers=form.querySelector('.customer-passenger-picker'),submit=form.querySelector('button[type="submit"]');
-   const groups=[['◷','Ժամանակ',[time]],['🚘','Մեքենա և փոխանցման տուփ',[transmission]],['⛽','Վառելիք',[fuel]],['⌖','Մեկնարկի հասցե',[pickup]],['⌖','Նշանակման հասցե',[destination]],['♟','Ուղևորների քանակ',[passengers]],['☎','Կապի տվյալներ',[contact,note]]];
    const wizard=document.createElement('div');wizard.id='customerBookingWizard';wizard.className='customer-booking-wizard customer-luxury-booking';
-   groups.forEach(([num,title,nodes])=>{const section=document.createElement('section');section.className='customer-luxury-group';const h=document.createElement('h4');h.innerHTML='<span>'+num+'</span>'+title;section.appendChild(h);nodes.forEach(node=>{if(node&&node.parentElement&&(node.parentElement===form||node.parentElement===vehicle))section.appendChild(node)});wizard.appendChild(section)});
+   const section=(icon,title,nodes,cls='')=>{const box=document.createElement('section');box.className='customer-luxury-group '+cls;const head=document.createElement('h4');head.innerHTML='<span>'+icon+'</span>'+title;box.appendChild(head);nodes.filter(Boolean).forEach(node=>box.appendChild(node));wizard.appendChild(box);return box;};
+   section('◷','Ժամանակ',[time],'customer-time-group');
+   if(vehicle){
+     const box=section('🚘','Մեքենա և փոխանցման տուփ',[],'customer-car-group');
+     if(transmission){transmission.querySelector('span').textContent='';box.appendChild(transmission);}
+     if(fuel){fuel.querySelector('span').textContent='';box.appendChild(fuel);}
+   }
+   section('⌖','Հասցեներ',[pickup,destination],'customer-address-group');
+   section('♟','Ուղևորների քանակ և կապի տվյալներ',[passengers,contact],'customer-contact-group');
+   if(note)note.hidden=true;
+   contact?.querySelector('[name="phoneSecondary"]')?.closest('label')?.remove();
    if(vehicle)vehicle.remove();
-   
-// Convert the native selects into the reference's compact gold segmented choices.
-const makeSegments=(select,labels,cls)=>{
- if(!select||select.dataset.segmented==='1')return;
- select.dataset.segmented='1';const wrap=document.createElement('div');wrap.className='customer-segments '+cls;
- Array.from(select.options || []).forEach((option,index)=>{const button=document.createElement('button');button.type='button';button.textContent=labels[index]||option.textContent;button.className=option.selected?'active':'';button.addEventListener('click',()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));wrap.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button));});wrap.appendChild(button)});
- select.hidden=true;select.insertAdjacentElement('afterend',wrap);
-};
-makeSegments(form.querySelector('[name="scheduleType"]'),['Հիմա','Շտապ','Նախնական օր և ժամ'],'customer-time-segments');
-makeSegments(form.querySelector('[name="transmissionType"]'),['Ավտոմատ','Մեխանիկական'],'customer-transmission-segments');
-makeSegments(form.querySelector('[name="vehicleFuelType"]'),['Բենզին','Հիբրիդ','Էլեկտրո'],'customer-fuel-segments');
-const passenger=form.querySelector('.customer-passenger-picker');
-if(passenger&&!passenger.querySelector('.customer-passenger-stepper')){
- const radios=[...passenger.querySelectorAll('input[name="passengerCount"]')];
- const current=()=>Number(radios.find(r=>r.checked)?.value||1);
- const stepper=document.createElement('div');stepper.className='customer-passenger-stepper';
- const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Նվազեցնել');
- const count=document.createElement('strong');count.textContent=String(current());
- const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Ավելացնել');
- const set=n=>{n=Math.max(1,Math.min(8,n));const radio=radios.find(r=>Number(r.value)===n);if(radio){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));}count.textContent=String(n);};
- minus.addEventListener('click',()=>set(current()-1));plus.addEventListener('click',()=>set(current()+1));stepper.append(minus,count,plus);passenger.append(stepper);
-}
-
-if(submit)wizard.appendChild(submit);form.insertBefore(wizard,form.firstChild);
+   const makeSegments=(select,labels,cls)=>{
+     if(!select||select.dataset.segmented==='1')return;
+     select.dataset.segmented='1';const wrap=document.createElement('div');wrap.className='customer-segments '+cls;
+     Array.from(select.options||[]).forEach((option,index)=>{const button=document.createElement('button');button.type='button';button.textContent=labels[index]||option.textContent;button.className=option.selected?'active':'';button.addEventListener('click',()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));wrap.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button));});wrap.appendChild(button);});
+     select.insertAdjacentElement('afterend',wrap);
+   };
+   makeSegments(form.querySelector('[name="scheduleType"]'),['⚡ Հիմա','⚡ Շտապ','▦ Նախնական օր և ժամ'],'customer-time-segments');
+   makeSegments(form.querySelector('[name="transmissionType"]'),['🚘 Ավտոմատ','🚘 Մեխանիկական'],'customer-transmission-segments');
+   makeSegments(form.querySelector('[name="vehicleFuelType"]'),['◆ Բենզին','◢ Հիբրիդ','♆ Էլեկտրո'],'customer-fuel-segments');
+   const passenger=passengers;
+   if(passenger&&!passenger.querySelector('.customer-passenger-stepper')){
+     const radios=Array.from(passenger.querySelectorAll('input[name="passengerCount"]'));
+     const current=()=>Number(radios.find(r=>r.checked)?.value||1);
+     const stepper=document.createElement('div');stepper.className='customer-passenger-stepper';
+     const minus=document.createElement('button');minus.type='button';minus.textContent='−';
+     const count=document.createElement('strong');count.textContent=String(current());
+     const plus=document.createElement('button');plus.type='button';plus.textContent='+';
+     const set=n=>{n=Math.max(1,Math.min(8,n));const radio=radios.find(r=>Number(r.value)===n);if(radio){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));}count.textContent=String(n);};
+     minus.addEventListener('click',()=>set(current()-1));plus.addEventListener('click',()=>set(current()+1));stepper.append(minus,count,plus);passenger.append(stepper);
+   }
+   // Put each address picker button on the same line as its input.
+   [pickup,destination].forEach(label=>{if(!label)return;label.classList.add('customer-address-field');const input=label.querySelector('input');if(input){const title=document.createElement('span');title.className='customer-address-label';title.textContent=label.childNodes[0]?.textContent?.trim()||'';label.insertBefore(title,input);}});
+   if(submit)wizard.appendChild(submit);form.insertBefore(wizard,form.firstChild);
   };
   buildCustomerBookingWizard();
  }
