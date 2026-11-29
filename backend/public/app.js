@@ -636,11 +636,26 @@ async function customerView(){
  const publishedServices=serviceData.tariffs||[];
  $('#dashboard').innerHTML=`
   <section class="customer-current-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
-  <nav class="customer-quick-grid" aria-label="Հաճախորդի գործողություններ">
-   <button type="button" data-customer-panel="new">＋<span>Նոր պատվեր</span></button>
-  </nav>
-  <section class="customer-panel" data-customer-content="new" hidden>
-   <div class="customer-panel-head"><h3>Նոր պատվեր</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
+  <header class="customer-welcome-strip"><div class="customer-brand-mark">STAP <b>DRIVER</b></div><div class="customer-welcome-actions"><span>Բարև, <strong>${esc((currentUser.name||'').split(' ')[0])}</strong></span><button type="button" id="customerHeaderLogout">Ելք</button></div></header>
+  <section class="customer-home-actions" aria-label="Հաճախորդի հիմնական բաժիններ">
+   <button type="button" data-customer-panel="new"><strong>＋</strong><span>Նոր պատվեր</span></button>
+   <button type="button" data-customer-panel="rules"><strong>▤</strong><span>Ծառայության կանոնները</span></button>
+   <button type="button" data-customer-panel="requirements"><strong>✓</strong><span>Պարտադիր պահանջներ</span></button>
+   <button type="button" data-customer-panel="legal"><strong>§</strong><span>Իրավական ակտեր</span></button>
+   <button type="button" data-customer-panel="privacy"><strong>◇</strong><span>Գաղտնիության քաղաքականություն</span></button>
+   <button type="button" data-customer-panel="about"><strong>✦</strong><span>Մեր մասին</span></button>
+  </section>
+  <section class="customer-panel customer-step-panel" data-customer-content="new" hidden>
+   <div class="customer-panel-head"><h3>Ընտրեք գործող սակագինը</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
+   <div id="customerTariffChoices" class="customer-tariff-choices"></div>
+  </section>
+  <section class="customer-panel customer-step-panel" data-customer-content="tariff-details" hidden>
+   <div class="customer-panel-head"><h3 id="customerTariffTitle">Սակագնի պայմանները</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
+   <div id="customerTariffInfo" class="customer-tariff-info"></div>
+   <button type="button" class="primary customer-confirm-tariff" id="customerConfirmTariff">Հաստատել և շարունակել</button>
+  </section>
+  <section class="customer-panel customer-step-panel" data-customer-content="booking" hidden>
+   <div class="customer-panel-head"><h3>Պատվերի տվյալներ</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
    <form id="orderForm">
     <label class="fare-field service-select-field"><span>Ընտրեք ծառայությունը</span><select name="serviceId" ${publishedServices.length?"required":""}><option value="">${publishedServices.length?"Ընտրեք ծառայությունը":"Ստանդարտ ուղևորափոխադրում"}</option>${publishedServices.map(item=>'<option value="'+esc(item.id)+'" data-price="'+Number(item.priceAmd||0)+'" data-dispatch="'+esc(item.dispatchMode||'NETWORK')+'" data-capability="'+esc(item.requiredCapability||'')+'" data-requirement="'+esc(item.requirements||item.description||'')+'" data-extra-info="'+esc(item.extraInfo||'')+'">'+esc(item.title)+' · '+money(item.priceAmd||0)+'</option>').join('')}</select></label>
     <div id="customerServiceDetails" class="customer-service-details" hidden></div>
@@ -674,6 +689,11 @@ async function customerView(){
     <button class="primary" type="submit">Պատվիրել մեքենա</button>
    </form>
   </section>
+  <section class="customer-panel customer-step-panel" data-customer-content="rules" hidden><div class="customer-panel-head"><h3>Ծառայության կանոնները</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">Պատվերը ձևակերպելուց առաջ ընտրեք գործող սակագինը և ծանոթացեք դրա պայմաններին։ Տրամադրեք ճշգրիտ մեկնարկային ու վերջնակետային վարչական շրջանները, հասցեները և կապի տվյալները։ Վերջնական արժեքը հաստատվում է մինչև պատվերի ուղարկումը։</div></section>
+  <section class="customer-panel customer-step-panel" data-customer-content="requirements" hidden><div class="customer-panel-head"><h3>Պարտադիր պահանջներ</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">Լրացրեք ճիշտ հեռախոսահամար, մեկնարկի և նպատակակետի տվյալներ։ Ընտրեք մեքենայի փոխանցման տուփի և շարժիչի տեսակը։ Հատուկ նշումները լրացրեք համապատասխան դաշտերում։</div></section>
+  <section class="customer-panel customer-step-panel" data-customer-content="legal" hidden><div class="customer-panel-head"><h3>Իրավական ակտեր</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">STAP DRIVER-ը պատվերների կազմակերպման հարթակ է։ Պատվերի ուղարկմամբ հաճախորդը հաստատում է, որ ներկայացված տվյալները ճիշտ են և ծանոթացել է ընտրված ծառայության պայմաններին։</div></section>
+  <section class="customer-panel customer-step-panel" data-customer-content="privacy" hidden><div class="customer-panel-head"><h3>Գաղտնիության քաղաքականություն</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">Պատվերի կատարման համար տրամադրված տվյալներն օգտագործվում են պատվերի կազմակերպման, կապի և ծառայության մատուցման նպատակով։ Խնդրում ենք տրամադրել միայն անհրաժեշտ և ճշգրիտ տեղեկություններ։</div></section>
+  <section class="customer-panel customer-step-panel" data-customer-content="about" hidden><div class="customer-panel-head"><h3>Մեր մասին</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">STAP DRIVER · Սթափ վարորդի և ուղևորափոխադրման ծառայությունների պատվերների կազմակերպման հարթակ Երևանում։</div></section>
   <section class="customer-panel" data-customer-content="orders" hidden>
    <div class="customer-panel-head"><h3>Իմ պատվերները</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
    <div id="myOrders" class="stack"></div>
@@ -707,6 +727,25 @@ async function customerView(){
   if(target)target.hidden=!opening;
   document.querySelectorAll('[data-customer-panel]').forEach(button=>button.classList.toggle('active',button.dataset.customerPanel===name&&opening));
   if(opening)target.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ const headerLogout=$('#customerHeaderLogout');if(headerLogout)headerLogout.onclick=()=>$('#logout')?.click();
+ const tariffSelect=$('#orderForm [name="serviceId"]'),tariffChoices=$('#customerTariffChoices');
+ if(tariffChoices){
+  tariffChoices.innerHTML=publishedServices.length?publishedServices.map(item=>'<button type="button" class="customer-tariff-choice" data-customer-tariff="'+esc(item.id)+'"><strong>'+esc(item.title)+'</strong><span>'+money(item.priceAmd||0)+'</span></button>').join(''):'<p class="empty-state">Այս պահին գործող սակագներ չկան։</p>';
+  tariffChoices.querySelectorAll('[data-customer-tariff]').forEach(button=>button.onclick=()=>{
+   const item=publishedServices.find(x=>x.id===button.dataset.customerTariff);if(!item)return;
+   if(tariffSelect)tariffSelect.value=item.id;
+   $('#customerTariffTitle').textContent=item.title;
+   $('#customerTariffInfo').innerHTML='<strong class="customer-tariff-price">'+money(item.priceAmd||0)+'</strong><p>'+esc(item.requirements||item.description||'Ծառայության պայմանները ներկայացված են ստորև։')+'</p>'+(item.extraInfo?'<p>'+esc(item.extraInfo)+'</p>':'')+(item.requiredCapability?'<p><b>Պահանջվող հնարավորություն՝</b> '+esc(item.requiredCapability)+'</p>':'');
+   document.querySelectorAll('[data-customer-content]').forEach(panel=>panel.hidden=true);
+   $('[data-customer-content="tariff-details"]').hidden=false;
+   $('[data-customer-content="tariff-details"]').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+ }
+ const confirmTariff=$('#customerConfirmTariff');if(confirmTariff)confirmTariff.onclick=()=>{
+  document.querySelectorAll('[data-customer-content]').forEach(panel=>panel.hidden=true);
+  $('[data-customer-content="booking"]').hidden=false;
+  $('#orderForm')?.scrollIntoView({behavior:'smooth',block:'start'});
  };
  document.querySelectorAll('[data-customer-panel]').forEach(button=>button.addEventListener('click',()=>toggleCustomerPanel(button.dataset.customerPanel)));
  document.querySelectorAll('[data-customer-close]').forEach(button=>button.addEventListener('click',()=>{
@@ -743,7 +782,7 @@ async function customerView(){
     if(!pickupDistrict||!destinationDistrict)throw new Error('Ընտրեք մեկնարկային և նպատակակետի վարչական շրջանները։');
    }
    if(isDelivery){if(!f.get('parcelAccepted'))throw new Error('Նախ հաստատեք առաքանու պայմանները։');if(!f.get('senderName')||!f.get('senderPhone')||!f.get('recipientName')||!f.get('recipientPhone'))throw new Error('Լրացրեք ուղարկողի և ստացողի անուններն ու հեռախոսահամարները։');if(!([...bookingForm.querySelectorAll('[name="pickupAddress"]')].find(field=>!field.disabled)?.value||'').trim()||!([...bookingForm.querySelectorAll('[name="destinationAddress"]')].find(field=>!field.disabled)?.value||'').trim())throw new Error('Լրացրեք երկու ամբողջական հասցեները։');}
-   else if(!await e.currentTarget._refreshRouteQuote?.())throw new Error('Նախ պետք է ճիշտ հաշվարկել երթուղին։');
+   else if(!await bookingForm._refreshRouteQuote?.())throw new Error('Նախ պետք է ճիշտ հաշվարկել երթուղին։');
    await api('/api/orders',{method:'POST',body:JSON.stringify({
     pickupDistrict:isDelivery?undefined:bookingForm._getDistrict(bookingForm.querySelector('[name="pickupAddress"]')),
     destinationDistrict:isDelivery?undefined:bookingForm._getDistrict(bookingForm.querySelector('[name="destinationAddress"]')),
