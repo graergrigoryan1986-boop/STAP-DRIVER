@@ -1071,11 +1071,14 @@ const buildCustomerBookingWizard=()=>{
    form.querySelector('#premiumDeliveryFields')?.remove();
    const fare=form.querySelector('[name="fareAmd"]');if(fare)fare.value='0';
    const time=form.querySelector('#customerBookingTime'),vehicle=form.querySelector('.customer-vehicle-options');
+   const transmission=vehicle?.querySelector('[name="transmissionType"]')?.closest('label');
+   const fuel=vehicle?.querySelector('[name="vehicleFuelType"]')?.closest('label');
    const pickup=form.querySelector('label:has([name="pickupAddress"])'),destination=form.querySelector('label:has([name="destinationAddress"])');
    const note=form.querySelector('[name="note"]')?.closest('label'),contact=form.querySelector('.customer-contact-fields'),passengers=form.querySelector('.customer-passenger-picker'),submit=form.querySelector('button[type="submit"]');
-   const groups=[['◷','Ժամանակ',[time]],['🚘','Մեքենա և փոխանցման տուփ',[vehicle]],['⌖','Մեկնարկի և նշանակման հասցեներ',[pickup,destination,note]],['♟','Ուղևորների քանակ և կապ',[passengers,contact]]];
+   const groups=[['◷','Ժամանակ',[time]],['🚘','Մեքենա և փոխանցման տուփ',[transmission]],['⛽','Վառելիք',[fuel]],['⌖','Մեկնարկի հասցե և նշանակման հասցե',[pickup,destination,note]],['♟','Ուղևորների քանակ',[passengers]],['☎','Կապի տվյալներ',[contact]]];
    const wizard=document.createElement('div');wizard.id='customerBookingWizard';wizard.className='customer-booking-wizard customer-luxury-booking';
-   groups.forEach(([num,title,nodes])=>{const section=document.createElement('section');section.className='customer-luxury-group';const h=document.createElement('h4');h.innerHTML='<span>'+num+'</span>'+title;section.appendChild(h);nodes.forEach(node=>{if(node&&node.parentElement===form)section.appendChild(node)});wizard.appendChild(section)});
+   groups.forEach(([num,title,nodes])=>{const section=document.createElement('section');section.className='customer-luxury-group';const h=document.createElement('h4');h.innerHTML='<span>'+num+'</span>'+title;section.appendChild(h);nodes.forEach(node=>{if(node&&node.parentElement&&(node.parentElement===form||node.parentElement===vehicle))section.appendChild(node)});wizard.appendChild(section)});
+   if(vehicle)vehicle.remove();
    
 // Convert the native selects into the reference's compact gold segmented choices.
 const makeSegments=(select,labels,cls)=>{
