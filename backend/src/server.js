@@ -584,7 +584,7 @@ app.post('/api/orders', auth, only('CUSTOMER'), asyncRoute(async (req, res) => {
    if(!eligibleDrivers.length)return res.status(409).json({error:dispatchMode==='CAPABILITY'?'Այս հատուկ հմտությունն ունեցող հաստատված վարորդ այս պահին չկա։ Վարորդները պետք է իրենց պրոֆիլում նշեն այդ հմտությունը։':'Այս վարորդական կարգով հաստատված վարորդ այս պահին չկա։ Ընտրեք այլ ծառայություն կամ կապվեք ադմինի հետ։'});
   }
   const totalExtraAmd=input.extraChargeAmd+servicePriceAmd;
-  const pickupAddress=isPremiumDelivery?input.pickupAddress.trim():route.pickupDistrict+' վարչական շրջան',destinationAddress=isPremiumDelivery?input.destinationAddress.trim():route.destinationDistrict+' վարչական շրջան';
+  const pickupAddress=input.isTest?route.pickupDistrict+' վարչական շրջան':isPremiumDelivery?input.pickupAddress.trim():route.pickupDistrict+' վարչական շրջան',destinationAddress=input.isTest?route.destinationDistrict+' վարչական շրջան':isPremiumDelivery?input.destinationAddress.trim():route.destinationDistrict+' վարչական շրջան';
   const orderNote=isPremiumDelivery?['ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ','Ուղարկող՝ '+input.senderName,'Ուղարկողի հեռախոս՝ '+input.senderPhone,'Ստացող՝ '+input.recipientName,'Ստացողի հեռախոս՝ '+input.recipientPhone,'Առաքանու սահմանափակում՝ առավելագույնը 10 կգ, բաց, տեսանելի, ստուգելի, թափանցիկ, չկոտրվող և չփչացող'].join(' | ').slice(0,1000):input.note;
   const demand=await getUrgentDemandCoefficient(input.isUrgent);
   const demandExtraChargeAmd=isPremiumDelivery?0:calculateUrgentDemandCharge(route.baseFareAmd,totalExtraAmd,input.isUrgent,demand.demandCoefficientPercent);
@@ -755,7 +755,7 @@ app.post('/api/admin/orders', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
   const scheduledAt=input.scheduleType==='NOW'?null:new Date(input.scheduledAt);
    const isUrgent=input.scheduleType==='NOW'?input.isUrgent:(scheduledAt.getTime()>Date.now()+60*60*1000&&input.isUrgent);
   if(scheduledAt&&scheduledAt.getTime()<=Date.now())return res.status(400).json({error:'Պատվերի նախատեսված ժամը պետք է լինի ապագայում։'});
-  const route=isPremiumDelivery?{baseFareAmd:0,pickupDistrict:'Առաքում',destinationDistrict:'Երևան',routeDistricts:[],districtCount:0}:await calculateYerevanDistrictFare(input.pickupDistrict,input.destinationDistrict);
+  const route=input.isTest?{baseFareAmd:0,pickupDistrict:input.pickupDistrict||'Կենտրոն',destinationDistrict:input.destinationDistrict,routeDistricts:[],districtCount:0}:isPremiumDelivery?{baseFareAmd:0,pickupDistrict:'Առաքում',destinationDistrict:'Երևան',routeDistricts:[],districtCount:0}:await calculateYerevanDistrictFare(input.pickupDistrict,input.destinationDistrict);
   const servicePriceAmd=Number.isInteger(service?.priceAmd)?service.priceAmd:0;
   const effectiveDispatchMode=input.dispatchMode==='DIRECT'?'DIRECT':(service?.dispatchMode||input.dispatchMode);
   const requiredLicenseCategory=effectiveDispatchMode==='CATEGORY'?(service?.requiredLicenseCategory||'B'):'';
@@ -765,7 +765,7 @@ app.post('/api/admin/orders', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
   const demand=await getUrgentDemandCoefficient(demandEligibleUrgent);
   const demandExtraChargeAmd=isPremiumDelivery?0:calculateUrgentDemandCharge(route.baseFareAmd,input.extraChargeAmd,demandEligibleUrgent,demand.demandCoefficientPercent);
   const urgentExtraChargeAmd=isUrgent?2500+demandExtraChargeAmd:0;
-  const fareAmd=(isPremiumDelivery?servicePriceAmd:route.baseFareAmd+servicePriceAmd+input.extraChargeAmd)+urgentExtraChargeAmd;
+  const fareAmd=input.isTest?0:(isPremiumDelivery?servicePriceAmd:route.baseFareAmd+servicePriceAmd+input.extraChargeAmd)+urgentExtraChargeAmd;
   let driverId=null, eligibleDrivers=[];
   const driverWhere={role:'DRIVER',isVerified:true,isBlocked:false};
   if(effectiveDispatchMode==='DIRECT'){
