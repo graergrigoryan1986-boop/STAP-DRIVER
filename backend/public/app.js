@@ -801,6 +801,7 @@ async function customerView(){
 
  // Vehicle catalogue and camera handlers run after driver dashboard markup is mounted.
  const toggleCustomerPanel=name=>{
+   if(name==='new')name='booking';
   const panels=[...document.querySelectorAll('[data-customer-content]')];
   const target=panels.find(panel=>panel.dataset.customerContent===name);
   const opening=target?.hidden;
