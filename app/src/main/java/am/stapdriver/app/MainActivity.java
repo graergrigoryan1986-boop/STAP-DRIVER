@@ -22,6 +22,7 @@ import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
+import android.webkit.WebSettings;
 import android.webkit.WebViewClient;
 import android.webkit.ValueCallback;
 import android.widget.Button;
@@ -65,6 +66,7 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(dark);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.getSettings().setLoadsImagesAutomatically(true);
         webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);
         webView.setWebChromeClient(new WebChromeClient() {
@@ -259,7 +261,7 @@ public class MainActivity extends Activity {
 
     private void loadPlatform() {
         String role = BuildConfig.APP_ROLE.toLowerCase(Locale.ROOT);
-        webView.loadUrl(PLATFORM_URL + "?app=" + role);
+        webView.loadUrl(PLATFORM_URL + "?app=" + role + "&v=" + BuildConfig.VERSION_CODE);
     }
 
 
