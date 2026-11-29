@@ -2841,3 +2841,6 @@ body.customer-user-mode [data-customer-content="tariff-details"][hidden]{display
     font-size: 10px;
   }
 }
+
+/* Legal notice emphasis */
+.legal-highlight{margin-top:18px;padding:16px 18px;border:1px solid rgba(200,166,107,.55);border-left:4px solid var(--gold);background:linear-gradient(120deg,rgba(200,166,107,.14),rgba(200,166,107,.045));color:#eee5d2;font-size:13px;line-height:1.8}.legal-highlight strong{color:var(--gold2)}
