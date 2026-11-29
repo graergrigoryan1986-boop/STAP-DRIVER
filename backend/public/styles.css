@@ -2579,3 +2579,10 @@ body.authenticated #account{padding-bottom:100px}
  body.authenticated .logout-bottom{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}
  body.authenticated .logout-bottom button{min-height:44px;padding:11px 18px}
 }
+
+
+/* Compact photo-review tab in the admin navigation */
+.admin-section-nav button[data-admin-tab="photos"]{display:inline-flex;align-items:center;gap:7px;border-color:#c9a45e!important;background:#211d15!important;color:#e8cc8e!important}
+.admin-photo-tab-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#c9a45e;color:#15120c;font-size:11px;font-weight:900}
+.admin-photo-review-queue{margin:0 0 20px}
+@media(max-width:640px){.admin-section-nav{gap:6px}.admin-section-nav button{padding:9px 10px!important;font-size:12px}}
