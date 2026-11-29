@@ -97,8 +97,6 @@
     if(!f.get('pickupCommunity')||!f.get('destinationCommunity')){notify('Նշեք երթուղու երկու վարչական շրջանները։');showBookingStep(2);return}
     if(!String(f.get('customerPhone')||'').trim()){notify('Նշեք հիմնական հեռախոսահամարը։');$('#customerPhone').focus();return}
     if(!f.get('passengerCount')){notify('Ընտրեք ուղևորների քանակը։');$('#passengerCount').focus();return}
-    if(!String(f.get('customerPhone')||'').trim()){notify('Նշեք հիմնական հեռախոսահամարը։');$('#customerPhone').focus();return}
-    if(!f.get('passengerCount')){notify('Ընտրեք ուղևորների քանակը։');$('#passengerCount').focus();return}
     const order={id:'SD-'+Date.now(),customerId:u.id,orgId:u.role==='organization'?u.id:null,phone:String(f.get('customerPhone')).trim(),alternatePhone:String(f.get('alternatePhone')||'').trim(),passengerCount:Number(f.get('passengerCount')),note:String(f.get('note')||'').trim(),approachFeeAmd:null,baseFareAmd:null,price:null,from:f.get('pickupCommunity')+(f.get('pickup')?' · '+String(f.get('pickup')).trim():''),to:f.get('destinationCommunity')+(f.get('destination')?' · '+String(f.get('destination')).trim():''),pickupCommunity:f.get('pickupCommunity'),destinationCommunity:f.get('destinationCommunity'),km:0,service:'sober',transmissionType:f.get('transmissionType')||'automatic',powerType:f.get('powerType')||'gasoline',mode:selectedMode,scheduledAt:f.get('scheduledAt')||'',dateLabel:selectedMode==='scheduled'?'Նախնական՝ '+new Date(f.get('scheduledAt')).toLocaleString('hy-AM'):selectedMode==='urgent'?'Շտապ պատվեր':'Պատվեր՝ հիմա',status:'Նոր հայտ',createdAt:new Date().toISOString()};
     db.orders.push(order);save();
     $('#bookingNotice').hidden=false;
