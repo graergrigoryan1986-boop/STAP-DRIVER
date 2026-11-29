@@ -3969,3 +3969,29 @@ body.customer-user-mode #customerBookingWizard .customer-luxury-submit{
     min-height:43px!important;font-size:13px!important;border-radius:11px!important;
   }
 }
+
+
+/* Public guest booking flow — same black and gold visual language */
+.guest-booking-section{padding:22px 0 48px;background:#050505}
+.guest-booking-card{max-width:900px;margin:0 auto;padding:22px;border:1px solid rgba(226,185,99,.55);border-radius:22px;background:linear-gradient(145deg,#101010,#050505);color:#f7f0e2}
+.guest-booking-heading>span{color:#d9b56b;font-size:11px;letter-spacing:2px;font-weight:800}
+.guest-booking-heading h2{margin:8px 0;color:#f0ce83;font-family:Georgia,serif;font-size:clamp(24px,5vw,36px)}
+.guest-booking-heading p{color:#b9b1a2;font-size:13px}
+.guest-service-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0}
+.guest-service-type{min-height:44px;padding:9px;border:1px solid #806a43;border-radius:11px;background:#111;color:#f2d38f;font-weight:800;font-size:13px}
+.guest-service-type.active{background:linear-gradient(120deg,#f4d184,#c9953f);color:#100d08;border-color:#f5d58c}
+.guest-form-section{margin:12px 0;padding:15px;border:1px solid rgba(226,185,99,.28);border-radius:15px;background:#090909}
+.guest-form-section h3{margin:0 0 12px;color:#edc878;font-size:15px}
+.guest-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.guest-order-form label{display:grid;gap:6px;margin:8px 0;color:#e9c779;font-size:12px;font-weight:750}
+.guest-order-form input:not([type=radio]):not([type=checkbox]),.guest-order-form select,.guest-order-form textarea{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid #806a43;border-radius:10px;background:#191919;color:#fff;font:inherit;font-size:13px;box-sizing:border-box}
+.guest-order-form input::placeholder,.guest-order-form textarea::placeholder{color:#aaa}
+.guest-choice-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0;padding:10px;border:1px solid #51442f;border-radius:10px;color:#f0d18a;font-size:12px}
+.guest-choice-row>span{width:100%;font-weight:800}
+.guest-choice-row label,.guest-urgent-toggle{display:flex!important;align-items:center;gap:6px!important;margin:0!important;color:#eee!important;font-size:12px!important}
+.guest-urgent-toggle{padding:10px;border:1px solid #806a43;border-radius:10px}
+.guest-service-details,.guest-fare-summary{padding:11px;border-radius:10px;background:#17130d;color:#f0cf83;font-size:12px;line-height:1.6}
+.guest-submit-button{width:100%;min-height:46px;margin-top:10px;border:1px solid #f5d58c;border-radius:12px;background:linear-gradient(120deg,#f4d184,#c9953f);color:#100d08;font-size:14px;font-weight:900}
+.guest-submit-button:disabled{opacity:.55}
+.guest-back-button{display:block;margin:14px auto 0;border:0;background:transparent;color:#d7b56f;text-decoration:underline;font-size:12px}
+@media(max-width:600px){.guest-booking-card{padding:12px;border-radius:16px}.guest-form-section{padding:10px}.guest-form-grid{grid-template-columns:1fr;gap:4px}.guest-service-type{min-height:40px;font-size:11px}.guest-form-section h3{font-size:13px}.guest-order-form input:not([type=radio]):not([type=checkbox]),.guest-order-form select,.guest-order-form textarea{min-height:39px;font-size:12px}}
