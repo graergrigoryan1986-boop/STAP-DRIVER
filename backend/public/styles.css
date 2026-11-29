@@ -3873,3 +3873,15 @@ body.customer-user-mode #customerBookingWizard .route-note-field{display:none!im
   display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;
  }
 }
+
+
+/* Persistent customer legal footer and single top-right logout */
+.customer-user-mode .logout-bottom{display:none!important}
+.customer-user-mode #dashboard{padding-bottom:96px}
+.customer-persistent-footer{position:fixed;left:0;right:0;bottom:0;z-index:1200;display:grid;grid-template-columns:1.25fr .8fr 1fr;gap:0;align-items:stretch;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:rgba(5,5,5,.97);border-top:1px solid rgba(224,177,67,.75);box-shadow:0 -8px 28px rgba(0,0,0,.55);backdrop-filter:blur(14px)}
+.customer-persistent-footer button{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 6px;border:0;border-right:1px solid rgba(224,177,67,.55);background:transparent;color:#f5e7c1;font:700 11px/1.25 Manrope,sans-serif;text-align:center;cursor:pointer}
+.customer-persistent-footer button:last-child{border-right:0}
+.customer-persistent-footer button span{flex:0 0 auto;color:#e8b94f;font-size:19px}
+.customer-persistent-footer button:active,.customer-persistent-footer button:focus-visible{color:#f4c65b;outline:1px solid #e8b94f;outline-offset:-2px;border-radius:8px}
+.customer-user-mode .customer-home-actions [data-customer-panel="new"]{order:-1}
+@media(min-width:700px){.customer-persistent-footer{left:50%;right:auto;width:min(100%,1100px);transform:translateX(-50%);border-radius:14px 14px 0 0}.customer-persistent-footer button{font-size:13px}}
