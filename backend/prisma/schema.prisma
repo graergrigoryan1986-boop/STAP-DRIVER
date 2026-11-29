@@ -64,6 +64,8 @@ model User {
   vehicleRegistrationBack Bytes?
   driverDeliveryEnabled Boolean @default(false)
   periodicVehicleVerificationStatus String @default("NOT_DUE")
+  periodicVehicleVerificationMode String @default("FULL")
+  manualVehicleVerificationRequired Boolean @default(false)
   periodicVehicleVerificationDueAt DateTime?
   periodicVehicleVerificationSubmittedAt DateTime?
   periodicVehicleFront Bytes?
