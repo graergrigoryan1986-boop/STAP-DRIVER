@@ -625,6 +625,7 @@ document.querySelectorAll('[data-driver-close]').forEach(button=>button.addEvent
   }catch(err){controls.forEach(control=>control.disabled=false);if(submitButton)submitButton.textContent='⬆ ՈՒՂԱՐԿԵԼ ՍՏՈՒԳՄԱՆ';docsForm.removeAttribute('aria-busy');message('#appMessage',err.message,true);message('#ocrStatus',err.message,true)}
  };
 
+ await appendRoleLegalDocuments('driver');
 }
 const YEREVAN_DISTRICTS=['Աջափնյակ','Ավան','Արաբկիր','Դավթաշեն','Էրեբունի','Կենտրոն','Մալաթիա-Սեբաստիա','Նոր Նորք','Նորք-Մարաշ','Նուբարաշեն','Շենգավիթ','Քանաքեռ-Զեյթուն'];
 function bindFareCalculator(form){
@@ -994,6 +995,7 @@ async function customerView(){
    message('#appMessage','Պատվերը ստեղծվեց։');await customerView();
   }catch(err){message('#appMessage',err.message,true)}finally{if(submitButton){submitButton.disabled=false;submitButton.textContent=originalButtonText}}
  };
+ await appendRoleLegalDocuments('customer');
 }
 let knownDriverOpenOrderIds=null;
 let driverAlertAudioContext=null,driverAlertSoundTimer=null,driverAlertToastTimer=null;
