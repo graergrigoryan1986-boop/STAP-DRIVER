@@ -745,7 +745,7 @@ function bindFareCalculator(form){
   if(!select||form.querySelector('[data-booking-choice-group="'+kind+'"]'))return;
   const group=document.createElement('div');group.className='booking-choice-group '+(kind==='service'?'booking-service-carousel':'');group.dataset.bookingChoiceGroup=kind;
   if(kind==='service'){
-   [...select.options].filter(option=>option.value||form.id==='orderForm').forEach(option=>{const button=document.createElement('button');button.type='button';button.className='booking-choice-chip booking-service-chip';button.dataset.value=option.value;const title=option.value?option.textContent.split(' · ')[0]:'Ստանդարտ ուղևորափոխադրում';button.innerHTML='<strong>'+esc(title)+'</strong>';group.appendChild(button)});
+   Array.from(select.options || []).filter(option=>option.value||form.id==='orderForm').forEach(option=>{const button=document.createElement('button');button.type='button';button.className='booking-choice-chip booking-service-chip';button.dataset.value=option.value;const title=option.value?option.textContent.split(' · ')[0]:'Ստանդարտ ուղևորափոխադրում';button.innerHTML='<strong>'+esc(title)+'</strong>';group.appendChild(button)});
    const label=select.closest('label');if(label)label.insertAdjacentElement('afterend',group);
   }else{
    labels.forEach(([value,title])=>{const button=document.createElement('button');button.type='button';button.className='booking-choice-chip';button.dataset.value=value;button.textContent=title;group.appendChild(button)});
@@ -1085,7 +1085,7 @@ const buildCustomerBookingWizard=()=>{
 const makeSegments=(select,labels,cls)=>{
  if(!select||select.dataset.segmented==='1')return;
  select.dataset.segmented='1';const wrap=document.createElement('div');wrap.className='customer-segments '+cls;
- [...select.options].forEach((option,index)=>{const button=document.createElement('button');button.type='button';button.textContent=labels[index]||option.textContent;button.className=option.selected?'active':'';button.addEventListener('click',()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));wrap.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button));});wrap.appendChild(button)});
+ Array.from(select.options || []).forEach((option,index)=>{const button=document.createElement('button');button.type='button';button.textContent=labels[index]||option.textContent;button.className=option.selected?'active':'';button.addEventListener('click',()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));wrap.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button));});wrap.appendChild(button)});
  select.hidden=true;select.insertAdjacentElement('afterend',wrap);
 };
 makeSegments(form.querySelector('[name="scheduleType"]'),['Հիմա','Շտապ','Նախնական օր և ժամ'],'customer-time-segments');
