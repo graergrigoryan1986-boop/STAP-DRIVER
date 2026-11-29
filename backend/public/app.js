@@ -860,7 +860,8 @@ async function customerView(){
  const publishedServices=[];
  $('#dashboard').innerHTML=`
   <section class="customer-current-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
-  <header class="customer-welcome-strip"><div class="customer-brand-mark">STAP <b>DRIVER</b></div><div class="customer-welcome-actions"><span class="customer-greeting-pill">Բարև, <strong>${esc((currentUser.name||'').split(' ')[0])}</strong></span><button type="button" id="customerHeaderLogout" class="customer-logout-button">Ելք</button></div></header>
+  <header class="customer-welcome-strip customer-exact-header"><div class="customer-brand-mark">STAP <b>DRIVER</b><span class="customer-brand-car">━◇━</span></div><div class="customer-profile-identity"><span class="customer-profile-avatar">${esc((currentUser.name||'S').trim().charAt(0).toUpperCase())}</span><span>Բարի գալուստ,<strong>${esc((currentUser.name||'').split(' ')[0])} <i>✓</i></strong></span></div><div class="customer-welcome-actions"><button type="button" id="customerHeaderLogout" class="customer-logout-button" aria-label="Ելք">⇥</button></div></header>
+  <section class="customer-booking-hero"><div><strong>Պատվիրել</strong><b>ծառայություն</b></div><span class="customer-hero-car" aria-hidden="true">🚘</span></section>
   <section class="customer-home-actions" aria-label="Հաճախորդի հիմնական բաժիններ">
    <button type="button" data-customer-panel="new"><strong>＋</strong><span>Նոր պատվեր</span></button>
    <button type="button" data-customer-panel="rules"><strong>▤</strong><span>Ծառայության կանոնները</span></button>
@@ -879,17 +880,17 @@ async function customerView(){
    <button type="button" class="primary customer-confirm-tariff" id="customerConfirmTariff">Հաստատել և շարունակել</button>
   </section>
   <section class="customer-panel customer-step-panel" data-customer-content="booking" hidden>
-   <div class="customer-panel-head"><h3>Պատվերի տվյալներ</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
+   
    <form id="orderForm">
     <input type="hidden" name="serviceId" value="">
     <section class="customer-booking-step customer-booking-time" id="customerBookingTime">
-     <h4>01 · ՊԱՏՎԵՐԻ ԺԱՄԱՆԱԿԸ</h4>
-     <label>Ե՞րբ է անհրաժեշտ ծառայությունը<select name="scheduleType"><option value="NOW">Հիմա</option><option value="SCHEDULED">Նախնական ամրագրում</option></select></label>
+     <h4>◷ Ժամանակը</h4>
+     <label class="customer-field-title">Ե՞րբ է անհրաժեշտ ծառայությունը<select name="scheduleType"><option value="NOW">Հիմա</option><option value="SCHEDULED">Նախնական օր և ժամ</option></select></label>
      <label id="customerScheduledAtField" hidden>Ընտրեք օրը և ժամը<input name="scheduledAtLocal" type="datetime-local" min="${new Date().toISOString().slice(0,16)}" disabled></label>
      
     </section>
-    <label>Վերցնելու հասցե<input name="pickupAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
-    <label>Նպատակակետի հասցե<input name="destinationAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
+    <label>Մեկնարկի հասցե<input name="pickupAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
+    <label>Նշանակման հասցե<input name="destinationAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
     <label class="route-note-field general-order-note">Ընդհանուր լրացուցիչ նշումներ<textarea name="note" rows="2" maxlength="1000" placeholder="Օրինակ՝ X ռեստորանի հետին մուտք, զանգահարել ժամանելիս, հատուկ պայմաններ"></textarea></label>
     <section class="premium-delivery-fields" id="premiumDeliveryFields" hidden>
      <div class="premium-delivery-heading"><span>STAP DRIVER · DELIVERY</span><h4>ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ</h4><strong>5,000 ֏ · ԱՄԲՈՂՋ ԵՐԵՎԱՆՈՒՄ</strong><p>Ապահով և վստահելի առաքում՝ ֆիքսված գործընկերների կողմից։</p></div>
@@ -912,7 +913,7 @@ async function customerView(){
     
     <div class="customer-vehicle-options"><label class="customer-choice-field"><span>Փոխանցման տուփ</span><select name="transmissionType"><option value="AUTOMATIC">Ավտոմատ</option><option value="MANUAL">Մեխանիկական</option></select></label><label class="customer-choice-field"><span>⛽ ՇԱՐԺԻՉԻ ՏԵՍԱԿ</span><select name="vehicleFuelType"><option value="PETROL">⛽ Բենզին</option><option value="ELECTRIC">⚡ Էլեկտրո</option><option value="HYBRID">♻️ Հիբրիդ</option></select></label></div>
     <section class="customer-contact-fields"><h4>ԿԱՊԻ ՏՎՅԱԼՆԵՐ</h4><label>Հեռախոսահամար<input name="phonePrimary" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+374 XX XXX XXX" value="${esc(currentUser.phone||'')}"></label><label>Լրացուցիչ հեռախոսահամար (ըստ ցանկության)<input name="phoneSecondary" type="tel" inputmode="tel" placeholder="+374 XX XXX XXX"></label></section>
-    <fieldset class="customer-passenger-picker"><legend>👥 ՈՒՂԵՎՈՐՆԵՐԻ ՔԱՆԱԿԸ</legend><div class="customer-passenger-options"><label><input type="radio" name="passengerCount" value="1" checked><span>1</span></label><label><input type="radio" name="passengerCount" value="2" ><span>2</span></label><label><input type="radio" name="passengerCount" value="3" ><span>3</span></label><label><input type="radio" name="passengerCount" value="4" ><span>4</span></label><label><input type="radio" name="passengerCount" value="5" ><span>5</span></label><label><input type="radio" name="passengerCount" value="6"><span>6</span></label><label><input type="radio" name="passengerCount" value="7"><span>7</span></label><label><input type="radio" name="passengerCount" value="8"><span>8</span></label></div></fieldset>
+    <fieldset class="customer-passenger-picker"><legend>Ուղևորների քանակ</legend><div class="customer-passenger-options"><label><input type="radio" name="passengerCount" value="1" checked><span>1</span></label><label><input type="radio" name="passengerCount" value="2" ><span>2</span></label><label><input type="radio" name="passengerCount" value="3" ><span>3</span></label><label><input type="radio" name="passengerCount" value="4" ><span>4</span></label><label><input type="radio" name="passengerCount" value="5" ><span>5</span></label><label><input type="radio" name="passengerCount" value="6"><span>6</span></label><label><input type="radio" name="passengerCount" value="7"><span>7</span></label><label><input type="radio" name="passengerCount" value="8"><span>8</span></label></div></fieldset>
     <button class="primary customer-luxury-submit" type="submit">Հաստատել պատվերը</button>
    </form>
   </section>
@@ -1042,7 +1043,30 @@ const buildCustomerBookingWizard=()=>{
    const groups=[['01','ԺԱՄԱՆԱԿԱՑՈՒՅՑ',[time]],['02','ՄԵՔԵՆԱ ԵՎ ՓՈԽԱՆՑՄԱՆ ՏՈՒՓ',[vehicle]],['03','ՄԵԿՆԱՐԿԻ ԵՎ ՆՇԱՆԱԿՄԱՆ ՀԱՍՑԵՆԵՐ',[pickup,destination,note]],['04','ՈՒՂԵՎՈՐՆԵՐ ԵՎ ԿԱՊ',[passengers,contact]]];
    const wizard=document.createElement('div');wizard.id='customerBookingWizard';wizard.className='customer-booking-wizard customer-luxury-booking';
    groups.forEach(([num,title,nodes])=>{const section=document.createElement('section');section.className='customer-luxury-group';const h=document.createElement('h4');h.innerHTML='<span>'+num+'</span>'+title;section.appendChild(h);nodes.forEach(node=>{if(node&&node.parentElement===form)section.appendChild(node)});wizard.appendChild(section)});
-   if(submit)wizard.appendChild(submit);form.insertBefore(wizard,form.firstChild);
+   
+// Convert the native selects into the reference's compact gold segmented choices.
+const makeSegments=(select,labels,cls)=>{
+ if(!select||select.dataset.segmented==='1')return;
+ select.dataset.segmented='1';const wrap=document.createElement('div');wrap.className='customer-segments '+cls;
+ [...select.options].forEach((option,index)=>{const button=document.createElement('button');button.type='button';button.textContent=labels[index]||option.textContent;button.className=option.selected?'active':'';button.addEventListener('click',()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));wrap.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button));});wrap.appendChild(button)});
+ select.hidden=true;select.insertAdjacentElement('afterend',wrap);
+};
+makeSegments(form.querySelector('[name="scheduleType"]'),['Հիմա','Նախնական օր և ժամ'],'customer-time-segments');
+makeSegments(form.querySelector('[name="transmissionType"]'),['Ավտոմատ','Մեխանիկական'],'customer-transmission-segments');
+makeSegments(form.querySelector('[name="vehicleFuelType"]'),['Բենզին','Հիբրիդ','Էլեկտրո'],'customer-fuel-segments');
+const passenger=form.querySelector('.customer-passenger-picker');
+if(passenger&&!passenger.querySelector('.customer-passenger-stepper')){
+ const radios=[...passenger.querySelectorAll('input[name="passengerCount"]')];
+ const current=()=>Number(radios.find(r=>r.checked)?.value||1);
+ const stepper=document.createElement('div');stepper.className='customer-passenger-stepper';
+ const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Նվազեցնել');
+ const count=document.createElement('strong');count.textContent=String(current());
+ const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Ավելացնել');
+ const set=n=>{n=Math.max(1,Math.min(8,n));const radio=radios.find(r=>Number(r.value)===n);if(radio){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));}count.textContent=String(n);};
+ minus.addEventListener('click',()=>set(current()-1));plus.addEventListener('click',()=>set(current()+1));stepper.append(minus,count,plus);passenger.append(stepper);
+}
+
+if(submit)wizard.appendChild(submit);form.insertBefore(wizard,form.firstChild);
   };
   buildCustomerBookingWizard();
  }
