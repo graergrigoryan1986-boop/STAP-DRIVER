@@ -3128,3 +3128,76 @@ button,a{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .site-legal-footer a{color:#e5c47e;text-decoration:none;font-size:11px}
 .site-legal-footer a:hover{text-decoration:underline}
 #legal,#legal-role-documents,#privacy-policy,#customer-terms,#driver-terms,#cancellation-terms,#driver-payments,#privacy-policy-public{scroll-margin-top:92px}
+
+
+/* STAP DRIVER — unified black & gold booking form for customer and admin order creation */
+#adminCreateOrderPanel .neon-dispatch-form{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch;
+ padding:12px;border:1px solid rgba(224,183,93,.42);border-radius:24px;
+ background:radial-gradient(ellipse at 50% 0%,rgba(199,151,65,.12),transparent 48%),#050505;
+ color:#f7f1e8;box-shadow:0 18px 42px rgba(0,0,0,.32)
+}
+#adminCreateOrderPanel .booking-form-heading{
+ grid-column:1/-1;padding:20px 18px;border:1px solid rgba(224,183,93,.55);border-radius:20px;
+ background:linear-gradient(135deg,#201a10,#080808 72%);text-align:left
+}
+#adminCreateOrderPanel .booking-form-heading .booking-kicker{color:#dcb765;font-size:10px;font-weight:900;letter-spacing:.2em}
+#adminCreateOrderPanel .booking-form-heading h3{margin:8px 0;color:#f4d58d;font-size:22px}
+#adminCreateOrderPanel .booking-form-heading p{margin:0;color:#bcb4a5;font-size:13px;line-height:1.65}
+#adminCreateOrderPanel .neon-form-group{
+ min-width:0;padding:18px 16px;border:1px solid rgba(224,183,93,.48);border-radius:20px;
+ background:linear-gradient(145deg,#191919,#080808 75%);box-shadow:0 12px 28px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035)
+}
+#adminCreateOrderPanel .neon-form-group h4{margin:0 0 15px;color:#f1ca79;font-size:14px;font-weight:900;letter-spacing:.045em}
+#adminCreateOrderPanel .neon-form-group label,
+#adminCreateOrderPanel .neon-form-group .admin-form-field,
+#adminCreateOrderPanel .neon-form-group .fare-field,
+#adminCreateOrderPanel .neon-form-group .neon-input-label{
+ display:grid;gap:8px;min-width:0;margin:10px 0;color:#efcc83;font-size:13px;font-weight:800
+}
+#adminCreateOrderPanel .neon-form-group input:not([type=radio]):not([type=checkbox]),
+#adminCreateOrderPanel .neon-form-group select,
+#adminCreateOrderPanel .neon-form-group textarea,
+#adminCreateOrderPanel .neon-form-group .district-street-picker select{
+ width:100%;min-width:0;min-height:52px;padding:12px 14px;border:1px solid rgba(222,185,111,.58);
+ border-radius:14px;color:#fff;background:linear-gradient(145deg,#252525,#151515);font-size:15px;box-shadow:none
+}
+#adminCreateOrderPanel .neon-form-group textarea{min-height:88px;resize:vertical}
+#adminCreateOrderPanel .neon-form-group input::placeholder,
+#adminCreateOrderPanel .neon-form-group textarea::placeholder{color:#aaa}
+#adminCreateOrderPanel .neon-form-group input:focus,
+#adminCreateOrderPanel .neon-form-group select:focus,
+#adminCreateOrderPanel .neon-form-group textarea:focus{outline:none;border-color:#f0cb78;box-shadow:0 0 0 3px rgba(224,183,93,.15)}
+#adminCreateOrderPanel .neon-route-group{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#adminCreateOrderPanel .neon-route-group h4{grid-column:1/-1}
+#adminCreateOrderPanel .neon-price-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#adminCreateOrderPanel .neon-price-group h4,
+#adminCreateOrderPanel .neon-price-group [data-fare-breakdown],
+#adminCreateOrderPanel .neon-price-group [data-route-preview]{grid-column:1/-1}
+#adminCreateOrderPanel .neon-form-group .booking-choice-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+#adminCreateOrderPanel .neon-form-group .booking-choice-chip{
+ flex:1 1 110px;min-height:48px;padding:10px;border:1px solid #806c4b;border-radius:14px;
+ background:linear-gradient(145deg,#1c1c1c,#101010);color:#fff;font-weight:800
+}
+#adminCreateOrderPanel .neon-form-group .booking-choice-chip.selected{
+ background:linear-gradient(110deg,#f4d181,#c38d32);color:#111;border-color:#f5d78e
+}
+#adminCreateOrderPanel .neon-create-order{
+ grid-column:1/-1;width:100%;min-height:66px;margin:8px 0 2px;padding:14px;border:1px solid #f3d48a!important;
+ border-radius:19px!important;background:linear-gradient(110deg,#f5d58c,#c28f3e)!important;
+ color:#15110b!important;font-size:17px!important;font-weight:900!important;box-shadow:0 8px 26px rgba(190,139,55,.25)
+}
+#adminCreateOrderPanel .neon-create-order:disabled{opacity:.65}
+@media(min-width:760px){
+ #adminCreateOrderPanel .neon-dispatch-form{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px}
+ #adminCreateOrderPanel .neon-schedule-group,#adminCreateOrderPanel .neon-vehicle-group,
+ #adminCreateOrderPanel .neon-route-group,#adminCreateOrderPanel .neon-price-group,
+ #adminCreateOrderPanel .neon-passenger-group,#adminCreateOrderPanel .neon-dispatch-group,
+ #adminCreateOrderPanel .booking-form-heading,#adminCreateOrderPanel .neon-create-order{grid-column:1/-1}
+ #adminCreateOrderPanel .neon-route-group{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ #adminCreateOrderPanel .neon-dispatch-form{padding:8px;border-radius:18px}
+ #adminCreateOrderPanel .neon-form-group{padding:15px 12px;border-radius:17px}
+ #adminCreateOrderPanel .neon-price-group{grid-template-columns:minmax(0,1fr)}
+}
