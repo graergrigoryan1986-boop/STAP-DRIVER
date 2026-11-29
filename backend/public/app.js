@@ -711,7 +711,7 @@ function bindFareCalculator(form){
 
 async function customerView(){
  const [mine,serviceData]=await Promise.all([api('/api/orders/mine'),api('/api/tariffs')]);
- const publishedServices=serviceData.tariffs||[];
+ const publishedServices=[];
  $('#dashboard').innerHTML=`
   <section class="customer-current-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
   <header class="customer-welcome-strip"><div class="customer-brand-mark">STAP <b>DRIVER</b></div><div class="customer-welcome-actions"><span class="customer-greeting-pill">Բարև, <strong>${esc((currentUser.name||'').split(' ')[0])}</strong></span><button type="button" id="customerHeaderLogout" class="customer-logout-button">Ելք</button></div></header>
@@ -812,7 +812,7 @@ async function customerView(){
  const headerLogout=$('#customerHeaderLogout');if(headerLogout)headerLogout.onclick=()=>$('#logout')?.click();
  const tariffSelect=$('#orderForm [name="serviceId"]'),tariffChoices=$('#customerTariffChoices');
  if(tariffChoices){
-  tariffChoices.innerHTML=publishedServices.length?publishedServices.map(item=>'<button type="button" class="customer-tariff-choice" data-customer-tariff="'+esc(item.id)+'"><strong>'+esc(item.title)+'</strong><span>'+money(item.priceAmd||0)+'</span></button>').join(''):'<p class="empty-state">Այս պահին գործող սակագներ չկան։</p>';
+  tariffChoices.innerHTML='';
   tariffChoices.querySelectorAll('[data-customer-tariff]').forEach(button=>button.onclick=()=>{
    const item=publishedServices.find(x=>x.id===button.dataset.customerTariff);if(!item)return;
    if(tariffSelect)tariffSelect.value=item.id;
@@ -1140,8 +1140,5 @@ if(guestOrderForm){
  guestOrderForm.addEventListener('submit',async event=>{event.preventDefault();const button=guestOrderForm.querySelector('button[type=submit]');button.disabled=true;try{const f=new FormData(guestOrderForm);const result=await api('/api/orders/guest',{method:'POST',body:JSON.stringify({name:f.get('name'),phone:f.get('phone'),serviceId:f.get('serviceId')||undefined,pickupDistrict:f.get('pickupDistrict'),destinationDistrict:f.get('destinationDistrict'),isUrgent:f.get('isUrgent')==='on',note:f.get('note')||''})});message('#guestOrderMessage',result.message+' Պատվերի համար՝ #'+String(result.order.orderCode||'----').padStart(4,'0')+' · '+money(result.order.fareAmd));guestOrderForm.reset();$('#guestFareSummary').textContent='Պատվերն ուղարկվեց։';}catch(error){message('#guestOrderMessage',error.message,true)}finally{button.disabled=false}});
 }
 
-async function loadPublishedTariffs(){
- const root=$('#publishedTariffs');if(!root)return;
- try{const data=await api('/api/tariffs');const items=data.tariffs||[];if(!items.length){root.hidden=true;return}root.hidden=false;root.innerHTML=items.map(item=>'<article class="service-card published-tariff-card">'+(item.image?'<img class="published-tariff-image" src="'+esc(item.image)+'" alt="'+esc(item.title)+'">':'')+'<span class="service-index">STAP · ԾԱՌԱՅՈՒԹՅՈՒՆ</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'')+'</p>'+(item.requirements?'<p class="service-requirements"><strong>Պարտադիր պայմաններ՝</strong> '+esc(item.requirements)+'</p>':'')+(item.extraInfo?'<p>'+esc(item.extraInfo)+'</p>':'')+'<strong class="published-tariff-price">Հավելավճար՝ '+money(item.priceAmd)+'</strong></article>').join('')}catch(error){console.warn('Tariff catalogue unavailable:',error.message)}
-}
+async function loadPublishedTariffs(){const root=$('#publishedTariffs');if(root){root.innerHTML='';root.hidden=true;}}
 loadPublishedTariffs();
