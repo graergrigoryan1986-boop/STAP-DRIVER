@@ -636,7 +636,7 @@ async function customerView(){
  const publishedServices=serviceData.tariffs||[];
  $('#dashboard').innerHTML=`
   <section class="customer-current-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
-  <header class="customer-welcome-strip"><div class="customer-brand-mark">STAP <b>DRIVER</b></div><div class="customer-welcome-actions"><span>Բարև, <strong>${esc((currentUser.name||'').split(' ')[0])}</strong></span><button type="button" id="customerHeaderLogout">Ելք</button></div></header>
+  <header class="customer-welcome-strip"><div class="customer-brand-mark">STAP <b>DRIVER</b></div><div class="customer-welcome-actions"><span class="customer-greeting-pill">Բարև, <strong>${esc((currentUser.name||'').split(' ')[0])}</strong></span><button type="button" id="customerHeaderLogout" class="customer-logout-button">Ելք</button></div></header>
   <section class="customer-home-actions" aria-label="Հաճախորդի հիմնական բաժիններ">
    <button type="button" data-customer-panel="new"><strong>＋</strong><span>Նոր պատվեր</span></button>
    <button type="button" data-customer-panel="rules"><strong>▤</strong><span>Ծառայության կանոնները</span></button>
@@ -678,7 +678,7 @@ async function customerView(){
        <label>Անուն<input name="recipientName" required maxlength="120" placeholder="Անուն Ազգանուն"></label>
       </section>
      </div>
-     <div class="delivery-consent-panel"><strong class="delivery-consent-title">ՊԱՐՏԱԴԻՐ ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ ԵՎ ՀԱՄԱՁԱՅՆՈՒԹՅՈՒՆ</strong><p><b>Ծառայության արժեք՝ 5,000 ֏</b> (շտապ պատվերի դեպքում՝ լրացուցիչ 2,500 ֏)։</p><p>Առաքանին չպետք է գերազանցի 10 կգ-ը։ Այն պետք է լինի բաց, տեսանելի և ստուգելի, թափանցիկ, չկոտրվող ու չփչացող։</p><p>Առաքումն իրականացվում է STAP DRIVER-ի ֆիքսված գործընկերների կողմից։ Ուղարկողի և ստացողի հասցեներն ու հեռախոսահամարները լրացվում են առանձին։ Պատվերը հրապարակվում է վարորդների ընդհանուր ցանցում։</p><label class="parcel-acceptance delivery-consent-check"><input type="checkbox" name="parcelAccepted" required><span>Կարդացել և հասկացել եմ վերոնշյալ տեղեկությունը, հաստատում եմ, որ առաքանին չի գերազանցում 10 կգ-ը և համապատասխանում է նշված պայմաններին և համաձայն եմ առաքման պայմաններին։ <b>(Պարտադիր է պատվերը ուղարկելու համար)</b></span></label></div>
+     <label class="delivery-parcel-weight">Առաքանու քաշը (կգ, առավելագույնը՝ 10 կգ)<input name="parcelWeightKg" type="number" min="0.1" max="10" step="0.1" required placeholder="Օրինակ՝ 2.5"></label><div class="delivery-consent-panel"><strong class="delivery-consent-title">ՊԱՐՏԱԴԻՐ ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ ԵՎ ՀԱՄԱՁԱՅՆՈՒԹՅՈՒՆ</strong><p><b>Ծառայության արժեք՝ 5,000 ֏</b> (շտապ պատվերի դեպքում՝ լրացուցիչ 2,500 ֏)։</p><p>Առաքանին չպետք է գերազանցի 10 կգ-ը։ Այն պետք է լինի բաց, տեսանելի և ստուգելի, թափանցիկ, չկոտրվող ու չփչացող։</p><p>Առաքումն իրականացվում է STAP DRIVER-ի ֆիքսված գործընկերների կողմից։ Ուղարկողի և ստացողի հասցեներն ու հեռախոսահամարները լրացվում են առանձին։ Պատվերը հրապարակվում է վարորդների ընդհանուր ցանցում։</p><label class="parcel-acceptance delivery-consent-check"><input type="checkbox" name="parcelAccepted" required><span>Կարդացել և հասկացել եմ վերոնշյալ տեղեկությունը, հաստատում եմ, որ առաքանին չի գերազանցում 10 կգ-ը և համապատասխանում է նշված պայմաններին և համաձայն եմ առաքման պայմաններին։ <b>(Պարտադիր է պատվերը ուղարկելու համար)</b></span></label></div>
     </section>
     <label class="fare-field"><span>Լրացուցիչ հավելավճար՝ դրամով</span><input name="extraChargeAmd" type="number" min="0" max="1000000" step="100" value="0"></label>
     <label class="fare-field"><span>Վերջնական ուղեվարձ՝ դրամով</span><input name="fareAmd" type="number" readonly required></label>
@@ -781,7 +781,7 @@ async function customerView(){
     const destinationDistrict=bookingForm.querySelector('[name="destinationDistrict"]')?.value||'';
     if(!pickupDistrict||!destinationDistrict)throw new Error('Ընտրեք մեկնարկային և նպատակակետի վարչական շրջանները։');
    }
-   if(isDelivery){if(!f.get('parcelAccepted'))throw new Error('Նախ հաստատեք առաքանու պայմանները։');if(!f.get('senderName')||!f.get('senderPhone')||!f.get('recipientName')||!f.get('recipientPhone'))throw new Error('Լրացրեք ուղարկողի և ստացողի անուններն ու հեռախոսահամարները։');if(!([...bookingForm.querySelectorAll('[name="pickupAddress"]')].find(field=>!field.disabled)?.value||'').trim()||!([...bookingForm.querySelectorAll('[name="destinationAddress"]')].find(field=>!field.disabled)?.value||'').trim())throw new Error('Լրացրեք երկու ամբողջական հասցեները։');}
+   if(isDelivery){const parcelWeight=Number(f.get('parcelWeightKg'));if(!Number.isFinite(parcelWeight)||parcelWeight<=0||parcelWeight>10)throw new Error('Առաքանու քաշը պետք է լինի 0.1-ից 10 կգ։');if(!f.get('parcelAccepted'))throw new Error('Նախ հաստատեք առաքանու պայմանները։');if(!f.get('senderName')||!f.get('senderPhone')||!f.get('recipientName')||!f.get('recipientPhone'))throw new Error('Լրացրեք ուղարկողի և ստացողի անուններն ու հեռախոսահամարները։');if(!([...bookingForm.querySelectorAll('[name="pickupAddress"]')].find(field=>!field.disabled)?.value||'').trim()||!([...bookingForm.querySelectorAll('[name="destinationAddress"]')].find(field=>!field.disabled)?.value||'').trim())throw new Error('Լրացրեք երկու ամբողջական հասցեները։');}
    else if(!await bookingForm._refreshRouteQuote?.())throw new Error('Նախ պետք է ճիշտ հաշվարկել երթուղին։');
    await api('/api/orders',{method:'POST',body:JSON.stringify({
     pickupDistrict:isDelivery?undefined:bookingForm._getDistrict(bookingForm.querySelector('[name="pickupAddress"]')),
@@ -792,7 +792,7 @@ async function customerView(){
     fareAmd:Number(f.get('fareAmd')),extraChargeAmd:isDelivery?0:Number(f.get('extraChargeAmd')||0),
     isUrgent:f.get('isUrgent')==='on',requiredLicenseCategory:isDelivery?undefined:f.get('requiredLicenseCategory'),
     transmissionType:isDelivery?undefined:f.get('transmissionType'),vehicleFuelType:isDelivery?undefined:f.get('vehicleFuelType'),passengerCount:isDelivery?undefined:Number(f.get('passengerCount')||1),
-    pickupNote:isDelivery?undefined:f.get('pickupNote')||undefined,destinationNote:isDelivery?undefined:f.get('destinationNote')||undefined,note:isDelivery?undefined:f.get('note')||undefined,
+    pickupNote:isDelivery?undefined:f.get('pickupNote')||undefined,destinationNote:isDelivery?undefined:f.get('destinationNote')||undefined,note:isDelivery?('Առաքանու քաշ՝ '+f.get('parcelWeightKg')+' կգ. '+(f.get('note')||'')):f.get('note')||undefined,
     isTest:f.get('isTest')==='on'
    })});
    message('#appMessage','Պատվերը ստեղծվեց։');await customerView();
