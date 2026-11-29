@@ -3863,3 +3863,13 @@ body.customer-user-mode #customerBookingWizard .route-note-field{display:none!im
   font-size:14px!important;font-weight:950!important;
  }
 }
+
+@media(max-width:600px){
+ body.customer-user-mode #customerBookingWizard #customerBookingTime>.customer-field-title{
+  display:block!important;margin:0!important;padding:0!important;font-size:0!important;line-height:0!important;color:transparent!important;
+ }
+ body.customer-user-mode #customerBookingWizard #customerBookingTime>.customer-field-title select{display:none!important}
+ body.customer-user-mode #customerBookingWizard #customerBookingTime>.customer-field-title .customer-time-segments{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;
+ }
+}
