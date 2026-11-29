@@ -1433,9 +1433,10 @@ app.post('/api/drivers/periodic-verification',auth,only('DRIVER'),verifiedDriver
  const decode=value=>{const m=value.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/i);if(!m)throw new Error('Բոլոր նկարները պետք է լինեն JPEG ձևաչափով։');const b=Buffer.from(m[1],'base64');if(!b.length||b.length>2500000)throw new Error('Յուրաքանչյուր նկարը պետք է լինի առավելագույնը 2.5 ՄԲ։');return encryptPrivate(b)};
  const user=await prisma.user.update({where:{id:req.user.id},data:{periodicVehicleFront:decode(input.front),periodicVehicleBack:decode(input.back),periodicVehicleLeft:decode(input.left),periodicVehicleRight:decode(input.right),periodicFaceSelfie:input.selfie?decode(input.selfie):null,periodicVehicleVerificationStatus:'PENDING_REVIEW',periodicVehicleVerificationSubmittedAt:new Date()}});
  const admins=await prisma.user.findMany({where:{role:'ADMIN'},select:{id:true}});
+ const reviewTitle=mode==='VEHICLE_ONLY'?'ՄԵՔԵՆԱՅԻ ՆՈՐ ԼՈՒՍԱՆԿԱՐՆԵՐԻ ՍՏՈՒԳՈՒՄ':'72-ԺԱՄՅԱ ՎԱՐՈՐԴԻ ՍՏՈՒԳՈՒՄ';
  const message='Վարորդ '+req.user.name+' ('+req.user.phone+') ներկայացրել է '+(mode==='VEHICLE_ONLY'?'ադմինի պահանջած մեքենայի 4 արտաքին լուսանկարները':'72-ժամյա մեքենայի արտաքին լուսանկարների և դեմքի սելֆիի ստուգումը')+'։';
- if(admins.length){await prisma.notification.createMany({data:admins.map(a=>({userId:a.id,title:'72-ԺԱՄՅԱ ՎԱՐՈՐԴԻ ՍՏՈՒԳՈՒՄ',message,type:'PERIODIC_VEHICLE_REVIEW'}))});for(const admin of admins)io.to('user:'+admin.id).emit('notification:new',{title:'72-ԺԱՄՅԱ ՎԱՐՈՐԴԻ ՍՏՈՒԳՈՒՄ',message,type:'PERIODIC_VEHICLE_REVIEW',createdAt:new Date()});}
- res.json({success:true,user:publicUser(user),message:'Լուսանկարներն ուղարկվեցին ադմինին։ Մինչև հաստատումը ցանցի պատվերները փակ են։'});
+ if(admins.length){await prisma.notification.createMany({data:admins.map(a=>({userId:a.id,title:reviewTitle,message,type:'PERIODIC_VEHICLE_REVIEW'}))});for(const admin of admins)io.to('user:'+admin.id).emit('notification:new',{title:reviewTitle,message,type:'PERIODIC_VEHICLE_REVIEW',createdAt:new Date()});}
+ res.json({success:true,user:publicUser(user),message:'Լուսանկարներն ուղարկված են։ Սպասեք ադմինի ստուգմանն ու հաստատմանը․ գործընթացը կարող է տևել մինչև 4 ժամ։ Մինչև հաստատումը պատվերները փակ են։'});
 }));
 app.post('/api/admin/drivers/:id/request-vehicle-photos',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
