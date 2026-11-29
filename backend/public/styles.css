@@ -3591,3 +3591,58 @@ body.customer-user-mode .customer-info-copy{display:none!important}
  body.customer-user-mode .customer-passenger-stepper strong{font-size:23px!important}
  body.customer-user-mode .customer-luxury-submit{min-height:60px!important;font-size:17px!important}
 }
+
+
+/* Final reference layout: one black-and-gold booking card, matching the supplied right-hand screenshot */
+body.customer-user-mode #customerBookingWizard{display:flex!important;flex-direction:column!important;gap:0!important;background:#050505!important;border:1px solid rgba(227,188,104,.65)!important;border-radius:22px!important;overflow:hidden!important}
+body.customer-user-mode #customerBookingWizard .customer-luxury-group{display:block!important;margin:0!important;padding:16px 20px!important;border:0!important;border-bottom:1px solid rgba(225,188,111,.28)!important;border-radius:0!important;background:#050505!important;box-shadow:none!important}
+body.customer-user-mode #customerBookingWizard .customer-luxury-group>h4{display:flex!important;align-items:center!important;gap:13px!important;margin:0 0 12px!important;color:#f0c875!important;font-size:20px!important;font-weight:900!important}
+body.customer-user-mode #customerBookingWizard .customer-luxury-group>h4 span{display:inline-grid!important;place-items:center!important;width:34px!important;min-width:34px!important;height:34px!important;border:0!important;background:transparent!important;color:#efc66e!important;font-size:30px!important}
+body.customer-user-mode #customerBookingWizard .customer-car-group{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+body.customer-user-mode #customerBookingWizard .customer-car-group>h4{grid-column:1/-1!important}
+body.customer-user-mode #customerBookingWizard .customer-choice-field{display:block!important;margin:0!important}
+body.customer-user-mode #customerBookingWizard .customer-choice-field>span{display:none!important}
+body.customer-user-mode #customerBookingWizard select[name="scheduleType"],
+body.customer-user-mode #customerBookingWizard select[name="transmissionType"],
+body.customer-user-mode #customerBookingWizard select[name="vehicleFuelType"]{display:none!important}
+body.customer-user-mode #customerBookingWizard .customer-time-segments{display:grid!important;grid-template-columns:1fr 1fr 1.45fr!important;gap:12px!important}
+body.customer-user-mode #customerBookingWizard .customer-transmission-segments{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
+body.customer-user-mode #customerBookingWizard .customer-fuel-segments{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+body.customer-user-mode #customerBookingWizard .customer-segments button{min-width:0!important;min-height:76px!important;padding:8px 5px!important;border:1px solid #786849!important;border-radius:20px!important;background:linear-gradient(145deg,#202020,#0b0b0b)!important;color:#fff!important;font-size:clamp(13px,3.4vw,19px)!important;font-weight:800!important}
+body.customer-user-mode #customerBookingWizard .customer-segments button.active{background:linear-gradient(120deg,#f4d184,#c9953f)!important;color:#100d08!important;border-color:#f5d58c!important}
+body.customer-user-mode #customerBookingWizard .customer-address-field{display:grid!important;grid-template-columns:minmax(0,1fr) 70px!important;grid-template-rows:auto auto!important;column-gap:8px!important;align-items:center!important;margin:9px 0 14px!important;color:#f0ca7b!important;font-size:18px!important;font-weight:850!important}
+body.customer-user-mode #customerBookingWizard .customer-address-label{grid-column:1/-1!important;display:block!important;margin:0 0 7px!important}
+body.customer-user-mode #customerBookingWizard .customer-address-field>input{grid-column:1!important;width:100%!important;min-width:0!important;height:72px!important;min-height:72px!important;margin:0!important}
+body.customer-user-mode #customerBookingWizard .customer-address-field .stap-yandex-address-tools{grid-column:2!important;grid-row:2!important;width:70px!important;height:72px!important;margin:0!important;display:flex!important}
+body.customer-user-mode #customerBookingWizard .stap-yandex-open{width:70px!important;height:72px!important;border:1px solid #f0cb78!important;border-radius:18px!important;background:linear-gradient(120deg,#f4d184,#c9953f)!important;color:#100d08!important;font-size:27px!important}
+body.customer-user-mode #customerBookingWizard .stap-yandex-status{display:none!important}
+body.customer-user-mode #customerBookingWizard .customer-contact-group{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important}
+body.customer-user-mode #customerBookingWizard .customer-contact-group>h4{grid-column:1/-1!important}
+body.customer-user-mode #customerBookingWizard .customer-contact-group .customer-passenger-picker{grid-column:1/-1!important;display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 12px!important;padding:0!important;border:0!important}
+body.customer-user-mode #customerBookingWizard .customer-passenger-picker legend{color:#f0ca7b!important;font-size:18px!important;font-weight:900!important}
+body.customer-user-mode #customerBookingWizard .customer-passenger-options{display:none!important}
+body.customer-user-mode #customerBookingWizard .customer-passenger-stepper{display:flex!important;align-items:center!important;gap:20px!important}
+body.customer-user-mode #customerBookingWizard .customer-passenger-stepper button{width:60px!important;height:60px!important;border:2px solid #eac36d!important;border-radius:50%!important;background:#080808!important;color:#efc873!important;font-size:32px!important}
+body.customer-user-mode #customerBookingWizard .customer-passenger-stepper strong{color:#fff!important;font-size:30px!important}
+body.customer-user-mode #customerBookingWizard .customer-contact-fields{display:block!important;grid-column:1/-1!important;margin:0!important}
+body.customer-user-mode #customerBookingWizard .customer-contact-fields h4{display:none!important}
+body.customer-user-mode #customerBookingWizard .customer-contact-fields label{display:block!important;margin:8px 0!important;color:#f0ca7b!important;font-size:18px!important}
+body.customer-user-mode #customerBookingWizard .customer-contact-fields input{width:100%!important;height:64px!important;min-height:64px!important}
+body.customer-user-mode #customerBookingWizard .customer-luxury-submit{width:calc(100% - 28px)!important;min-height:82px!important;margin:14px!important;border:1px solid #f4d184!important;border-radius:24px!important;background:linear-gradient(110deg,#f4d184,#c9953f)!important;color:#100d08!important;font-size:23px!important;font-weight:950!important}
+body.customer-user-mode #customerBookingWizard .route-note-field{display:none!important}
+@media(max-width:560px){
+ body.customer-user-mode #customerBookingWizard .customer-luxury-group{padding:13px 11px!important}
+ body.customer-user-mode #customerBookingWizard .customer-luxury-group>h4{font-size:15px!important;gap:8px!important;margin-bottom:9px!important}
+ body.customer-user-mode #customerBookingWizard .customer-luxury-group>h4 span{width:27px!important;min-width:27px!important;height:27px!important;font-size:23px!important}
+ body.customer-user-mode #customerBookingWizard .customer-segments button{min-height:56px!important;padding:5px 3px!important;border-radius:14px!important;font-size:clamp(11px,3vw,15px)!important}
+ body.customer-user-mode #customerBookingWizard .customer-address-field{grid-template-columns:minmax(0,1fr) 54px!important;font-size:14px!important;margin:8px 0 12px!important}
+ body.customer-user-mode #customerBookingWizard .customer-address-field>input{height:50px!important;min-height:50px!important;font-size:14px!important}
+ body.customer-user-mode #customerBookingWizard .customer-address-field .stap-yandex-address-tools{width:54px!important;height:50px!important}
+ body.customer-user-mode #customerBookingWizard .stap-yandex-open{width:54px!important;height:50px!important;font-size:21px!important;border-radius:13px!important}
+ body.customer-user-mode #customerBookingWizard .customer-passenger-stepper{gap:12px!important}
+ body.customer-user-mode #customerBookingWizard .customer-passenger-stepper button{width:42px!important;height:42px!important;font-size:24px!important}
+ body.customer-user-mode #customerBookingWizard .customer-passenger-stepper strong{font-size:23px!important}
+ body.customer-user-mode #customerBookingWizard .customer-contact-fields label{font-size:14px!important}
+ body.customer-user-mode #customerBookingWizard .customer-contact-fields input{height:50px!important;min-height:50px!important;font-size:14px!important}
+ body.customer-user-mode #customerBookingWizard .customer-luxury-submit{min-height:60px!important;font-size:17px!important}
+}
