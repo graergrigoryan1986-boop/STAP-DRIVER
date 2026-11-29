@@ -4262,3 +4262,12 @@ body.customer-user-mode #customerBookingWizard .customer-luxury-submit{
 .customer-tariff-choice{display:flex;flex-direction:column;gap:8px;text-align:left;padding:16px;border:1px solid rgba(220,180,100,.5);border-radius:14px;background:#111;color:#f7f1e6;cursor:pointer}
 .customer-tariff-choice strong{font-size:16px}.customer-tariff-choice span{color:#e8c477;font-weight:800}.customer-tariff-choice small{color:#c9c1b2;line-height:1.45}
 .customer-info-copy{line-height:1.65}.customer-info-copy article{margin:0 0 16px}
+
+
+/* Customer pages retain the complete public site before and after sign-in. */
+body.customer-user-mode main>section:not(#account){display:block!important}
+body.customer-user-mode .topbar .navlinks{display:flex!important}
+body.customer-user-mode footer{display:block!important}
+body.customer-user-mode #account{display:block!important}
+body.customer-user-mode #account #authPanel{display:none!important}
+body.customer-user-mode #account #appPanel{display:block!important}
