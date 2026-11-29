@@ -1109,7 +1109,7 @@ const buildCustomerBookingWizard=()=>{
      minus.addEventListener('click',()=>set(current()-1));plus.addEventListener('click',()=>set(current()+1));stepper.append(minus,count,plus);passenger.append(stepper);
    }
    // Put each address picker button on the same line as its input.
-   [pickup,destination].forEach(label=>{if(!label)return;label.classList.add('customer-address-field');const input=label.querySelector('input');if(input){const title=document.createElement('span');title.className='customer-address-label';title.textContent=label.childNodes[0]?.textContent?.trim()||'';label.insertBefore(title,input);}});
+   [pickup,destination].forEach(label=>{if(!label)return;label.classList.add('customer-address-field');const input=label.querySelector('input');if(input){const originalTitle=label.childNodes[0]?.textContent?.trim()||'';if(label.childNodes[0]?.nodeType===3)label.childNodes[0].textContent='';const title=document.createElement('span');title.className='customer-address-label';title.textContent=originalTitle;label.insertBefore(title,input);}});
    if(submit)wizard.appendChild(submit);form.insertBefore(wizard,form.firstChild);
   };
   buildCustomerBookingWizard();
