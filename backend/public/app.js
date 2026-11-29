@@ -740,7 +740,7 @@ async function customerView(){
     <section class="customer-booking-step customer-booking-time" id="customerBookingTime">
      <h4>01 · ՊԱՏՎԵՐԻ ԺԱՄԱՆԱԿԸ</h4>
      <label>Ե՞րբ է անհրաժեշտ ծառայությունը<select name="scheduleType"><option value="NOW">Հիմա</option><option value="SCHEDULED">Նախնական ամրագրում</option></select></label>
-     <label id="customerScheduledAtField" hidden>Ընտրեք օրը և ժամը<input name="scheduledAtLocal" type="datetime-local" min="2026-11-29T08:01" disabled></label>
+     <label id="customerScheduledAtField" hidden>Ընտրեք օրը և ժամը<input name="scheduledAtLocal" type="datetime-local" min="${new Date().toISOString().slice(0,16)}" disabled></label>
      <label class="customer-urgent-choice"><input type="checkbox" name="isUrgent"> Շտապ պատվեր (լրացուցիչ 2,500 ֏)</label>
     </section>
     <label>Վերցնելու հասցե<input name="pickupAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
@@ -899,11 +899,14 @@ async function customerView(){
    const submit=form.querySelector('button[type="submit"]');
    const wizard=document.createElement('div');wizard.id='customerBookingWizard';wizard.className='customer-booking-wizard';
    const progress=document.createElement('div');progress.className='customer-wizard-progress';progress.setAttribute('aria-label','Պատվերի լրացման քայլերը');
+   // Ծառայությունն արդեն ընտրվել է նախորդ էկրանին․ պատվերի քայլերում այն կրկին չենք ցուցադրում։
+   if(service)service.hidden=true;
+   if(details)details.hidden=true;
+   [pickupNote,destinationNote].forEach(node=>node?.remove());
    const steps=[
-    {title:'ՔԱՅԼ 1 · ԾԱՌԱՅՈՒԹՅՈՒՆ ԵՎ ԺԱՄԱՆԱԿ',nodes:[service,details,time]},
-    {title:'ՔԱՅԼ 2 · ՄԵՔԵՆԱՅԻ ԵՎ ԾԱՌԱՅՈՒԹՅԱՆ ՏՎՅԱԼՆԵՐ',nodes:[vehicle,license]},
-    {title:'ՔԱՅԼ 3 · ՀԱՍՑԵՆԵՐ ԵՎ ՄԱՆՐԱՄԱՍՆԵՐ',nodes:[pickup,pickupNote,destination,destinationNote,delivery]},
-    {title:'ՔԱՅԼ 4 · ԳԻՆ ԵՎ ՎԵՐՋՆԱԿԱՆ ՏՎՅԱԼՆԵՐ',nodes:[fareExtras,fare,breakdown,routePreview,note,passengers]}
+    {title:'ՔԱՅԼ 1 · ՊԱՏՎԵՐԻ ԺԱՄԱՆԱԿԸ',nodes:[time]},
+    {title:'ՔԱՅԼ 2 · ՄԵՔԵՆԱ ԵՎ ՀԱՍՑԵՆԵՐ',nodes:[vehicle,license,pickup,destination,delivery]},
+    {title:'ՔԱՅԼ 3 · ԳԻՆ ԵՎ ՀԱՍՏԱՏՈՒՄ',nodes:[fareExtras,fare,breakdown,routePreview,passengers,note]}
    ];
    const panels=[];
    steps.forEach((step,index)=>{
