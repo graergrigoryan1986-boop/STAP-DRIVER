@@ -737,6 +737,12 @@ async function customerView(){
    <form id="orderForm">
     <label class="fare-field service-select-field"><span>Ընտրեք ծառայությունը</span><select name="serviceId" ${publishedServices.length?"required":""}><option value="">${publishedServices.length?"Ընտրեք ծառայությունը":"Ստանդարտ ուղևորափոխադրում"}</option>${publishedServices.map(item=>'<option value="'+esc(item.id)+'" data-price="'+Number(item.priceAmd||0)+'" data-dispatch="'+esc(item.dispatchMode||'NETWORK')+'" data-capability="'+esc(item.requiredCapability||'')+'" data-requirement="'+esc(item.requirements||item.description||'')+'" data-extra-info="'+esc(item.extraInfo||'')+'">'+esc(item.title)+' · '+money(item.priceAmd||0)+'</option>').join('')}</select></label>
     <div id="customerServiceDetails" class="customer-service-details" hidden></div>
+    <section class="customer-booking-step customer-booking-time" id="customerBookingTime">
+     <h4>01 · ՊԱՏՎԵՐԻ ԺԱՄԱՆԱԿԸ</h4>
+     <label>Ե՞րբ է անհրաժեշտ ծառայությունը<select name="scheduleType"><option value="NOW">Հիմա</option><option value="SCHEDULED">Նախնական ամրագրում</option></select></label>
+     <label id="customerScheduledAtField" hidden>Ընտրեք օրը և ժամը<input name="scheduledAtLocal" type="datetime-local" min="2026-11-29T08:01" disabled></label>
+     <label class="customer-urgent-choice"><input type="checkbox" name="isUrgent"> Շտապ պատվեր (լրացուցիչ 2,500 ֏)</label>
+    </section>
     <label>Վերցնելու հասցե<input name="pickupAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
     <label class="route-note-field">Մեկնարկի վայրի լրացուցիչ նշում<textarea name="pickupNote" rows="2" maxlength="500" placeholder="Ըստ ցանկության"></textarea></label>
     <label>Նպատակակետի հասցե<input name="destinationAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
@@ -849,6 +855,66 @@ async function customerView(){
   }catch(err){message('#appMessage',err.message,true)}
  };
  bindFareCalculator($('#orderForm'));
+ const customerBookingForm=$('#orderForm');
+ if(customerBookingForm){
+  const scheduleSelect=customerBookingForm.querySelector('[name="scheduleType"]');
+  const scheduleField=$('#customerScheduledAtField');
+  const scheduleDate=customerBookingForm.querySelector('[name="scheduledAtLocal"]');
+  const urgentField=customerBookingForm.querySelector('[name="isUrgent"]');
+  const syncSchedule=()=>{
+   const scheduled=scheduleSelect?.value==='SCHEDULED';
+   if(scheduleField)scheduleField.hidden=!scheduled;
+   if(scheduleDate){scheduleDate.disabled=!scheduled;scheduleDate.required=scheduled;}
+   if(urgentField){
+    const when=scheduled&&scheduleDate?.value?new Date(scheduleDate.value).getTime():null;
+    const tooSoon=when!==null&&Number.isFinite(when)&&when<=Date.now()+60*60*1000;
+    urgentField.disabled=tooSoon;
+    if(tooSoon)urgentField.checked=false;
+    const label=urgentField.closest('label');if(label)label.title=tooSoon?'Մոտակա մեկ ժամվա ամրագրումը չի համարվում շտապ պատվեր։':'';
+   }
+  };
+  scheduleSelect?.addEventListener('change',syncSchedule);
+  scheduleDate?.addEventListener('input',syncSchedule);
+  scheduleDate?.addEventListener('change',syncSchedule);
+  syncSchedule();
+  const reorderCustomerBooking=()=>{
+   const form=customerBookingForm;
+   const service=form.querySelector('.service-select-field');
+   const details=form.querySelector('#customerServiceDetails');
+   const time=form.querySelector('#customerBookingTime');
+   const vehicle=form.querySelector('.customer-vehicle-options');
+   const pickup=form.querySelector('[name="pickupAddress"]')?.closest('label');
+   const pickupNote=form.querySelector('[name="pickupNote"]')?.closest('label');
+   const destination=form.querySelector('[name="destinationAddress"]')?.closest('label');
+   const destinationNote=form.querySelector('[name="destinationNote"]')?.closest('label');
+   const delivery=form.querySelector('#premiumDeliveryFields');
+   const fareExtras=form.querySelector('[name="extraChargeAmd"]')?.closest('label');
+   const fare=form.querySelector('[name="fareAmd"]')?.closest('label');
+   const breakdown=form.querySelector('[data-fare-breakdown]');
+   const routePreview=form.querySelector('[data-route-preview]');
+   const license=form.querySelector('[name="requiredLicenseCategory"]')?.closest('label');
+   const passengers=form.querySelector('.customer-passenger-picker');
+   const note=form.querySelector('[name="note"]')?.closest('label');
+   const submit=form.querySelector('button[type="submit"]');
+   const sections=[
+    ['01 · ՊԱՏՎԵՐԻ ԺԱՄԱՆԱԿԸ',[time]],
+    ['02 · ՄԵՔԵՆԱՅԻ ՏՎՅԱԼՆԵՐԸ',[vehicle,license]],
+    ['03 · ՄԵԿՆԱՐԿԻ ԵՎ ՆՊԱՏԱԿԱԿԵՏԻ ՀԱՍՑԵՆԵՐԸ',[pickup,pickupNote,destination,destinationNote,delivery]],
+    ['04 · ՎԵՐՋՆԱԿԱՆ ԱՐԺԵՔԸ',[fareExtras,fare,breakdown,routePreview]],
+    ['05 · ԿՈՆՏԱԿՏԱՅԻՆ ՏՎՅԱԼՆԵՐ ԵՎ ՈՒՂԵՎՈՐՆԵՐԻ ՔԱՆԱԿԸ',[note,passengers]]
+   ];
+   let cursor=details||service;
+   for(const [heading,nodes] of sections){
+    const section=document.createElement('section');section.className='customer-booking-step customer-booking-step-group';
+    const h=document.createElement('h4');h.textContent=heading;section.appendChild(h);
+    for(const node of nodes){if(node&&node.parentElement===form)section.appendChild(node);}
+    if(section.children.length>1){cursor.insertAdjacentElement('afterend',section);cursor=section;}
+   }
+   if(submit)cursor.insertAdjacentElement('afterend',submit);
+   const timeTitle=form.querySelector('#customerBookingTime h4');if(timeTitle)timeTitle.textContent='Պատվերի ժամանակը';
+  };
+  reorderCustomerBooking();
+ }
  $('#orderForm').onsubmit=async e=>{
   e.preventDefault();
   const bookingForm=e.currentTarget,submitButton=bookingForm.querySelector('button[type="submit"]'),originalButtonText=submitButton?.textContent||'';
@@ -869,6 +935,7 @@ async function customerView(){
     senderName:isDelivery?f.get('senderName'):undefined,senderPhone:isDelivery?f.get('senderPhone'):undefined,recipientPhone:isDelivery?f.get('recipientPhone'):undefined,recipientName:isDelivery?f.get('recipientName'):undefined,parcelAccepted:isDelivery?f.get('parcelAccepted')==='on':undefined,
     serviceId:f.get('serviceId')||undefined,
     fareAmd:Number(f.get('fareAmd')),extraChargeAmd:isDelivery?0:Number(f.get('extraChargeAmd')||0),
+    scheduleType:f.get('scheduleType')||'NOW',scheduledAt:f.get('scheduleType')==='NOW'?undefined:new Date(f.get('scheduledAtLocal')).toISOString(),
     isUrgent:f.get('isUrgent')==='on',requiredLicenseCategory:isDelivery?undefined:f.get('requiredLicenseCategory'),
     transmissionType:isDelivery?undefined:f.get('transmissionType'),vehicleFuelType:isDelivery?undefined:f.get('vehicleFuelType'),passengerCount:isDelivery?undefined:Number(f.get('passengerCount')||1),
     pickupNote:isDelivery?undefined:f.get('pickupNote')||undefined,destinationNote:isDelivery?undefined:f.get('destinationNote')||undefined,note:isDelivery?('Առաքանու քաշ՝ '+f.get('parcelWeightKg')+' կգ. '+(f.get('note')||'')):f.get('note')||undefined,
