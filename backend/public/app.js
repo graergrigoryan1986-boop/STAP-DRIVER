@@ -742,11 +742,11 @@ async function customerView(){
     const destinationDistrict=bookingForm.querySelector('[name="destinationDistrict"]')?.value||'';
     if(!pickupDistrict||!destinationDistrict)throw new Error('Ընտրեք մեկնարկային և նպատակակետի վարչական շրջանները։');
    }
-   if(isDelivery){if(!f.get('parcelAccepted'))throw new Error('Նախ հաստատեք առաքանու պայմանները։');if(!f.get('senderName')||!f.get('senderPhone')||!f.get('recipientName')||!f.get('recipientPhone'))throw new Error('Լրացրեք ուղարկողի և ստացողի անուններն ու հեռախոսահամարները։');if(!([...e.currentTarget.querySelectorAll('[name="pickupAddress"]')].find(field=>!field.disabled)?.value||'').trim()||!([...e.currentTarget.querySelectorAll('[name="destinationAddress"]')].find(field=>!field.disabled)?.value||'').trim())throw new Error('Լրացրեք երկու ամբողջական հասցեները։');}
+   if(isDelivery){if(!f.get('parcelAccepted'))throw new Error('Նախ հաստատեք առաքանու պայմանները։');if(!f.get('senderName')||!f.get('senderPhone')||!f.get('recipientName')||!f.get('recipientPhone'))throw new Error('Լրացրեք ուղարկողի և ստացողի անուններն ու հեռախոսահամարները։');if(!([...bookingForm.querySelectorAll('[name="pickupAddress"]')].find(field=>!field.disabled)?.value||'').trim()||!([...bookingForm.querySelectorAll('[name="destinationAddress"]')].find(field=>!field.disabled)?.value||'').trim())throw new Error('Լրացրեք երկու ամբողջական հասցեները։');}
    else if(!await e.currentTarget._refreshRouteQuote?.())throw new Error('Նախ պետք է ճիշտ հաշվարկել երթուղին։');
    await api('/api/orders',{method:'POST',body:JSON.stringify({
-    pickupDistrict:isDelivery?undefined:e.currentTarget._getDistrict(e.currentTarget.querySelector('[name="pickupAddress"]')),
-    destinationDistrict:isDelivery?undefined:e.currentTarget._getDistrict(e.currentTarget.querySelector('[name="destinationAddress"]')),
+    pickupDistrict:isDelivery?undefined:bookingForm._getDistrict(bookingForm.querySelector('[name="pickupAddress"]')),
+    destinationDistrict:isDelivery?undefined:bookingForm._getDistrict(bookingForm.querySelector('[name="destinationAddress"]')),
     pickupAddress:f.get('pickupAddress'),destinationAddress:f.get('destinationAddress'),
     senderName:isDelivery?f.get('senderName'):undefined,senderPhone:isDelivery?f.get('senderPhone'):undefined,recipientPhone:isDelivery?f.get('recipientPhone'):undefined,recipientName:isDelivery?f.get('recipientName'):undefined,parcelAccepted:isDelivery?f.get('parcelAccepted')==='on':undefined,
     serviceId:f.get('serviceId')||undefined,
