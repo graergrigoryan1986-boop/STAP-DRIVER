@@ -1422,6 +1422,15 @@ app.get('/api/admin/drivers/:id/vehicle',auth,only('ADMIN'),asyncRoute(async(req
  const image=b=>b?'data:image/jpeg;base64,'+decryptPrivate(b).toString('base64'):null;
  res.json({vehicle:{...d,photos:{front:image(d.vehiclePhotosFront),back:image(d.vehiclePhotosBack),left:image(d.vehiclePhotosLeft),right:image(d.vehiclePhotosRight)},registration:{front:image(d.vehicleRegistrationFront),back:image(d.vehicleRegistrationBack)}}});
 }));
+app.patch('/api/admin/drivers/:id/vehicle/details',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+ const input=z.object({make:z.string().trim().min(2).max(80),model:z.string().trim().min(1).max(80),year:z.number().int().min(1980).max(new Date().getFullYear()+1),plate:z.string().trim().min(4).max(20),color:z.string().trim().min(2).max(60)}).parse(req.body);
+ const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
+ if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
+ const user=await prisma.user.update({where:{id:driver.id},data:{vehicleMake:input.make,vehicleModel:input.model,vehicleYear:input.year,vehiclePlate:input.plate,vehicleColor:input.color}});
+ const note='Ադմինիստրատորը թարմացրել է ձեր մեքենայի տվյալները։ Խնդրում ենք ստուգել պրոֆիլը։';
+ await sendUserNotification(driver.id,{title:'ՄԵՔԵՆԱՅԻ ՏՎՅԱԼՆԵՐԸ ԹԱՐՄԱՑՎԵԼ ԵՆ',message:note,type:'VEHICLE_DETAILS_UPDATED'});
+ res.json({success:true,user:publicUser(user),message:'Վարորդի մեքենայի տվյալները պահպանվեցին և վարորդին ծանուցում ուղարկվեց։'});
+}));
 app.patch('/api/admin/drivers/:id/vehicle/review',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
@@ -1439,7 +1448,8 @@ app.post('/api/drivers/periodic-verification',auth,only('DRIVER'),verifiedDriver
  const mode=req.user.periodicVehicleVerificationMode||'FULL';
  const input=z.object({front:z.string().min(100).max(3500000),back:z.string().min(100).max(3500000),left:z.string().min(100).max(3500000),right:z.string().min(100).max(3500000),selfie:mode==='FULL'?z.string().min(100).max(3500000):z.string().optional()}).parse(req.body);
  const decode=value=>{const m=value.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/i);if(!m)throw new Error('Բոլոր նկարները պետք է լինեն JPEG ձևաչափով։');const b=Buffer.from(m[1],'base64');if(!b.length||b.length>2500000)throw new Error('Յուրաքանչյուր նկարը պետք է լինի առավելագույնը 2.5 ՄԲ։');return encryptPrivate(b)};
- const user=await prisma.user.update({where:{id:req.user.id},data:{periodicVehicleFront:decode(input.front),periodicVehicleBack:decode(input.back),periodicVehicleLeft:decode(input.left),periodicVehicleRight:decode(input.right),periodicFaceSelfie:input.selfie?decode(input.selfie):null,periodicVehicleVerificationStatus:'PENDING_REVIEW',periodicVehicleVerificationSubmittedAt:new Date()}});
+ const submittedPhotos={front:decode(input.front),back:decode(input.back),left:decode(input.left),right:decode(input.right),selfie:input.selfie?decode(input.selfie):null};
+ const user=await prisma.user.update({where:{id:req.user.id},data:{periodicVehicleFront:submittedPhotos.front,periodicVehicleBack:submittedPhotos.back,periodicVehicleLeft:submittedPhotos.left,periodicVehicleRight:submittedPhotos.right,periodicFaceSelfie:submittedPhotos.selfie,approvedPeriodicVehicleFront:null,approvedPeriodicVehicleBack:null,approvedPeriodicVehicleLeft:null,approvedPeriodicVehicleRight:null,approvedPeriodicFaceSelfie:null,periodicVehicleVerificationStatus:'PENDING_REVIEW',periodicVehicleVerificationSubmittedAt:new Date()}});
  const admins=await prisma.user.findMany({where:{role:'ADMIN'},select:{id:true}});
  const reviewTitle=mode==='VEHICLE_ONLY'?'ՄԵՔԵՆԱՅԻ ՆՈՐ ԼՈՒՍԱՆԿԱՐՆԵՐԻ ՍՏՈՒԳՈՒՄ':'72-ԺԱՄՅԱ ՎԱՐՈՐԴԻ ՍՏՈՒԳՈՒՄ';
  const message='Վարորդ '+req.user.name+' ('+req.user.phone+') ներկայացրել է '+(mode==='VEHICLE_ONLY'?'ադմինի պահանջած մեքենայի 4 արտաքին լուսանկարները':'72-ժամյա մեքենայի արտաքին լուսանկարների և դեմքի սելֆիի ստուգումը')+'։';
