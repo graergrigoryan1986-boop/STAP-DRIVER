@@ -1304,6 +1304,12 @@ async function applySiteContent(){try{const r=await fetch('/api/site-content').t
 document.addEventListener('DOMContentLoaded',applySiteContent);
 
 
+
+const guestBookingSection=$('#order-service');
+function openGuestBooking(event){if(event)event.preventDefault();if(guestBookingSection){guestBookingSection.hidden=false;guestBookingSection.scrollIntoView({behavior:'smooth',block:'start'});}}
+document.querySelectorAll('[data-open-guest-order]').forEach(link=>link.addEventListener('click',openGuestBooking));
+$('#guestBookingBack')?.addEventListener('click',()=>{if(guestBookingSection){guestBookingSection.hidden=true;document.querySelector('#services')?.scrollIntoView({behavior:'smooth',block:'start'});}});
+
 const guestOrderForm=$('#guestOrderForm');
 if(guestOrderForm){
  const districtOptions='<option value="">Ընտրեք շրջանը</option>'+YEREVAN_DISTRICTS.map(d=>'<option value="'+esc(d)+'">'+esc(d)+'</option>').join('');
