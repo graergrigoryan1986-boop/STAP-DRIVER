@@ -3732,3 +3732,26 @@ body.customer-user-mode #customerBookingWizard .route-note-field{display:none!im
   body.customer-user-mode #customerBookingWizard>.customer-luxury-group { padding:5px!important; margin-bottom:3px!important; }
   body.customer-user-mode #customerBookingWizard .customer-segments button { min-height:29px!important; font-size:8px!important; }
 }
+
+
+/* Keep the address-map shortcut visible in the compact layout */
+@media (max-width:600px) {
+  body.customer-user-mode #customerBookingWizard .customer-address-field {
+    display:grid!important; grid-template-columns:minmax(0,1fr) 34px!important;
+    grid-template-rows:auto 34px!important; align-items:center!important; column-gap:4px!important;
+  }
+  body.customer-user-mode #customerBookingWizard .customer-address-label {
+    grid-column:1/-1!important; grid-row:1!important;
+  }
+  body.customer-user-mode #customerBookingWizard .customer-address-field>input {
+    grid-column:1!important; grid-row:2!important; height:34px!important; min-height:34px!important;
+  }
+  body.customer-user-mode #customerBookingWizard .customer-address-field .stap-yandex-address-tools {
+    display:flex!important; grid-column:2!important; grid-row:2!important;
+    width:34px!important; height:34px!important; margin:0!important;
+  }
+  body.customer-user-mode #customerBookingWizard .stap-yandex-open {
+    width:34px!important; height:34px!important; min-height:34px!important;
+    padding:0!important; font-size:15px!important; border-radius:7px!important;
+  }
+}
