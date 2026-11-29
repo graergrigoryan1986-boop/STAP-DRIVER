@@ -2677,3 +2677,11 @@ img,video,svg,iframe{max-width:100%}
 .customer-wizard-back{background:#292929;color:#f5f1e8;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 14px}
 .customer-wizard-next{background:#c7a65b!important;color:#171717!important}
 @media(max-width:480px){.customer-wizard-page{padding:12px}.customer-wizard-nav{flex-direction:column}.customer-wizard-nav button{width:100%;flex-basis:auto}}
+
+/* Refined customer wizard: navigation stays after the page fields, at the bottom */
+.customer-wizard-page{display:flex;flex-direction:column}
+.customer-wizard-nav{order:99;position:static;inset:auto;margin-top:22px;padding-top:14px;border-top:1px solid rgba(199,166,91,.22);background:transparent}
+.customer-wizard-nav button{min-height:48px}
+.customer-wizard-page .customer-wizard-heading{order:0}
+.customer-booking-wizard .service-select-field,
+.customer-booking-wizard #customerServiceDetails{display:none!important}
