@@ -3220,3 +3220,68 @@ button,a{min-width:0;max-width:100%;overflow-wrap:anywhere}
 }
 #dashboard .customer-luxury-group .customer-contact-fields input{width:100%;box-sizing:border-box}
 #dashboard .customer-luxury-submit:disabled{opacity:.68;filter:saturate(.75)}
+
+
+/* Shared exact customer booking visual language for the administrator form */
+#adminCreateOrderPanel .admin-shared-booking-form{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;
+ padding:0!important;border:1px solid rgba(229,186,91,.75)!important;border-radius:22px!important;
+ overflow:hidden;background:#080808!important;color:#f7f1e8!important;box-shadow:0 18px 45px rgba(0,0,0,.45)!important
+}
+#adminCreateOrderPanel .admin-shared-booking-form .booking-form-heading{
+ grid-column:1/-1;padding:20px 18px!important;border:0!important;border-bottom:1px solid rgba(218,177,88,.4)!important;
+ border-radius:0!important;background:linear-gradient(145deg,#101010,#050505)!important
+}
+#adminCreateOrderPanel .admin-shared-booking-form .booking-form-heading .booking-kicker{color:#edc36b!important}
+#adminCreateOrderPanel .admin-shared-booking-form .booking-form-heading h3{color:#f7f1e8!important;font-size:25px!important}
+#adminCreateOrderPanel .admin-shared-booking-form .booking-form-heading p{color:#b8ad99!important}
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:18px!important;margin:0!important;
+ border:0!important;border-bottom:1px solid rgba(218,177,88,.4)!important;border-radius:0!important;
+ background:linear-gradient(145deg,#101010,#050505)!important;box-shadow:none!important;min-width:0
+}
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group>h4{
+ display:flex;align-items:center;gap:13px;margin:0 0 5px!important;color:#edc36b!important;
+ font-size:17px!important;font-weight:800!important;letter-spacing:0!important
+}
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group>h4 span{
+ display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #d8ad54;
+ border-radius:50%;background:linear-gradient(145deg,#f3d183,#bd8b39);color:#17110a;font-size:18px;font-weight:900
+}
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group label,
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group .admin-form-field,
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group .fare-field{
+ display:grid;gap:8px;min-width:0;margin:0;color:#f0ca7b;font-size:13px;font-weight:700
+}
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group input:not([type=checkbox]),
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group select,
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group textarea{
+ width:100%;min-width:0;min-height:54px;border:1px solid rgba(222,185,111,.55)!important;border-radius:14px!important;
+ background:linear-gradient(145deg,#252525,#151515)!important;color:#fff!important;padding:13px 15px!important;
+ font-size:16px!important;box-shadow:none!important
+}
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group input::placeholder,
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group textarea::placeholder{color:#aaa!important}
+#adminCreateOrderPanel .admin-shared-booking-form .admin-route-group{grid-template-columns:1fr}
+#adminCreateOrderPanel .admin-shared-booking-form .admin-price-group{grid-template-columns:1fr}
+#adminCreateOrderPanel .admin-shared-booking-form .admin-contact-group{grid-template-columns:1fr 1fr}
+#adminCreateOrderPanel .admin-shared-booking-form .admin-contact-group>h4{grid-column:1/-1}
+#adminCreateOrderPanel .admin-shared-booking-form .admin-dispatch-group{grid-template-columns:1fr}
+#adminCreateOrderPanel .admin-shared-booking-form .admin-dispatch-group>h4{grid-column:1/-1}
+#adminCreateOrderPanel .admin-shared-booking-form .admin-service-group{grid-template-columns:1fr}
+#adminCreateOrderPanel .admin-shared-booking-form .admin-service-group>h4{grid-column:1/-1}
+#adminCreateOrderPanel .admin-shared-booking-form .admin-price-group [name="fareAmd"]{color:#f0d7a5!important;font-size:22px!important;font-weight:800}
+#adminCreateOrderPanel .admin-shared-booking-form .admin-dispatch-group [name="dispatchMode"],
+#adminCreateOrderPanel .admin-shared-booking-form .admin-dispatch-group [name="driverId"]{grid-column:1/-1}
+#adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-submit{
+ grid-column:1/-1;width:100%;min-height:64px;margin:0!important;border:1px solid #f3d48a!important;border-radius:0!important;
+ background:linear-gradient(110deg,#f5d58c,#c28f3e)!important;color:#15110b!important;
+ font-size:18px!important;font-weight:900!important;box-shadow:none!important
+}
+#adminCreateOrderPanel .admin-shared-booking-form .urgent-order-toggle{display:flex;align-items:center;gap:10px}
+#adminCreateOrderPanel .admin-shared-booking-form .urgent-order-toggle input{width:auto;min-height:auto}
+@media(max-width:560px){
+ #adminCreateOrderPanel .admin-shared-booking-form .customer-luxury-group{padding:15px 13px!important}
+ #adminCreateOrderPanel .admin-shared-booking-form .admin-contact-group{grid-template-columns:1fr}
+ #adminCreateOrderPanel .admin-shared-booking-form .admin-contact-group>h4{grid-column:auto}
+}
