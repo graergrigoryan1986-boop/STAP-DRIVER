@@ -890,7 +890,7 @@ else{setupStapYandexAddressPickers();stapYandexObserver.observe(document.body,{c
 
 async function customerView(){
  const [mine,serviceData]=await Promise.all([api('/api/orders/mine'),api('/api/tariffs')]);
- const publishedServices=[];
+ const publishedServices=(serviceData.tariffs||[]).filter(item=>item.active!==false);
  $('#dashboard').innerHTML=`
   <section class="customer-current-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
   <header class="customer-welcome-strip customer-exact-header"><div class="customer-brand-mark"><span class="customer-brand-stap">STAP</span><b>DRIVER</b><span class="customer-brand-car" aria-hidden="true"><svg viewBox="0 0 240 58" role="img"><path d="M12 38h18l17-17c7-7 16-10 27-10h67c13 0 22 5 31 14l13 13h26c8 0 13 4 13 10v4H12z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M54 23h106M81 11l-9 12m70-12 10 12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="62" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/><circle cx="178" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/></svg></span></div><div class="customer-profile-identity"><span class="customer-profile-avatar">${esc((currentUser.name||'S').trim().charAt(0).toUpperCase())}</span><span>Բարի գալուստ,<strong>${esc((currentUser.name||'').split(' ')[0])} <i>✓</i></strong></span></div><div class="customer-welcome-actions"><button type="button" id="customerHeaderLogout" class="customer-logout-button" aria-label="Ելք">⇥</button></div></header>
@@ -999,7 +999,7 @@ async function customerView(){
  if(headerProfile)headerProfile.addEventListener('click',event=>{event.preventDefault();toggleCustomerPanel('profile');});
  const tariffSelect=$('#orderForm [name="serviceId"]'),tariffChoices=$('#customerTariffChoices');
  if(tariffChoices){
-  tariffChoices.innerHTML='';
+  tariffChoices.innerHTML=publishedServices.length?publishedServices.map(item=>'<button type="button" class="customer-tariff-choice" data-customer-tariff="'+esc(item.id)+'"><strong>'+esc(item.title)+'</strong><span>'+money(item.priceAmd||0)+'</span><small>'+esc(item.description||item.requirements||'Ծառայության մանրամասներ')+'</small></button>').join(''):'<p class="empty-state">Այս պահին հասանելի ծառայություններ չկան։</p>';
   tariffChoices.querySelectorAll('[data-customer-tariff]').forEach(button=>button.onclick=()=>{
    const item=publishedServices.find(x=>x.id===button.dataset.customerTariff);if(!item)return;
    if(tariffSelect)tariffSelect.value=item.id;
