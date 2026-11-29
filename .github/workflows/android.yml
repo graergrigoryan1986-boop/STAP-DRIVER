@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -46,3 +49,16 @@ jobs:
           path: app/build/outputs/apk/admin/debug/app-admin-debug.apk
           if-no-files-found: error
           archive: false
+      - name: Publish direct APK download links
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: STAP DRIVER APK downloads
+          body: Latest customer, driver and admin Android APK files.
+          make_latest: true
+          files: |
+            app/build/outputs/apk/customer/debug/app-customer-debug.apk
+            app/build/outputs/apk/driver/debug/app-driver-debug.apk
+            app/build/outputs/apk/admin/debug/app-admin-debug.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
