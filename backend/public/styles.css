@@ -3285,3 +3285,29 @@ button,a{min-width:0;max-width:100%;overflow-wrap:anywhere}
  #adminCreateOrderPanel .admin-shared-booking-form .admin-contact-group{grid-template-columns:1fr}
  #adminCreateOrderPanel .admin-shared-booking-form .admin-contact-group>h4{grid-column:auto}
 }
+
+
+/* Make administrator choice chips visually identical to the customer segmented controls */
+#adminCreateOrderPanel .admin-shared-booking-form .customer-segments,
+#adminCreateOrderPanel .admin-shared-booking-form .booking-choice-group{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important
+}
+#adminCreateOrderPanel .admin-shared-booking-form .customer-segments button,
+#adminCreateOrderPanel .admin-shared-booking-form .booking-choice-group .booking-choice-chip{
+ min-width:0!important;min-height:60px!important;padding:8px 6px!important;
+ border:1px solid #78613b!important;border-radius:17px!important;
+ background:linear-gradient(145deg,#1b1b1b,#0d0d0d)!important;color:#f6f0e5!important;
+ font-size:clamp(12px,2.8vw,16px)!important;font-weight:750!important
+}
+#adminCreateOrderPanel .admin-shared-booking-form .customer-segments button.active,
+#adminCreateOrderPanel .admin-shared-booking-form .booking-choice-group .booking-choice-chip.selected{
+ border-color:#f3d48a!important;background:linear-gradient(120deg,#f4d58d,#c28e3e)!important;
+ color:#17110a!important;box-shadow:0 5px 18px rgba(201,157,73,.23)!important
+}
+#adminCreateOrderPanel .admin-shared-booking-form .booking-native-select{display:none!important}
+#adminCreateOrderPanel .admin-shared-booking-form .booking-choice-group{margin-top:0!important}
+@media(max-width:520px){
+ #adminCreateOrderPanel .admin-shared-booking-form .customer-segments,
+ #adminCreateOrderPanel .admin-shared-booking-form .booking-choice-group{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #adminCreateOrderPanel .admin-shared-booking-form .admin-time-segments{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
