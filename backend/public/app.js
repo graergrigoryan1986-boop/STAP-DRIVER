@@ -853,13 +853,13 @@ function setupStapYandexAddressPickers(root=document){
   if(input.dataset.yandexReady==='1')return;
   input.dataset.yandexReady='1';
   const tools=document.createElement('div');tools.className='stap-yandex-address-tools';
-  const button=document.createElement('button');button.type='button';button.className='stap-yandex-open';button.textContent='Քարտեզից ընտրել';
+  const button=document.createElement('button');button.type='button';button.className='stap-yandex-open';button.textContent='➤';button.setAttribute('aria-label','Ընտրել հասցեն քարտեզից');
   const mapBox=document.createElement('div');mapBox.className='stap-yandex-map';mapBox.hidden=true;
-  const status=document.createElement('small');status.className='stap-yandex-status';status.textContent='Ընտրեք հասցեն քարտեզի վրա կամ որոնեք հասցեն դաշտում։';
+  const status=document.createElement('small');status.className='stap-yandex-status';status.hidden=true;status.textContent='Ընտրեք հասցեն քարտեզի վրա կամ որոնեք հասցեն դաշտում։';
   tools.append(button,mapBox,status);input.insertAdjacentElement('afterend',tools);
   let map=null,placemark=null;
   button.addEventListener('click',async()=>{
-   mapBox.hidden=!mapBox.hidden;button.textContent=mapBox.hidden?'Քարտեզից ընտրել':'Փակել քարտեզը';
+   mapBox.hidden=!mapBox.hidden;button.textContent=mapBox.hidden?'➤':'×';status.hidden=mapBox.hidden;
    if(mapBox.hidden)return;
    if(map)return;
    button.disabled=true;status.textContent='Քարտեզը բեռնվում է…';
@@ -1070,12 +1070,13 @@ const buildCustomerBookingWizard=()=>{
    form.querySelector('.service-select-field')?.remove();form.querySelector('#customerServiceDetails')?.remove();
    form.querySelector('#premiumDeliveryFields')?.remove();
    const fare=form.querySelector('[name="fareAmd"]');if(fare)fare.value='0';
+   form.querySelector('.booking-form-heading')?.remove();
    const time=form.querySelector('#customerBookingTime'),vehicle=form.querySelector('.customer-vehicle-options');
    const transmission=vehicle?.querySelector('[name="transmissionType"]')?.closest('label');
    const fuel=vehicle?.querySelector('[name="vehicleFuelType"]')?.closest('label');
    const pickup=form.querySelector('label:has([name="pickupAddress"])'),destination=form.querySelector('label:has([name="destinationAddress"])');
    const note=form.querySelector('[name="note"]')?.closest('label'),contact=form.querySelector('.customer-contact-fields'),passengers=form.querySelector('.customer-passenger-picker'),submit=form.querySelector('button[type="submit"]');
-   const groups=[['◷','Ժամանակ',[time]],['🚘','Մեքենա և փոխանցման տուփ',[transmission]],['⛽','Վառելիք',[fuel]],['⌖','Մեկնարկի հասցե և նշանակման հասցե',[pickup,destination,note]],['♟','Ուղևորների քանակ',[passengers]],['☎','Կապի տվյալներ',[contact]]];
+   const groups=[['◷','Ժամանակ',[time]],['🚘','Մեքենա և փոխանցման տուփ',[transmission]],['⛽','Վառելիք',[fuel]],['⌖','Մեկնարկի հասցե',[pickup]],['⌖','Նշանակման հասցե',[destination]],['♟','Ուղևորների քանակ',[passengers]],['☎','Կապի տվյալներ',[contact,note]]];
    const wizard=document.createElement('div');wizard.id='customerBookingWizard';wizard.className='customer-booking-wizard customer-luxury-booking';
    groups.forEach(([num,title,nodes])=>{const section=document.createElement('section');section.className='customer-luxury-group';const h=document.createElement('h4');h.innerHTML='<span>'+num+'</span>'+title;section.appendChild(h);nodes.forEach(node=>{if(node&&node.parentElement&&(node.parentElement===form||node.parentElement===vehicle))section.appendChild(node)});wizard.appendChild(section)});
    if(vehicle)vehicle.remove();
