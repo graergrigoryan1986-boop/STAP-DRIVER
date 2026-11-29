@@ -23,7 +23,8 @@ if (!JWT_SECRET || JWT_SECRET.length < 32) {
 
 const allowedOrigins = [...new Set([
   ...(process.env.CORS_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean),
-  'https://stap-driver-api.onrender.com'
+  'https://stap-driver-api.onrender.com',
+  'https://stap-driver-site.onrender.com'
 ])];
 const io = new SocketServer(server, {
   cors: { origin: allowedOrigins.length ? allowedOrigins : false, methods: ['GET', 'POST'] }
@@ -604,6 +605,7 @@ app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHea
  const input=z.object({
   name:z.string().trim().min(2).max(100),phone:z.string().trim().min(7).max(30),
   pickupDistrict:z.string().trim().min(2).max(80),destinationDistrict:z.string().trim().min(2).max(80),serviceId:z.string().trim().min(1).max(80).optional(),
+  phoneSecondary:z.string().trim().max(30).optional().or(z.literal('')),passengerCount:z.number().int().min(1).max(8).default(1),vehicleFuelType:z.enum(['PETROL','ELECTRIC','HYBRID']).default('PETROL'),
   extraChargeAmd:z.number().int().min(0).max(1000000).default(0),isUrgent:z.boolean().default(false),
   requiredLicenseCategory:z.string().trim().min(1).max(5).default('B'),
   transmissionType:z.enum(['AUTOMATIC','MANUAL']).default('AUTOMATIC'),
