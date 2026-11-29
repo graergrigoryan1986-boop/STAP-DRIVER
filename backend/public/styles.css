@@ -2715,3 +2715,15 @@ img,video,svg,iframe{max-width:100%}
 #dashboard .customer-ticket-requested-vehicle{margin:12px 13px;padding:14px 15px;display:grid;gap:7px;border:1px solid rgba(199,166,91,.72);border-radius:13px;background:linear-gradient(135deg,rgba(199,166,91,.15),rgba(255,255,255,.035));color:#f5f0e7}
 #dashboard .customer-ticket-requested-vehicle strong{color:#e7c77f;font-size:12px;letter-spacing:.035em}
 #dashboard .customer-ticket-requested-vehicle span{font-size:13px;color:#eee4d1}
+
+
+/* STAP customer booking: keep navigation at the end of each page and suppress duplicate service UI */
+body.customer-user-mode #orderForm .service-select-field,
+body.customer-user-mode #orderForm #customerServiceDetails{display:none!important}
+body.customer-user-mode [data-customer-content="new"][hidden],
+body.customer-user-mode [data-customer-content="tariff-details"][hidden]{display:none!important}
+#customerBookingWizard .customer-wizard-page{min-height:58vh;display:flex;flex-direction:column;gap:14px;padding-bottom:12px}
+#customerBookingWizard .customer-wizard-nav{margin-top:auto!important;padding-top:18px!important;display:flex!important;justify-content:space-between;align-items:stretch;position:static!important}
+#customerBookingWizard .customer-wizard-nav button{position:static!important;align-self:stretch;min-height:50px}
+#customerBookingWizard .customer-wizard-page[hidden]{display:none!important}
+#dashboard .customer-ticket-requested-vehicle{display:grid!important}
