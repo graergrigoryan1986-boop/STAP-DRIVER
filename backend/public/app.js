@@ -723,6 +723,67 @@ function bindFareCalculator(form){
 }
 
 
+
+// Yandex Maps address picker: shared by customer, driver and admin panels.
+let stapYandexReady=null;
+async function loadStapYandexMaps(){
+ if(stapYandexReady)return stapYandexReady;
+ stapYandexReady=(async()=>{
+  const config=await fetch('/api/public/maps-config',{cache:'no-store'}).then(r=>r.json());
+  if(!config.enabled||!config.mapsApiKey||!config.suggestApiKey)return null;
+  await new Promise((resolve,reject)=>{
+   if(window.ymaps?.ready){window.ymaps.ready(resolve);return;}
+   const script=document.createElement('script');
+   script.src='https://api-maps.yandex.ru/2.1/?apikey='+encodeURIComponent(config.mapsApiKey)+'&suggest_apikey='+encodeURIComponent(config.suggestApiKey)+'&lang=ru_RU';
+   script.onload=()=>window.ymaps.ready(resolve);script.onerror=()=>reject(new Error('Yandex Maps API չբեռնվեց'));
+   document.head.appendChild(script);
+  });
+  return window.ymaps;
+ })().catch(error=>{console.warn('STAP Yandex Maps:',error);stapYandexReady=null;return null;});
+ return stapYandexReady;
+}
+function setupStapYandexAddressPickers(root=document){
+ const fields=[...root.querySelectorAll('input[name="pickupAddress"],input[name="destinationAddress"]')];
+ fields.forEach(input=>{
+  if(input.dataset.yandexReady==='1')return;
+  input.dataset.yandexReady='1';
+  const tools=document.createElement('div');tools.className='stap-yandex-address-tools';
+  const button=document.createElement('button');button.type='button';button.className='stap-yandex-open';button.textContent='Քարտեզից ընտրել';
+  const mapBox=document.createElement('div');mapBox.className='stap-yandex-map';mapBox.hidden=true;
+  const status=document.createElement('small');status.className='stap-yandex-status';status.textContent='Ընտրեք հասցեն քարտեզի վրա կամ որոնեք հասցեն դաշտում։';
+  tools.append(button,mapBox,status);input.insertAdjacentElement('afterend',tools);
+  let map=null,placemark=null;
+  button.addEventListener('click',async()=>{
+   mapBox.hidden=!mapBox.hidden;button.textContent=mapBox.hidden?'Քարտեզից ընտրել':'Փակել քարտեզը';
+   if(mapBox.hidden)return;
+   if(map)return;
+   button.disabled=true;status.textContent='Քարտեզը բեռնվում է…';
+   const ymaps=await loadStapYandexMaps();
+   button.disabled=false;
+   if(!ymaps){status.textContent='Քարտեզը միացնելու համար Render-ում անհրաժեշտ են YANDEX_MAPS_JS_API_KEY և YANDEX_GEOSUGGEST_API_KEY բանալիները։';return;}
+   map=new ymaps.Map(mapBox,{center:[40.1792,44.4991],zoom:12,controls:['zoomControl','searchControl']});
+   map.events.add('click',async event=>{
+    const coords=event.get('coords');
+    if(placemark)map.geoObjects.remove(placemark);
+    placemark=new ymaps.Placemark(coords,{}, {preset:'islands#goldIcon'});map.geoObjects.add(placemark);
+    status.textContent='Հասցեն որոշվում է…';
+    try{
+     const result=await ymaps.geocode(coords,{results:1});
+     const first=result.geoObjects.get(0);
+     if(first){input.value=first.getAddressLine();input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='Ընտրված հասցե՝ '+input.value;}
+     else status.textContent='Այս կետի հասցեն չգտնվեց։';
+    }catch(error){status.textContent='Հասցեն որոշել չհաջողվեց։';}
+   });
+   ymaps.SuggestView(input,{results:7});
+   map.container.fitToViewport();
+  });
+  loadStapYandexMaps().then(ymaps=>{if(ymaps&&input.dataset.suggestReady!=='1'){input.dataset.suggestReady='1';try{new ymaps.SuggestView(input,{results:7});}catch(error){console.warn(error);}}});
+ });
+}
+const stapYandexObserver=new MutationObserver(()=>setupStapYandexAddressPickers(document));
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{setupStapYandexAddressPickers();stapYandexObserver.observe(document.body,{childList:true,subtree:true});});
+else{setupStapYandexAddressPickers();stapYandexObserver.observe(document.body,{childList:true,subtree:true});}
+
 async function customerView(){
  const [mine,serviceData]=await Promise.all([api('/api/orders/mine'),api('/api/tariffs')]);
  const publishedServices=[];
