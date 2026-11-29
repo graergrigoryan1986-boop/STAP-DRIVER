@@ -902,6 +902,8 @@ async function customerView(){
    <button type="button" data-customer-panel="legal"><strong>§</strong><span>Իրավական ակտեր</span></button>
    <button type="button" data-customer-panel="privacy"><strong>◇</strong><span>Գաղտնիության քաղաքականություն</span></button>
    <button type="button" data-customer-panel="about"><strong>✦</strong><span>Մեր մասին</span></button>
+   <button type="button" data-customer-panel="services"><strong>◇</strong><span>Ծառայություններ</span></button>
+   <button type="button" data-customer-panel="tariffs"><strong>₽</strong><span>Սակագներ</span></button>
    <button type="button" data-customer-panel="orders"><strong>▣</strong><span>Իմ պատվերները</span></button>
    <button type="button" data-customer-panel="profile"><strong>♙</strong><span>Անձնական էջ</span></button>
   </section>
@@ -957,6 +959,8 @@ async function customerView(){
   <section class="customer-panel customer-step-panel" data-customer-content="legal" hidden><div class="customer-panel-head"><h3>Իրավական ակտեր</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">STAP DRIVER-ը պատվերների կազմակերպման հարթակ է։ Պատվերի ուղարկմամբ հաճախորդը հաստատում է, որ ներկայացված տվյալները ճիշտ են և ծանոթացել է ընտրված ծառայության պայմաններին։</div></section>
   <section class="customer-panel customer-step-panel" data-customer-content="privacy" hidden><div class="customer-panel-head"><h3>Գաղտնիության քաղաքականություն</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">Պատվերի կատարման համար տրամադրված տվյալներն օգտագործվում են պատվերի կազմակերպման, կապի և ծառայության մատուցման նպատակով։ Խնդրում ենք տրամադրել միայն անհրաժեշտ և ճշգրիտ տեղեկություններ։</div></section>
   <section class="customer-panel customer-step-panel" data-customer-content="about" hidden><div class="customer-panel-head"><h3>Մեր մասին</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy">STAP DRIVER · Սթափ վարորդի և ուղևորափոխադրման ծառայությունների պատվերների կազմակերպման հարթակ Երևանում։</div></section>
+   <section class="customer-panel customer-step-panel" data-customer-content="services" hidden><div class="customer-panel-head"><h3>Ծառայություններ</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy" id="customerServicesCopy"></div></section>
+   <section class="customer-panel customer-step-panel" data-customer-content="tariffs" hidden><div class="customer-panel-head"><h3>Սակագներ</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div><div class="customer-info-copy" id="customerTariffsCopy"></div></section>
   <section class="customer-panel" data-customer-content="orders" hidden>
    <div class="customer-panel-head"><h3>Իմ պատվերները</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
    <div id="myOrders" class="stack"></div>
