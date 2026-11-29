@@ -595,7 +595,7 @@ app.post('/api/orders', auth, only('CUSTOMER'), asyncRoute(async (req, res) => {
   const urgentExtraChargeAmd=demandExtraChargeAmd;
   const fareAmd=(isPremiumDelivery?5000:route.baseFareAmd)+(isPremiumDelivery?0:input.extraChargeAmd)+(isPremiumDelivery?0:servicePriceAmd)+approachFeeAmd+urgentExtraChargeAmd;
   const order=await prisma.order.create({data:{orderCode:await generateUniqueOrderCode(),customerId:req.user.id,isUrgent:input.isUrgent,approachFeeAmd,demandCoefficientPercent:demand.demandCoefficientPercent,urgentExtraChargeAmd,demandCoefficientChargeAmd:demandExtraChargeAmd,dispatchMode,serviceId:service?.id||null,serviceCapability:requiredCapability||null,serviceTitle:service?.title||null,serviceRequirements:service?.requirements||service?.description||null,servicePriceAmd,pickupAddress,destinationAddress,routeDistricts:route.routeDistricts,routeNeighborhoods:[],routeDistanceMeters:null,fareAmd,requiredLicenseCategory,transmissionType:input.transmissionType,vehicleFuelType:input.vehicleFuelType,passengerCount:input.passengerCount,note:orderNote,pickupNote:input.pickupNote||null,destinationNote:input.destinationNote||null,isTest:input.isTest}});
-  const event={id:order.id,orderCode:order.orderCode,isTest:order.isTest,pickupAddress:order.pickupAddress,destinationAddress:order.destinationAddress,fareAmd:order.fareAmd,serviceTitle:order.serviceTitle,createdAt:order.createdAt};
+  const event={id:order.id,orderCode:order.orderCode,isTest:order.isTest,pickupAddress:order.pickupAddress,destinationAddress:order.destinationAddress,fareAmd:order.fareAmd,approachFeeAmd:order.approachFeeAmd,demandCoefficientPercent:order.demandCoefficientPercent,demandCoefficientChargeAmd:order.demandCoefficientChargeAmd,serviceTitle:order.serviceTitle,createdAt:order.createdAt};
   if(dispatchMode==='CATEGORY')await emitOrderToEligibleDrivers(eligibleDrivers,event);else await emitNetworkOrderToEligibleDrivers(event);
   res.status(201).json({order,routeDistricts:route.routeDistricts,districtCount:route.districtCount,message:'Պատվերը հրապարակվեց՝ ընտրված ծառայության և համապատասխան վարորդների պայմաններով։'});
 }));
@@ -646,7 +646,7 @@ app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHea
   routeDistricts:route.routeDistricts,routeNeighborhoods:[],fareAmd,requiredLicenseCategory:input.requiredLicenseCategory,
   transmissionType:input.transmissionType,note:input.note,pickupNote:input.pickupNote||null,destinationNote:input.destinationNote||null
  }});
- const guestEvent={id:order.id,isTest:false,pickupAddress:order.pickupAddress,destinationAddress:order.destinationAddress,fareAmd:order.fareAmd,isUrgent:order.isUrgent,serviceTitle:order.serviceTitle,createdAt:order.createdAt};
+ const guestEvent={id:order.id,isTest:false,pickupAddress:order.pickupAddress,destinationAddress:order.destinationAddress,fareAmd:order.fareAmd,isUrgent:order.isUrgent,approachFeeAmd:order.approachFeeAmd,demandCoefficientPercent:order.demandCoefficientPercent,demandCoefficientChargeAmd:order.demandCoefficientChargeAmd,serviceTitle:order.serviceTitle,createdAt:order.createdAt};
   if(dispatchMode!=='NETWORK')await emitOrderToEligibleDrivers(eligibleDrivers,guestEvent);else await emitNetworkOrderToEligibleDrivers(guestEvent);
  const admins=await prisma.user.findMany({where:{role:'ADMIN'},select:{id:true}});
  const title='Նոր պատվեր՝ առանց գրանցման',notificationMessage='Հաճախորդ՝ '+input.name+' · '+input.phone+' · '+order.pickupAddress+' → '+order.destinationAddress;
@@ -1008,7 +1008,7 @@ app.post('/api/orders/:id/accept', auth, only('DRIVER'), verifiedDriver, asyncRo
       const commissionAmd = baseCommissionAmd + surchargeCommissionAmd;
       const claimed = await tx.order.updateMany({
         where: { id: req.params.id, status: 'OPEN', OR: [{ driverId: null }, { driverId: req.user.id }] },
-        data: { status: 'ACCEPTED', driverId: req.user.id, acceptedAt, commissionRate: requestedOrder.isTest ? 0 : serviceCommissionRate, commissionAmd, commissionSurchargeAmd: surchargeCommissionAmd, driverEarningAmd: requestedOrder.isTest ? 0 : urgentSurchargeAmd }
+        data: { status: 'ACCEPTED', driverId: req.user.id, acceptedAt, commissionRate: requestedOrder.isTest ? 0 : serviceCommissionRate, commissionAmd, commissionSurchargeAmd: surchargeCommissionAmd, driverEarningAmd: requestedOrder.isTest ? 0 : approachFeeAmd + coefficientChargeAmd }
       });
       if (!claimed.count) return null;
       if (commissionAmd > 0) {
