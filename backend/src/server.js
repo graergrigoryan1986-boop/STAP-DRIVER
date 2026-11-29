@@ -28,6 +28,13 @@ const allowedOrigins = [...new Set([
 const io = new SocketServer(server, {
   cors: { origin: allowedOrigins.length ? allowedOrigins : false, methods: ['GET', 'POST'] }
 });
+async function sendUserNotification(userId,{title,message,type='ADMIN_UPDATE',meta={}}){
+  const notification=await prisma.notification.create({data:{userId,title,message,type}});
+  const payload={id:notification.id,title:notification.title,message:notification.message,type:notification.type,createdAt:notification.createdAt,...meta};
+  io.to('user:'+userId).emit('notification:new',payload);
+  io.to('user:'+userId).emit('driver:account-updated',{type,updatedAt:notification.createdAt});
+  return notification;
+}
 function emitOrderStatusChange(order,status,message){
   if(!order)return;
   const payload={id:order.id,orderCode:order.orderCode,status,message,changedAt:new Date().toISOString()};
@@ -1405,7 +1412,7 @@ app.patch('/api/admin/drivers/:id/delivery-mode',auth,only('ADMIN'),asyncRoute(a
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  if(enabled&&(!driver.vehicleMake||!driver.vehicleModel||!driver.vehiclePlate))return res.status(409).json({error:'Նախ լրացրեք վարորդի մեքենայի տվյալները։'});
  const user=await prisma.user.update({where:{id:driver.id},data:{driverDeliveryEnabled:enabled}});
- await prisma.notification.create({data:{userId:driver.id,title:enabled?'Առաքիչ ծառայությունն ակտիվացվել է':'Առաքիչ ծառայությունն անջատվել է',message:enabled?'Ադմինը միացրել է ձեր Առաքիչ ծառայությունը։':'Ադմինը անջատել է ձեր Առաքիչ ծառայությունը։',type:'DELIVERY_MODE'}});
+ await sendUserNotification(driver.id,{title:enabled?'Առաքիչ ծառայությունն ակտիվացվել է':'Առաքիչ ծառայությունն անջատվել է',message:enabled?'Ադմինը միացրել է ձեր Առաքիչ ծառայությունը։':'Ադմինը անջատել է ձեր Առաքիչ ծառայությունը։',type:'DELIVERY_MODE'});
  res.json({success:true,driver:publicUser(user),message:enabled?'Առաքիչ ծառայությունը միացված է վարորդի համար։':'Առաքիչ ծառայությունն անջատված է։'});
 }));
 app.get('/api/admin/drivers/:id/vehicle',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
@@ -1422,7 +1429,7 @@ app.patch('/api/admin/drivers/:id/vehicle/review',auth,only('ADMIN'),asyncRoute(
  if(decision==='REJECTED'&&!reason)return res.status(400).json({error:'Մերժման պատճառը պարտադիր է։'});
  const note=decision==='APPROVED'?'Մեքենան և փաստաթղթերը հաստատվել են։':'Մեքենայի տվյալները մերժվել են։ Պատճառ՝ '+reason+'։';
  const user=await prisma.user.update({where:{id:d.id},data:{vehicleDocumentsStatus:decision,vehicleVerificationMessage:note,driverDeliveryEnabled:decision==='APPROVED'?d.driverDeliveryEnabled:false}});
- await prisma.notification.create({data:{userId:d.id,title:decision==='APPROVED'?'Մեքենան հաստատված է':'Մեքենայի փաստաթղթերը մերժվել են',message:note,type:decision}});
+ await sendUserNotification(d.id,{title:decision==='APPROVED'?'Մեքենան հաստատված է':'Մեքենայի փաստաթղթերը մերժվել են',message:note,type:'VEHICLE_'+decision});
  res.json({success:true,message:note,user:publicUser(user)});
 }));
 app.post('/api/drivers/periodic-verification',auth,only('DRIVER'),verifiedDriver,asyncRoute(async(req,res)=>{
@@ -1474,7 +1481,7 @@ app.patch('/api/admin/drivers/:id/periodic-verification/review',auth,only('ADMIN
   periodicVehicleFront:null,periodicVehicleBack:null,periodicVehicleLeft:null,periodicVehicleRight:null,periodicFaceSelfie:null
  }:{periodicVehicleVerificationStatus:'REJECTED'};
  const user=await prisma.user.update({where:{id:d.id},data:updateData});
- await prisma.notification.create({data:{userId:d.id,title:decision==='APPROVED'?'Պարբերական ստուգումը հաստատված է':'Պարբերական ստուգումը մերժվել է',message:note,type:'PERIODIC_VEHICLE_REVIEW_RESULT'}});
+ await sendUserNotification(d.id,{title:decision==='APPROVED'?'Պարբերական ստուգումը հաստատված է':'Պարբերական ստուգումը մերժվել է',message:note,type:'PERIODIC_VEHICLE_REVIEW_RESULT'});
  res.json({success:true,user:publicUser(user),message:note});
 }));
 app.post('/api/drivers/profile-photo', auth, only('DRIVER'), asyncRoute(async(req,res)=>{
@@ -1509,7 +1516,7 @@ app.patch('/api/admin/drivers/:id/profile-photo/review',auth,only('ADMIN'),async
  if(decision==='REJECTED'&&!reason)return res.status(400).json({error:'Մերժման պատճառը պարտադիր է։'});
  const approved=decision==='APPROVED';
  await prisma.user.update({where:{id:driver.id},data:approved?{driverProfilePhoto:driver.pendingDriverProfilePhoto,pendingDriverProfilePhoto:null,driverProfilePhotoStatus:'APPROVED'}:{pendingDriverProfilePhoto:null,driverProfilePhotoStatus:'REJECTED'}});
- await prisma.notification.create({data:{userId:driver.id,title:approved?'Պրոֆիլի լուսանկարը հաստատվեց':'Պրոֆիլի լուսանկարը մերժվեց',message:approved?'Ձեր նոր լուսանկարը հաստատվել և դարձել է պրոֆիլի գլխավոր նկարը։':'Ձեր ուղարկած լուսանկարը մերժվել է։ Պատճառ՝ '+reason,type:'PROFILE_PHOTO_'+decision}});
+ await sendUserNotification(driver.id,{title:approved?'Պրոֆիլի լուսանկարը հաստատվեց':'Պրոֆիլի լուսանկարը մերժվեց',message:approved?'Ձեր նոր լուսանկարը հաստատվել և դարձել է պրոֆիլի գլխավոր նկարը։':'Ձեր ուղարկած լուսանկարը մերժվել է։ Պատճառ՝ '+reason,type:'PROFILE_PHOTO_'+decision});
  res.json({success:true,message:approved?'Լուսանկարը հաստատվեց և դարձավ գլխավոր նկարը։':'Լուսանկարը մերժվեց։'});
 }));
 app.get('/api/drivers/gallery',auth,only('DRIVER'),asyncRoute(async(req,res)=>{
@@ -1626,6 +1633,7 @@ app.patch('/api/admin/drivers/:id/verify',auth,only('ADMIN'),asyncRoute(async(re
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել'});
  if(verified&&(!driver.driverLicenseFront||!driver.driverLicenseBack||!driver.driverLicenseSelfie||!driver.passportFront||!driver.passportBack||!driver.driverProfilePhoto||!driver.passportNumberEncrypted||!driver.driverLicenseIssuedAt||!driver.driverLicenseExpiresAt||!driver.driverLicenseCategories.length))return res.status(409).json({error:'Հաստատման համար լրացրեք բոլոր փաստաթղթերը և լուսանկարները։'});
  const verifiedAt=verified?new Date():null;const user=await prisma.user.update({where:{id:driver.id},data:{isVerified:verified,driverDocumentsStatus:verified?'APPROVED':'REJECTED',driverVerifiedAt:verifiedAt,periodicVehicleVerificationDueAt:verified?new Date(verifiedAt.getTime()+DRIVER_PERIODIC_VERIFICATION_MS):null,periodicVehicleVerificationStatus:'NOT_DUE',driverVerificationMessage:verified?'Ադմինը հաստատել է փաստաթղթերը։':'Փաստաթղթերը մերժվել են․ պահանջվում է կրկին ուղարկել։'}});
+ await sendUserNotification(driver.id,{title:verified?'Վարորդի պրոֆիլը հաստատված է':'Վարորդի հաստատումը մերժվել է',message:user.driverVerificationMessage,type:verified?'DRIVER_APPROVED':'DRIVER_REJECTED'});
  res.json({driver:publicUser(user)});
 }));
 
@@ -1690,7 +1698,7 @@ app.patch('/api/admin/drivers/:id/documents/review',auth,only('ADMIN'),asyncRout
  const approved=decision==='APPROVED',status=approved?'APPROVED':decision;
  const note=approved?'Ձեր փաստաթղթերի և լուսանկարների ստուգումը հաջողությամբ անցել է։ Ձեր վարորդի պրոֆիլը հաստատված է։':decision==='REJECTED'?'Փաստաթղթերը մերժվել են։ Պատճառ՝ '+reason+'։ Խնդրում ենք ուղղել և կրկին ուղարկել։':'Ստուգման հարցումը չեղարկվել է ադմինի կողմից։ Կարող եք կրկին ներբեռնել և ուղարկել փաստաթղթերը։';
  const verifiedAt=approved?new Date():null;const user=await prisma.user.update({where:{id:driver.id},data:{driverDocumentsStatus:status,isVerified:approved,driverVerifiedAt:verifiedAt,periodicVehicleVerificationDueAt:approved?new Date(verifiedAt.getTime()+DRIVER_PERIODIC_VERIFICATION_MS):null,periodicVehicleVerificationStatus:'NOT_DUE',periodicVehicleVerificationMode:'FULL',manualVehicleVerificationRequired:false,driverVerificationMessage:note}});
- await prisma.notification.create({data:{userId:driver.id,title:approved?'Վարորդի պրոֆիլը հաստատված է':decision==='REJECTED'?'Փաստաթղթերը մերժվել են':'Ստուգման հարցումը չեղարկվել է',message:note,type:decision}});
+ await sendUserNotification(driver.id,{title:approved?'Վարորդի պրոֆիլը հաստատված է':decision==='REJECTED'?'Փաստաթղթերը մերժվել են':'Ստուգման հարցումը չեղարկվել է',message:note,type:'DRIVER_DOCUMENTS_'+decision});
  res.json({driver:publicUser(user),message:approved?'Փաստաթղթերի ստուգումը հաջողությամբ ավարտվեց։':decision==='REJECTED'?'Մերժման ծանուցումն ուղարկվեց վարորդին։':'Չեղարկման ծանուցումն ուղարկվեց վարորդին։'});
 }));
 
@@ -1699,6 +1707,7 @@ app.patch('/api/admin/users/:id/block', auth, only('ADMIN'), asyncRoute(async (r
   const target = await prisma.user.findUnique({ where: { id: req.params.id } });
   if (!target || target.role === 'ADMIN') return res.status(404).json({ error: 'Հաշիվը չի գտնվել' });
   const user = await prisma.user.update({ where: { id: target.id }, data: { isBlocked: blocked } });
+  if(target.role==='DRIVER')await sendUserNotification(target.id,{title:blocked?'Հաշիվը ժամանակավորապես արգելափակվել է':'Հաշիվն ապարգելափակվել է',message:blocked?'Ադմինիստրատորը ժամանակավորապես արգելափակել է ձեր հաշիվը։ Մանրամասների համար կապվեք աջակցության հետ։':'Ադմինիստրատորը վերականգնել է ձեր հաշվի հասանելիությունը։',type:blocked?'ACCOUNT_BLOCKED':'ACCOUNT_UNBLOCKED'});
   res.json({ user: publicUser(user) });
 }));
 
