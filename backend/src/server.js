@@ -44,7 +44,7 @@ function emitOrderStatusChange(order,status,message){
 
 
 app.use((req, res, next) => {
-  // STAP apps are Android WebViews: always fetch the latest HTML, JS and CSS from Render.
+  // STAP apps are Android WebViews: always fetch the latest HTML, JS and CSS from Render. Live GPS uses Leaflet and OpenStreetMap assets allowed below.
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
