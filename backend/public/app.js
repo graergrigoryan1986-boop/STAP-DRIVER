@@ -774,7 +774,6 @@ function setupStapYandexAddressPickers(root=document){
      else status.textContent='Այս կետի հասցեն չգտնվեց։';
     }catch(error){status.textContent='Հասցեն որոշել չհաջողվեց։';}
    });
-   ymaps.SuggestView(input,{results:7});
    map.container.fitToViewport();
   });
   loadStapYandexMaps().then(ymaps=>{if(ymaps&&input.dataset.suggestReady!=='1'){input.dataset.suggestReady='1';try{new ymaps.SuggestView(input,{results:7});}catch(error){console.warn(error);}}});
