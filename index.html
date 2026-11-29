@@ -16,6 +16,75 @@
 .booking-progress{display:flex;align-items:center;gap:10px;margin-top:28px;max-width:260px}.booking-progress i{height:1px;flex:1;background:#5c4d34}.progress-dot{width:34px;height:34px;border:1px solid #65563d;color:#9b8a68;display:grid;place-items:center;font-size:10px}.progress-dot.active{background:var(--gold);color:#17130d;border-color:var(--gold)}.tariff-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}.tariff-choice{position:relative;display:flex;flex-direction:column;gap:7px;padding:18px 15px;border:1px solid #54452f;background:linear-gradient(145deg,#1b1c20,#0c0d10);min-height:178px}.tariff-choice.selected{border-color:var(--gold);box-shadow:inset 0 0 0 1px rgba(200,166,107,.2)}.tariff-choice input{position:absolute;opacity:0}.tariff-kicker{font-size:9px;letter-spacing:1.5px;color:var(--gold2)}.tariff-choice strong{font-family:'Playfair Display',serif;font-size:17px;font-weight:500}.tariff-choice b{font-size:23px;color:var(--gold2)}.tariff-choice small{font-size:10px;color:#aaa69d}.tariff-choice em{font-size:9px;color:#d7c18e;font-style:normal;margin-top:auto}.fee-choice{opacity:.94}.tariff-total{margin:12px 0 5px}.timing-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}.timing-btn{padding:14px 8px;border:1px solid #494238;background:#0c0d10;color:#eee;text-align:left}.timing-btn b,.timing-btn small{display:block}.timing-btn b{font-size:11px;color:#e4cd9d;letter-spacing:1px}.timing-btn small{font-size:9px;color:#aaa69d;margin-top:6px}.timing-btn.active{border-color:var(--gold);background:rgba(200,166,107,.14)}.step-actions{display:flex;gap:10px;margin-top:18px}.step-actions>*{flex:1}.step-heading{margin:12px 0 18px}.step-heading h3{margin:7px 0 3px}.step-heading p{margin:0;color:#aaa69d;font-size:11px}.tariff-total strong{font-size:23px}@media(max-width:560px){.tariff-grid{grid-template-columns:1fr 1fr;gap:8px}.tariff-choice{padding:13px 10px;min-height:165px}.tariff-choice strong{font-size:14px}.tariff-choice b{font-size:19px}.timing-options{gap:6px}.timing-btn{padding:12px 7px}.timing-btn small{font-size:8px}.step-actions{flex-direction:column}.booking-progress{margin-top:20px}}
 
 .price-pending{margin:18px 0 22px;padding:20px 18px;background:linear-gradient(120deg,#191817,#101114);border:1px solid rgba(200,166,107,.42)}.price-pending strong{font-family:"Playfair Display",serif;font-size:22px;color:var(--gold2)}.booking-progress{max-width:280px}.field-hint{display:block;margin-top:4px}
+
+/* STAP DRIVER reference-screen redesign */
+:root{--gold:#d9ad55;--gold2:#f2d17e;--line:rgba(231,194,111,.72)}
+body{background:#050505;color:#f7f0df}
+.demo-banner{display:none!important}
+.topbar{background:#050505;border-bottom:1px solid var(--gold);box-shadow:0 8px 24px #000}
+.topbar .container{width:calc(100% - 28px);max-width:1100px}
+.nav{height:112px}
+.brand{gap:0;position:relative;min-width:150px}
+.brand-mark{display:none}
+.brand-name{font-family:'Playfair Display',serif;font-size:35px;line-height:.88;letter-spacing:0;color:#e6b84f}
+.brand-name span{display:block;color:#fff;font-family:Manrope,sans-serif;font-size:21px;letter-spacing:2px}
+.brand-sub{display:none}
+.navlinks{display:none}
+.nav-actions{margin-left:auto}
+.nav-user{border:0;gap:12px;font-size:16px}
+.nav-user .avatar{width:54px;height:54px;border:1px solid var(--gold);font-size:22px}
+.nav-user b{font-size:17px;color:#f2d17e}
+.nav-link{font-size:14px}
+#booking.section{padding:14px 0 28px}
+.booking-layout{display:block;width:calc(100% - 28px);max-width:1050px}
+.booking-intro{display:none!important}
+.booking-card{width:100%;padding:22px 20px;border:1px solid var(--gold);border-radius:24px;background:linear-gradient(145deg,#101010,#050505);box-shadow:0 12px 35px #000}
+.booking-card>.eyebrow,.booking-card>h3,.booking-card>p{display:none}
+#booking .booking-step{display:block!important;visibility:visible!important;margin:0;padding:0}
+#booking .booking-step[hidden]{display:block!important}
+#booking .step-heading{display:none}
+#booking .timing-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px}
+#booking .timing-btn{min-height:76px;border:1px solid #77613a;border-radius:22px;text-align:center;padding:12px 6px;background:linear-gradient(145deg,#191919,#080808)}
+#booking .timing-btn b{font-size:clamp(12px,2.8vw,22px);color:#f5d58c;letter-spacing:0}
+#booking .timing-btn small{display:none}
+#booking .timing-btn.active{background:linear-gradient(120deg,#f4d17d,#c99436);color:#171009}
+#booking .timing-btn.active b{color:#171009}
+#booking .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#booking .field{min-width:0}
+#booking .field label{font-size:16px;color:#f0ce7d;font-weight:800;letter-spacing:0}
+#booking .field input,#booking .field select,#booking .field textarea{background:#202020;border:1px solid #95815c;border-radius:16px;color:#fff;min-height:54px;padding:12px 16px;font-size:16px}
+#booking .choice-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#booking .choice-btn{min-height:72px;border:1px solid #77613a;border-radius:20px;background:linear-gradient(145deg,#191919,#080808);color:#f5e6c4;font-size:clamp(13px,2.7vw,20px)}
+#booking .choice-btn.active{background:linear-gradient(120deg,#f4d17d,#c99436);color:#171009;border-color:#f4d17d}
+#booking .field.full{grid-column:1/-1}
+#booking .step-actions{display:none}
+#booking .booking-submit{display:none}
+#booking .route-result{margin:14px 0}
+#booking .price-pending{border-radius:15px}
+#booking .booking-submit,#booking .gold-btn{border-radius:20px}
+#booking .gold-btn.booking-submit{display:block!important;width:100%;min-height:74px;margin-top:20px;font-size:20px;font-weight:900;background:linear-gradient(120deg,#f5d27c,#c89235);color:#130e05}
+#booking .booking-step#bookingStep3 .step-heading{display:none}
+#booking .booking-step#bookingStep3 .form-grid{margin-top:12px}
+#booking .field-hint{font-size:10px}
+.stap-reference-hero{width:calc(100% - 28px);max-width:1050px;height:220px;margin:12px auto 0;border:1px solid #b99551;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.1)),url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1600&q=85') center/cover}
+.stap-reference-hero:after{content:"Պատվիրել ծառայություն";position:absolute;left:28px;top:34px;color:#f3d17c;font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,48px);font-weight:700;text-shadow:0 2px 8px #000}
+.stap-reference-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.75),transparent 75%)}
+@media(max-width:600px){
+ .nav{height:92px}.brand-name{font-size:29px}.brand-name span{font-size:17px}
+ .nav-user{font-size:13px;gap:8px}.nav-user .avatar{width:44px;height:44px}
+ .booking-card{padding:15px 12px;border-radius:20px}
+ #booking .timing-options{gap:7px}
+ #booking .timing-btn{min-height:68px;border-radius:16px}
+ #booking .form-grid{grid-template-columns:1fr}
+ #booking .field.full{grid-column:auto}
+ #booking .choice-buttons{gap:7px}
+ #booking .choice-btn{min-height:66px;border-radius:15px}
+ #booking .field label{font-size:14px}
+ #booking .field input,#booking .field select,#booking .field textarea{min-height:50px;font-size:14px}
+ #booking .gold-btn.booking-submit{min-height:68px;font-size:17px}
+ .stap-reference-hero{height:180px;border-radius:18px}
+}
+
 </style>
 </head>
 <body>
@@ -25,6 +94,7 @@
 <nav class="navlinks"><a href="#services">ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ</a><a href="#booking">ՊԱՏՎԻՐԵԼ</a><a href="#how">ՄԵՐ ՄՈՏԵՑՈՒՄԸ</a><a href="#accounts">ՀԱՇԻՎՆԵՐ</a></nav>
 <div class="nav-actions" id="navAuth"><button class="nav-link" id="openLogin">🔑 Մուտք</button><button class="gold-btn small-btn" id="openRegister">👤 Գրանցվել</button></div>
 </div></header>
+<div class="stap-reference-hero" aria-label="STAP DRIVER ծառայության բաններ"></div>
 <main>
 <section class="section booking-section" id="booking">
 <div class="container booking-layout">
