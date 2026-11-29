@@ -2748,3 +2748,9 @@ body.customer-user-mode [data-customer-content="tariff-details"][hidden]{display
 .legal-policy-content p{color:#d0cdc5;font-size:12px;line-height:1.8;margin:7px 0}
 .legal-policy-content strong{color:#f1d9a8}
 @media(max-width:560px){.legal-policy-details>summary{padding:16px}.legal-policy-content{padding:8px 16px 18px}.legal-policy-content p{font-size:12px;line-height:1.75}}
+
+
+/* Editable legal and privacy documents */
+#legal .legal-notice-list{white-space:pre-wrap;line-height:1.85}
+.legal-policy-content{white-space:pre-wrap;line-height:1.85}
+.cms-field textarea[name="legalDocumentText"],.cms-field textarea[name="privacyPolicyText"]{min-height:360px;line-height:1.65;font-family:inherit}
