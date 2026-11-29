@@ -51,7 +51,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://api-maps.yandex.ru', "'wasm-unsafe-eval'"], workerSrc: ["'self'", 'blob:'], connectSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://tessdata.projectnaptha.com', 'https://api-maps.yandex.ru', 'https://suggest-maps.yandex.ru'], imgSrc: ["'self'", 'data:', 'blob:', 'https://images.unsplash.com', 'https://*.maps.yandex.net', 'https://*.yandex.net'], styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://api-maps.yandex.ru'], fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'] } } }));
+app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://unpkg.com', 'https://api-maps.yandex.ru', "'wasm-unsafe-eval'"], workerSrc: ["'self'", 'blob:'], connectSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://tessdata.projectnaptha.com', 'https://api-maps.yandex.ru', 'https://suggest-maps.yandex.ru'], imgSrc: ["'self'", 'data:', 'blob:', 'https://images.unsplash.com', 'https://*.tile.openstreetmap.org', 'https://*.maps.yandex.net', 'https://*.yandex.net'], styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com', 'https://fonts.googleapis.com', 'https://api-maps.yandex.ru'], fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'] } } }));
 app.get('/api/public/maps-config', (req,res) => {
   res.setHeader('Cache-Control','public, max-age=300');
   res.json({
