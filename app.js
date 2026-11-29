@@ -21,7 +21,7 @@
   $$('a[href="#booking"]').forEach(a=>a.addEventListener('click',e=>{
     e.preventDefault();
     $('#booking').scrollIntoView({behavior:'smooth',block:'start'});
-    setTimeout(()=>$('#pickup')?.focus({preventScroll:true}),450);
+    setTimeout(()=>$('#toBookingDetails')?.focus({preventScroll:true}),450);
   }));
   function render(){
     const u=user();$('#navAuth').innerHTML=u?'<button class="nav-user" id="openDashboard"><span class="avatar">'+esc((u.company||u.name||'S').slice(0,1).toUpperCase())+'</span><span>'+esc(u.name||u.company)+'</span><b>Իմ էջը</b></button>':'<button class="nav-link" id="openLogin">Մուտք</button><button class="gold-btn small-btn" id="openRegister">Գրանցվել</button>';
