@@ -2754,3 +2754,13 @@ body.customer-user-mode [data-customer-content="tariff-details"][hidden]{display
 #legal .legal-notice-list{white-space:pre-wrap;line-height:1.85}
 .legal-policy-content{white-space:pre-wrap;line-height:1.85}
 .cms-field textarea[name="legalDocumentText"],.cms-field textarea[name="privacyPolicyText"]{min-height:360px;line-height:1.65;font-family:inherit}
+
+/* Role-specific legal documents: compact, readable accordions */
+.legal-role-documents{padding-top:18px;padding-bottom:48px}
+.legal-role-documents .legal-policy-details,.role-legal-documents .legal-policy-details{margin:12px 0;border:1px solid rgba(200,166,107,.28);border-radius:14px;background:linear-gradient(145deg,#15171b,#101114);overflow:hidden}
+.legal-role-documents .legal-policy-details>summary,.role-legal-documents .legal-policy-details>summary{display:flex;flex-direction:column;gap:4px;padding:16px 18px;cursor:pointer;list-style:none;color:#e6d2a6;font-weight:800}
+.legal-role-documents .legal-policy-details>summary::-webkit-details-marker,.role-legal-documents .legal-policy-details>summary::-webkit-details-marker{display:none}
+.legal-role-documents .legal-policy-details>summary small{font-size:11px;color:#aaa59a;font-weight:500}
+.legal-document-content{padding:4px 18px 20px;color:#e4e0d7;font-size:13px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+.role-legal-documents{margin:28px 0;padding:22px;border:1px solid rgba(200,166,107,.25);border-radius:16px;background:#101216}
+.role-legal-documents>h3{margin:0 0 14px;color:#e4c98e;font-size:16px}
