@@ -34,7 +34,8 @@ import android.widget.TextView;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    private static final String PLATFORM_URL = "https://stap-driver-api.onrender.com/";
+    private static final String API_URL = "https://stap-driver-api.onrender.com/";
+    private static final String CUSTOMER_SITE_URL = "https://stap-driver-site.onrender.com/";
     private WebView webView;
     private ProgressBar progress;
     private LinearLayout errorPanel;
@@ -282,7 +283,8 @@ public class MainActivity extends Activity {
 
     private void loadPlatform() {
         String role = BuildConfig.APP_ROLE.toLowerCase(Locale.ROOT);
-        webView.loadUrl(PLATFORM_URL + "?app=" + role + "&v=" + BuildConfig.VERSION_CODE);
+        String baseUrl = "customer".equals(role) ? CUSTOMER_SITE_URL : API_URL;
+        webView.loadUrl(baseUrl + "?app=" + role + "&v=" + BuildConfig.VERSION_CODE);
     }
 
 
