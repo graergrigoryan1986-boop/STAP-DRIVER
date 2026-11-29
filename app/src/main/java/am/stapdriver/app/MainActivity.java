@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.webkit.PermissionRequest;
+import android.webkit.GeolocationPermissions;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.provider.Settings;
@@ -41,6 +42,9 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
     private static final int CAMERA_PERMISSION_REQUEST_CODE = 1002;
     private static final int INITIAL_PERMISSION_REQUEST_CODE = 1003;
+    private static final int LOCATION_PERMISSION_REQUEST_CODE = 1004;
+    private GeolocationPermissions.Callback pendingGeolocationCallback;
+    private String pendingGeolocationOrigin;
     private PermissionRequest pendingCameraPermissionRequest;
     private Uri pendingCameraCaptureUri;
     private WebChromeClient.FileChooserParams pendingFileChooserParams;
@@ -69,7 +73,24 @@ public class MainActivity extends Activity {
         webView.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.getSettings().setLoadsImagesAutomatically(true);
         webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);
+        webView.getSettings().setGeolocationEnabled(true);
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                runOnUiThread(() -> {
+                    Uri uri = Uri.parse(origin);
+                    if (!isTrustedCameraOrigin(uri)) { callback.invoke(origin, false, false); return; }
+                    boolean fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                    boolean coarse = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                    if (fine || coarse) { callback.invoke(origin, true, false); }
+                    else {
+                        if (pendingGeolocationCallback != null) pendingGeolocationCallback.invoke(pendingGeolocationOrigin, false, false);
+                        pendingGeolocationCallback = callback;
+                        pendingGeolocationOrigin = origin;
+                        requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_PERMISSION_REQUEST_CODE);
+                    }
+                });
+            }
             @Override
             public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
@@ -271,6 +292,20 @@ public class MainActivity extends Activity {
         if (requestCode == INITIAL_PERMISSION_REQUEST_CODE) {
             return;
         }
+        if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
+            boolean granted = false;
+            for (int i = 0; i < permissions.length; i++) {
+                if ((Manifest.permission.ACCESS_FINE_LOCATION.equals(permissions[i])
+                        || Manifest.permission.ACCESS_COARSE_LOCATION.equals(permissions[i]))
+                        && grantResults[i] == PackageManager.PERMISSION_GRANTED) granted = true;
+            }
+            if (pendingGeolocationCallback != null) {
+                pendingGeolocationCallback.invoke(pendingGeolocationOrigin, granted, false);
+                pendingGeolocationCallback = null;
+                pendingGeolocationOrigin = null;
+            }
+            return;
+        }
         if (requestCode == CAMERA_PERMISSION_REQUEST_CODE) {
             cameraPermissionRequestInFlight = false;
             boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
@@ -321,6 +356,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (pendingCameraPermissionRequest != null) { pendingCameraPermissionRequest.deny(); pendingCameraPermissionRequest = null; }
+        if (pendingGeolocationCallback != null) { pendingGeolocationCallback.invoke(pendingGeolocationOrigin, false, false); pendingGeolocationCallback = null; pendingGeolocationOrigin = null; }
         if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); fileChooserCallback = null; }
         pendingFileChooserParams = null;
         if (webView != null) webView.destroy();
