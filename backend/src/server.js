@@ -501,11 +501,13 @@ function districtForPoint(point,features){
 async function getUrgentDemandCoefficient(isUrgent){
  if(!isUrgent)return {pendingUrgentOrders:0,demandCoefficientPercent:0};
  const pendingUrgentOrders=await prisma.order.count({where:{isUrgent:true,status:'OPEN',scheduleType:'NOW',scheduledAt:null,isTest:false}});
- const totalIncludingCurrent=pendingUrgentOrders+1;
- return {pendingUrgentOrders,totalIncludingCurrent,demandCoefficientPercent:totalIncludingCurrent>=3?5:totalIncludingCurrent>=2?2.5:0};
+ // Each still-unaccepted urgent order raises the next urgent order by one point,
+ // starting at 3% and capped at 6%. Accepting an order reduces the next quote.
+ return {pendingUrgentOrders,demandCoefficientPercent:Math.min(6,3+pendingUrgentOrders)};
 }
 function calculateUrgentDemandCharge(baseFareAmd,extraChargeAmd,isUrgent,percent){
- return isUrgent&&percent?Math.round((baseFareAmd+extraChargeAmd+2500)*percent/100):0;
+ const coefficientBase=Math.max(0,Number(baseFareAmd||0)+Number(extraChargeAmd||0));
+ return isUrgent?Math.round(coefficientBase*Math.max(0,Math.min(6,Number(percent)||0))/100):0;
 }
 async function calculateYerevanRoute(pickupAddress,destinationAddress){
  const [pickup,destination,districtFeatures]=await Promise.all([geocodeYerevanAddress(pickupAddress),geocodeYerevanAddress(destinationAddress),getYerevanDistrictFeatures()]);
@@ -549,10 +551,11 @@ app.post('/api/routes/quote',asyncRoute(async(req,res)=>{
  try {
   const fare=await calculateYerevanDistrictFare(input.pickupDistrict,input.destinationDistrict);
   const demand=await getUrgentDemandCoefficient(input.isUrgent);
+  const approachFeeAmd=3000;
   const demandExtraChargeAmd=calculateUrgentDemandCharge(fare.baseFareAmd,input.extraChargeAmd,input.isUrgent,demand.demandCoefficientPercent);
-  const urgentExtraChargeAmd=input.isUrgent?2500+demandExtraChargeAmd:0;
-  const quotedFareAmd=fare.baseFareAmd+input.extraChargeAmd+urgentExtraChargeAmd;
-  res.json({...fare,demandCoefficientPercent:demand.demandCoefficientPercent,pendingUrgentOrders:demand.pendingUrgentOrders||0,demandExtraChargeAmd,urgentExtraChargeAmd,quotedFareAmd});
+  const urgentExtraChargeAmd=demandExtraChargeAmd;
+  const quotedFareAmd=fare.baseFareAmd+input.extraChargeAmd+approachFeeAmd+urgentExtraChargeAmd;
+  res.json({...fare,demandCoefficientPercent:demand.demandCoefficientPercent,pendingUrgentOrders:demand.pendingUrgentOrders||0,approachFeeAmd,demandExtraChargeAmd,urgentExtraChargeAmd,quotedFareAmd});
  } catch(error) {
   console.warn('District fare quote could not be calculated:',error.message);
   res.status(422).json({error:error.message||'Վարչական շրջանների սակագինը հնարավոր չեղավ հաշվարկել։'});
@@ -587,10 +590,11 @@ app.post('/api/orders', auth, only('CUSTOMER'), asyncRoute(async (req, res) => {
   const pickupAddress=input.isTest?route.pickupDistrict+' վարչական շրջան':isPremiumDelivery?input.pickupAddress.trim():route.pickupDistrict+' վարչական շրջան',destinationAddress=input.isTest?route.destinationDistrict+' վարչական շրջան':isPremiumDelivery?input.destinationAddress.trim():route.destinationDistrict+' վարչական շրջան';
   const orderNote=isPremiumDelivery?['ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ','Ուղարկող՝ '+input.senderName,'Ուղարկողի հեռախոս՝ '+input.senderPhone,'Ստացող՝ '+input.recipientName,'Ստացողի հեռախոս՝ '+input.recipientPhone,'Առաքանու սահմանափակում՝ առավելագույնը 10 կգ, բաց, տեսանելի, ստուգելի, թափանցիկ, չկոտրվող և չփչացող'].join(' | ').slice(0,1000):input.note;
   const demand=await getUrgentDemandCoefficient(input.isUrgent);
+  const approachFeeAmd=isPremiumDelivery?0:3000;
   const demandExtraChargeAmd=isPremiumDelivery?0:calculateUrgentDemandCharge(route.baseFareAmd,totalExtraAmd,input.isUrgent,demand.demandCoefficientPercent);
-  const urgentExtraChargeAmd=input.isUrgent?2500+demandExtraChargeAmd:0;
-  const fareAmd=(isPremiumDelivery?5000:route.baseFareAmd)+(isPremiumDelivery?0:input.extraChargeAmd)+(isPremiumDelivery?0:servicePriceAmd)+urgentExtraChargeAmd;
-  const order=await prisma.order.create({data:{orderCode:await generateUniqueOrderCode(),customerId:req.user.id,isUrgent:input.isUrgent,urgentExtraChargeAmd,demandCoefficientChargeAmd:demandExtraChargeAmd,dispatchMode,serviceId:service?.id||null,serviceCapability:requiredCapability||null,serviceTitle:service?.title||null,serviceRequirements:service?.requirements||service?.description||null,servicePriceAmd,pickupAddress,destinationAddress,routeDistricts:route.routeDistricts,routeNeighborhoods:[],routeDistanceMeters:null,fareAmd,requiredLicenseCategory,transmissionType:input.transmissionType,vehicleFuelType:input.vehicleFuelType,passengerCount:input.passengerCount,note:orderNote,pickupNote:input.pickupNote||null,destinationNote:input.destinationNote||null,isTest:input.isTest}});
+  const urgentExtraChargeAmd=demandExtraChargeAmd;
+  const fareAmd=(isPremiumDelivery?5000:route.baseFareAmd)+(isPremiumDelivery?0:input.extraChargeAmd)+(isPremiumDelivery?0:servicePriceAmd)+approachFeeAmd+urgentExtraChargeAmd;
+  const order=await prisma.order.create({data:{orderCode:await generateUniqueOrderCode(),customerId:req.user.id,isUrgent:input.isUrgent,approachFeeAmd,demandCoefficientPercent:demand.demandCoefficientPercent,urgentExtraChargeAmd,demandCoefficientChargeAmd:demandExtraChargeAmd,dispatchMode,serviceId:service?.id||null,serviceCapability:requiredCapability||null,serviceTitle:service?.title||null,serviceRequirements:service?.requirements||service?.description||null,servicePriceAmd,pickupAddress,destinationAddress,routeDistricts:route.routeDistricts,routeNeighborhoods:[],routeDistanceMeters:null,fareAmd,requiredLicenseCategory,transmissionType:input.transmissionType,vehicleFuelType:input.vehicleFuelType,passengerCount:input.passengerCount,note:orderNote,pickupNote:input.pickupNote||null,destinationNote:input.destinationNote||null,isTest:input.isTest}});
   const event={id:order.id,orderCode:order.orderCode,isTest:order.isTest,pickupAddress:order.pickupAddress,destinationAddress:order.destinationAddress,fareAmd:order.fareAmd,serviceTitle:order.serviceTitle,createdAt:order.createdAt};
   if(dispatchMode==='CATEGORY')await emitOrderToEligibleDrivers(eligibleDrivers,event);else await emitNetworkOrderToEligibleDrivers(event);
   res.status(201).json({order,routeDistricts:route.routeDistricts,districtCount:route.districtCount,message:'Պատվերը հրապարակվեց՝ ընտրված ծառայության և համապատասխան վարորդների պայմաններով։'});
@@ -624,9 +628,10 @@ app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHea
  }
  
  const demand=await getUrgentDemandCoefficient(input.isUrgent);
+ const approachFeeAmd=3000;
  const demandExtraChargeAmd=calculateUrgentDemandCharge(route.baseFareAmd,servicePriceAmd+input.extraChargeAmd,input.isUrgent,demand.demandCoefficientPercent);
- const urgentExtraChargeAmd=input.isUrgent?2500+demandExtraChargeAmd:0;
- const fareAmd=route.baseFareAmd+servicePriceAmd+input.extraChargeAmd+urgentExtraChargeAmd;
+ const urgentExtraChargeAmd=demandExtraChargeAmd;
+ const fareAmd=route.baseFareAmd+servicePriceAmd+input.extraChargeAmd+approachFeeAmd+urgentExtraChargeAmd;
  const customers=await prisma.user.findMany({where:{role:'CUSTOMER'},select:{id:true,email:true,phone:true}});
  let customer=customers.find(person=>normalizePhone(person.phone)===phone);
  if(customer&&!customer.email.endsWith('@guest.stap.invalid'))return res.status(409).json({error:'Այս հեռախոսահամարը գրանցված հաշիվ ունի։ Շարունակելու համար մուտք գործեք այդ հաշվով։'});
@@ -636,7 +641,7 @@ app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHea
   if(!customer)customer=await prisma.user.create({data:{name:input.name,email,phone:input.phone,passwordHash:await bcrypt.hash(randomBytes(32).toString('hex'),12),role:'CUSTOMER'}});
  }
  const order=await prisma.order.create({data:{
-  orderCode:await generateUniqueOrderCode(),customerId:customer.id,isUrgent:input.isUrgent,urgentExtraChargeAmd,demandCoefficientChargeAmd:demandExtraChargeAmd,phonePrimary:input.phone,dispatchMode,serviceId:service?.id||null,serviceCapability:requiredCapability||null,serviceTitle:service?.title||null,serviceRequirements:service?.requirements||service?.description||null,servicePriceAmd,requiredLicenseCategory,
+  orderCode:await generateUniqueOrderCode(),customerId:customer.id,isUrgent:input.isUrgent,approachFeeAmd,demandCoefficientPercent:demand.demandCoefficientPercent,urgentExtraChargeAmd,demandCoefficientChargeAmd:demandExtraChargeAmd,phonePrimary:input.phone,dispatchMode,serviceId:service?.id||null,serviceCapability:requiredCapability||null,serviceTitle:service?.title||null,serviceRequirements:service?.requirements||service?.description||null,servicePriceAmd,requiredLicenseCategory,
   pickupAddress:route.pickupDistrict+' վարչական շրջան',destinationAddress:route.destinationDistrict+' վարչական շրջան',
   routeDistricts:route.routeDistricts,routeNeighborhoods:[],fareAmd,requiredLicenseCategory:input.requiredLicenseCategory,
   transmissionType:input.transmissionType,note:input.note,pickupNote:input.pickupNote||null,destinationNote:input.destinationNote||null
@@ -986,18 +991,20 @@ app.post('/api/orders/:id/accept', auth, only('DRIVER'), verifiedDriver, asyncRo
       const yerevanNow = new Date(acceptedAt.getTime() + 4 * 60 * 60 * 1000);
       const dayStart = new Date(Date.UTC(yerevanNow.getUTCFullYear(), yerevanNow.getUTCMonth(), yerevanNow.getUTCDate()) - 4 * 60 * 60 * 1000);
       const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
-      const previousCompletedSurchargeOrders = requestedOrder.isTest || !(requestedOrder.urgentExtraChargeAmd > 0)
+      const previousUrgentOrdersToday = requestedOrder.isTest || !requestedOrder.isUrgent
         ? 0
         : await tx.order.count({ where: {
-            driverId: req.user.id, isTest: false, status: { in: ['ACCEPTED', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED'] },
-            urgentExtraChargeAmd: { gt: 0 }, acceptedAt: { gte: dayStart, lt: nextDayStart }
+            driverId: req.user.id, isTest: false, isUrgent: true,
+            status: { in: ['ACCEPTED', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED'] },
+            acceptedAt: { gte: dayStart, lt: nextDayStart }
           } });
-      const urgentSurchargeAmd = Math.max(0, requestedOrder.urgentExtraChargeAmd || 0);
-      const commissionBaseAmd = Math.max(0, requestedOrder.fareAmd - urgentSurchargeAmd);
-      const serviceCommissionRate = requestedOrder.serviceId === 'premium-delivery' ? 15 : 25;
+      const approachFeeAmd = Math.max(0, requestedOrder.approachFeeAmd || 0);
+      const coefficientChargeAmd = Math.max(0, requestedOrder.demandCoefficientChargeAmd || 0);
+      const commissionBaseAmd = Math.max(0, requestedOrder.fareAmd - approachFeeAmd - coefficientChargeAmd);
+      const serviceCommissionRate = requestedOrder.serviceId === 'premium-delivery' ? 15 : (requestedOrder.isUrgent && previousUrgentOrdersToday >= 1 ? 26 : 25);
       const baseCommissionAmd = requestedOrder.isTest ? 0 : Math.round(commissionBaseAmd * serviceCommissionRate / 100);
-      const surchargeCommissionAmd = requestedOrder.isTest || previousCompletedSurchargeOrders < 1
-        ? 0 : Math.round(urgentSurchargeAmd * 0.01);
+      // The extra 1% applies only to the amount added by the demand coefficient.
+      const surchargeCommissionAmd = requestedOrder.isTest ? 0 : Math.round(coefficientChargeAmd * 0.01);
       const commissionAmd = baseCommissionAmd + surchargeCommissionAmd;
       const claimed = await tx.order.updateMany({
         where: { id: req.params.id, status: 'OPEN', OR: [{ driverId: null }, { driverId: req.user.id }] },
@@ -1016,7 +1023,7 @@ app.post('/api/orders/:id/accept', auth, only('DRIVER'), verifiedDriver, asyncRo
         tx.order.findUnique({ where: { id: requestedOrder.id } }),
         tx.user.findUnique({ where: { id: req.user.id }, select: { balanceAmd: true } })
       ]);
-      return { order, balanceAmd: driver.balanceAmd, commissionAmd, baseCommissionAmd, surchargeCommissionAmd, previousCompletedSurchargeOrders };
+      return { order, balanceAmd: driver.balanceAmd, commissionAmd, baseCommissionAmd, surchargeCommissionAmd, previousUrgentOrdersToday };
     });
   } catch (error) {
     if (error.message === 'WALLET_MINIMUM_NOT_MET') return res.status(409).json({ error: 'Հաշվեկշիռը բավարար չէ։ Պատվերի միջնորդավճարը կգանձվի՝ հաշվի առնելով ձեր անհատական բացասական լիմիտը։' });
