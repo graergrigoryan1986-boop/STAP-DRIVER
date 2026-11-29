@@ -51,7 +51,15 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'", 'https://cdn.jsdelivr.net', "'wasm-unsafe-eval'"], workerSrc: ["'self'", 'blob:'], connectSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://tessdata.projectnaptha.com'], imgSrc: ["'self'", 'data:', 'blob:', 'https://images.unsplash.com'], styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'], fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'] } } }));
+app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://api-maps.yandex.ru', "'wasm-unsafe-eval'"], workerSrc: ["'self'", 'blob:'], connectSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://tessdata.projectnaptha.com', 'https://api-maps.yandex.ru', 'https://suggest-maps.yandex.ru'], imgSrc: ["'self'", 'data:', 'blob:', 'https://images.unsplash.com', 'https://*.maps.yandex.net', 'https://*.yandex.net'], styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://api-maps.yandex.ru'], fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'] } } }));
+app.get('/api/public/maps-config', (req,res) => {
+  res.setHeader('Cache-Control','public, max-age=300');
+  res.json({
+    enabled: Boolean(process.env.YANDEX_MAPS_JS_API_KEY && process.env.YANDEX_GEOSUGGEST_API_KEY),
+    mapsApiKey: process.env.YANDEX_MAPS_JS_API_KEY || '',
+    suggestApiKey: process.env.YANDEX_GEOSUGGEST_API_KEY || ''
+  });
+});
 app.use(express.static('public'));
 app.use(cors({
   origin(origin, callback) {
