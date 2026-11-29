@@ -47,7 +47,7 @@
   $('#registerForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase();if(db.users.some(u=>u.email===email)){notify('Այս էլ․ փոստով հաշիվ արդեն կա։');return}const u={id:'u_'+Date.now(),role:selectedRole,name:f.get('name'),company:f.get('company')||'',phone:f.get('phone'),email,passwordHash:await digest(f.get('password')),license:f.get('license')||'',experience:f.get('experience')||'',tax:f.get('tax')||'',balance:0,ratings:[],createdAt:new Date().toISOString()};db.users.push(u);db.current=u.id;save();e.target.reset();closeModal('registerModal');render();notify('Հաշիվը ստեղծվեց ցուցադրական ռեժիմում։');showDashboard()});
   $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase(),hash=await digest(f.get('password')),u=db.users.find(x=>x.email===email&&x.passwordHash===hash);if(!u){notify('Մուտքի տվյալները սխալ են։');return}db.current=u.id;save();closeModal('loginModal');render();showDashboard()});
   $$('.auth-role').forEach(b=>b.addEventListener('click',()=>switchAuth(b.dataset.role)));
-  $('#openRegisterHero').onclick=()=>switchAuth('customer');
+  $('#openRegisterHero')?.addEventListener('click',()=>switchAuth('customer'));
   $('#openLoginHero')?.addEventListener('click',()=>openModal('loginModal'));
   $$('.modal-close').forEach(b=>b.addEventListener('click',()=>closeModal(b.closest('.modal').id)));
   $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
