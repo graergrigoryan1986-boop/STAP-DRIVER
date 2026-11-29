@@ -258,35 +258,54 @@ async function loadAdminOrderHistory(){
 }
 function enhanceAdminBookingForm(form){
  if(!form||form.dataset.neonReady==='true')return;
- form.dataset.neonReady='true';form.classList.add('neon-dispatch-form');
+ form.dataset.neonReady='true';
+ form.classList.add('neon-dispatch-form','customer-luxury-booking','admin-shared-booking-form');
  const heading=form.querySelector('.booking-form-heading');
- if(heading){heading.querySelector('h3').textContent='Նոր պատվերի ձևակերպում';heading.querySelector('p').textContent='Լրացրեք բաժինները հերթականությամբ՝ նախ պատվերի ժամը, ապա մեքենան, երթուղին և վերջնական արժեքը։'}
- const groups=[
-  ['neon-schedule-group','01 · ՊԱՏՎԵՐԻ ԺԱՄԱՆԱԿԸ',['[name="scheduleType"]','[name="scheduledAtLocal"]']],
-  ['neon-vehicle-group','02 · ՄԵՔԵՆԱՅԻ ԵՎ ՓՈԽԱՆՑՄԱՆ ՏՈՒՓԻ ՏԵՍԱԿԸ',['[name="vehicleFuelType"]','[name="transmissionType"]']],
-  ['neon-route-group','03 · ՄԵԿՆՄԱՆ ԵՎ ԺԱՄԱՆՄԱՆ ՀԱՍՑԵՆԵՐԸ',['.district-street-picker','[name="pickupAddress"]','[name="pickupNote"]','[name="destinationAddress"]','[name="destinationNote"]']],
-  ['neon-price-group','04 · ԵՐԹՈՒՂԻ ԵՎ ՎԵՐՋՆԱԿԱՆ ԱՐԺԵՔ',['[name="extraChargeAmd"]','[name="fareAmd"]','[data-fare-breakdown]','[data-route-preview]']],
-  ['neon-passenger-group','05 · ԿՈՆՏԱԿՏԱՅԻՆ ՏՎՅԱԼՆԵՐ ԵՎ ՈՒՂԵՎՈՐՆԵՐԻ ՔԱՆԱԿ',['[name="phonePrimary"]','[name="phoneSecondary"]','[name="passengerCount"]']],
-  ['neon-dispatch-group','06 · ՊԱՏՎԵՐԻ ԿԱՌԱՎԱՐՈՒՄ',['[name="dispatchMode"]','[name="driverId"]','[name="note"]','[name="isTest"]']]
- ];
- const used=new Set([heading].filter(Boolean));
- for(const [className,title,selectors] of groups){
-  const section=document.createElement('section');section.className='neon-form-group '+className;
-  const h=document.createElement('h4');h.textContent=title;section.appendChild(h);
-  const nodes=[...form.children].filter(node=>!used.has(node)&&selectors.some(sel=>node.matches?.(sel)||node.querySelector?.(sel)));
-  for(const node of nodes){used.add(node);section.appendChild(node)}
-  if(section.children.length>1)form.appendChild(section);
+ if(heading){
+  heading.querySelector('h3').textContent='Նոր պատվեր';
+  heading.querySelector('p').textContent='Լրացրեք պատվերի տվյալները նույն հերթականությամբ, ինչ հաճախորդի էջում։';
  }
- const button=form.querySelector('button[type="submit"],button:not([type])');
- if(button){button.classList.add('neon-create-order');button.textContent='⚡ ՍՏԵՂԾԵԼ ԵՎ ՀՐԱՊԱՐԱԿԵԼ ՊԱՏՎԵՐԸ';form.appendChild(button)}
+ const service=form.querySelector('[name="serviceId"]')?.closest('label');
+ const groups=[
+  ['customer-luxury-group admin-time-group','◷','Ժամանակ',['[name="scheduleType"]','[name="scheduledAtLocal"]','#adminOrderScheduleDateWrap','.urgent-order-toggle']],
+  ['customer-luxury-group admin-vehicle-group','🚘','Մեքենա և փոխանցման տուփ',['[name="transmissionType"]','[name="vehicleFuelType"]']],
+  ['customer-luxury-group admin-route-group','⌖','Մեկնարկի և նշանակման հասցեներ',['.district-picker-wrap','.district-street-picker','[name="pickupAddress"]','[name="pickupNote"]','[name="destinationAddress"]','[name="destinationNote"]']],
+  ['customer-luxury-group admin-contact-group','♟','Ուղևորների քանակ և կապ',['[name="passengerCount"]','[name="phonePrimary"]','[name="phoneSecondary"]']],
+  ['customer-luxury-group admin-price-group','₽','Երթուղի և արժեք',['[name="extraChargeAmd"]','[name="fareAmd"]','[data-fare-breakdown]','[data-route-preview]']],
+  ['customer-luxury-group admin-dispatch-group','✦','Պատվերի կառավարում',['[name="dispatchMode"]','[name="driverId"]','[name="note"]','[name="isTest"]']]
+ ];
+ const used=new Set([heading,service].filter(Boolean));
+ const addSection=(className,icon,title,nodes)=>{
+  const section=document.createElement('section');section.className=className;
+  const h=document.createElement('h4');h.innerHTML='<span>'+icon+'</span>'+title;section.appendChild(h);
+  nodes.forEach(node=>{if(node&&!used.has(node)&&node.parentElement===form){used.add(node);section.appendChild(node)}});
+  if(section.children.length>1)form.appendChild(section);
+ };
+ if(service){
+  const section=document.createElement('section');section.className='customer-luxury-group admin-service-group';
+  const h=document.createElement('h4');h.innerHTML='<span>✦</span>Ծառայություն';section.appendChild(h);
+  used.add(service);section.appendChild(service);form.appendChild(section);
+ }
+ for(const [className,icon,title,selectors] of groups){
+  const nodes=[...form.children].filter(node=>!used.has(node)&&selectors.some(sel=>node.matches?.(sel)||node.querySelector?.(sel)));
+  addSection(className,icon,title,nodes);
+ }
+ const submit=form.querySelector('button[type="submit"],button:not([type])');
+ if(submit){
+  submit.classList.add('customer-luxury-submit');
+  submit.textContent='ՀԱՍՏԱՏԵԼ ՊԱՏՎԵՐԸ';
+  form.appendChild(submit);
+ }
  form.querySelectorAll('input[name="phonePrimary"],input[name="phoneSecondary"],input[name="note"]').forEach(input=>{
   if(input.closest('label'))return;
   const label=document.createElement('label');label.className='admin-form-field neon-input-label';
-  const span=document.createElement('span');span.textContent=input.name==='phonePrimary'?'Հեռախոսահամար 1':input.name==='phoneSecondary'?'Հեռախոսահամար 2':'Լրացուցիչ նշում';
+  const span=document.createElement('span');span.textContent=input.name==='phonePrimary'?'Հեռախոսահամար':input.name==='phoneSecondary'?'Լրացուցիչ հեռախոսահամար':'Լրացուցիչ նշումներ';
   input.parentNode.insertBefore(label,input);label.append(span,input);
  });
- const vehicleLabel=form.querySelector('label:has([name="vehicleFuelType"]) span');
- if(vehicleLabel)vehicleLabel.textContent='⛽ ՇԱՐԺԻՉԻ ՏԵՍԱԿ';
+ const fuel=form.querySelector('[name="vehicleFuelType"]')?.closest('label')?.querySelector('span');
+ if(fuel)fuel.textContent='ՇԱՐԺԻՉԻ ՏԵՍԱԿ';
+ const transmission=form.querySelector('[name="transmissionType"]')?.closest('label')?.querySelector('span');
+ if(transmission)transmission.textContent='ՓՈԽԱՆՑՄԱՆ ՏՈՒՓ';
 }
 function setupAdminOrdersTabs(){
  const archiveForm=$('#adminOrderArchiveForm');if(archiveForm){if(!archiveForm.querySelector('[name="code"]')){const label=document.createElement('label');label.className='admin-form-field';label.innerHTML='<span>Պատվերի 4 նիշանոց կոդ</span><input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Օրինակ՝ 0427">';const submit=archiveForm.querySelector('button[type="submit"],button:not([type])');archiveForm.insertBefore(label,submit||null)}archiveForm.addEventListener('submit',searchAdminOrderArchive);}
