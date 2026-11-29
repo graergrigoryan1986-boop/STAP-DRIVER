@@ -26,20 +26,23 @@ jobs:
       - name: Build customer, driver and admin APKs
         run: gradle --no-daemon assembleCustomerDebug assembleDriverDebug assembleAdminDebug
       - name: Upload customer APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: stap-customer-apk
           path: app/build/outputs/apk/customer/debug/app-customer-debug.apk
           if-no-files-found: error
+          archive: false
       - name: Upload driver APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: stap-driver-apk
           path: app/build/outputs/apk/driver/debug/app-driver-debug.apk
           if-no-files-found: error
+          archive: false
       - name: Upload admin APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: stap-admin-apk
           path: app/build/outputs/apk/admin/debug/app-admin-debug.apk
           if-no-files-found: error
+          archive: false
