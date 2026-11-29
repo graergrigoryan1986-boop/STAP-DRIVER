@@ -2613,3 +2613,11 @@ body.customer-user-mode #appPanel{padding-top:8px}
 
 body.customer-user-mode .logout-bottom{display:none!important}
 body.customer-user-mode #orderForm .service-select-field{display:none!important}
+
+
+/* Prominent driver-facing manual vehicle verification request */
+.driver-manual-vehicle-request{border:2px solid #d7a64b!important;background:linear-gradient(135deg,rgba(215,166,75,.18),rgba(17,19,23,.98))!important;box-shadow:0 0 0 3px rgba(215,166,75,.12),0 14px 36px rgba(0,0,0,.28);position:relative;}
+.driver-manual-vehicle-request h3{color:#f0c875!important;font-weight:900;letter-spacing:.02em;}
+.driver-manual-vehicle-request p{font-weight:700;color:var(--white,#f4f1ea);}
+.driver-manual-vehicle-request .action{background:#d7a64b;color:#090a0c;font-weight:900;}
+.driver-manual-vehicle-request .doc-upload-tile{border-color:#d7a64b;}
