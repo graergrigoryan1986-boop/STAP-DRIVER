@@ -2727,3 +2727,24 @@ body.customer-user-mode [data-customer-content="tariff-details"][hidden]{display
 #customerBookingWizard .customer-wizard-nav button{position:static!important;align-self:stretch;min-height:50px}
 #customerBookingWizard .customer-wizard-page[hidden]{display:none!important}
 #dashboard .customer-ticket-requested-vehicle{display:grid!important}
+
+
+/* STAP legal acts: expandable privacy policy document */
+.legal-policy-details{margin:18px 0 4px;border:1px solid rgba(200,166,107,.55);background:linear-gradient(145deg,#17191d,#101114);box-shadow:0 12px 34px rgba(0,0,0,.22)}
+.legal-policy-details>summary{display:flex;flex-direction:column;gap:5px;padding:20px 22px;cursor:pointer;list-style:none;color:#ead4a4;font-weight:900;letter-spacing:.04em}
+.legal-policy-details>summary::-webkit-details-marker{display:none}
+.legal-policy-details>summary:after{content:"＋";align-self:flex-end;margin-top:-28px;color:#d7b875;font-size:22px}
+.legal-policy-details[open]>summary:after{content:"−"}
+.legal-policy-details>summary span{padding-right:30px}
+.legal-policy-details>summary small{color:#aaa69d;font-size:11px;font-weight:500;letter-spacing:0}
+.legal-policy-details>summary:hover{background:rgba(200,166,107,.08)}
+.legal-policy-content{padding:8px 22px 24px;border-top:1px solid rgba(200,166,107,.22)}
+.legal-policy-heading{padding:14px 0 8px;border-bottom:1px solid rgba(200,166,107,.22);margin-bottom:16px}
+.legal-policy-heading h3{font-family:"Playfair Display",Georgia,serif;font-size:clamp(23px,3vw,32px);font-weight:500;color:#f4f1ea;margin:0 0 10px}
+.legal-policy-heading p{color:#c8b88f;font-size:12px;margin:5px 0}
+.legal-policy-content article{padding:13px 0;border-bottom:1px solid rgba(200,166,107,.13)}
+.legal-policy-content article:last-child{border-bottom:0}
+.legal-policy-content h4{margin:0 0 8px;color:#e4c58d;font-size:14px}
+.legal-policy-content p{color:#d0cdc5;font-size:12px;line-height:1.8;margin:7px 0}
+.legal-policy-content strong{color:#f1d9a8}
+@media(max-width:560px){.legal-policy-details>summary{padding:16px}.legal-policy-content{padding:8px 16px 18px}.legal-policy-content p{font-size:12px;line-height:1.75}}
