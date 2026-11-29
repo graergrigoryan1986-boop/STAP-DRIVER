@@ -3078,3 +3078,53 @@ button,a{min-width:0;max-width:100%;overflow-wrap:anywhere}
  .customer-passenger-stepper button{width:42px!important;height:42px!important}
  .customer-luxury-submit{font-size:16px!important;min-height:62px!important}
 }
+
+
+/* STAP DRIVER — compact, screenshot-proportioned customer booking on phones */
+@media (max-width: 600px) {
+ body.customer-user-mode .nav{width:calc(100% - 20px)!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand actions" "links links"!important;gap:5px 7px!important;padding:6px 0!important}
+ body.customer-user-mode .nav>.brand .brand-logo{width:min(100%,158px)!important;max-height:34px!important}
+ body.customer-user-mode .mobile-header-action{min-height:30px!important;padding:4px 7px!important;font-size:9px!important}
+ body.customer-user-mode .navlinks{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+ body.customer-user-mode .navlinks .nav-link{min-height:30px!important;padding:4px 5px!important;font-size:9px!important;line-height:1.15!important}
+ body.customer-user-mode .navlinks .nav-link:last-child{grid-column:auto!important}
+ body.customer-user-mode #dashboard:has(.customer-exact-header){padding:0 5px 12px!important}
+ body.customer-user-mode .customer-exact-header{min-height:66px!important;padding:6px 7px!important;gap:5px!important;grid-template-columns:minmax(0,1fr) auto auto!important}
+ body.customer-user-mode .customer-exact-header .customer-brand-mark{font-size:20px!important}
+ body.customer-user-mode .customer-exact-header .customer-brand-mark b{font-size:11px!important}
+ body.customer-user-mode .customer-brand-car{width:65px!important;font-size:14px!important}
+ body.customer-user-mode .customer-profile-avatar{width:34px!important;height:34px!important}
+ body.customer-user-mode .customer-profile-identity{gap:4px!important;font-size:9px!important}
+ body.customer-user-mode .customer-profile-identity strong{font-size:11px!important}
+ body.customer-user-mode .customer-exact-header .customer-logout-button{font-size:18px!important}
+ body.customer-user-mode .customer-booking-hero{min-height:82px!important;padding:8px 11px!important;background-position:center,center,62% center!important}
+ body.customer-user-mode .customer-booking-hero h2{margin:0 0 3px!important;font-size:17px!important;line-height:1.1!important}
+ body.customer-user-mode .customer-booking-hero p{margin:0!important;font-size:9px!important;line-height:1.25!important}
+ body.customer-user-mode .customer-luxury-booking{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;padding:5px 0 0!important}
+ body.customer-user-mode .customer-luxury-group{min-width:0!important;padding:8px 7px!important;border-radius:11px!important;border:1px solid rgba(218,177,88,.4)!important;box-shadow:none!important}
+ body.customer-user-mode .customer-luxury-group:nth-child(1),body.customer-user-mode .customer-luxury-group:nth-child(3),body.customer-user-mode .customer-luxury-group:nth-child(4){grid-column:1/-1!important}
+ body.customer-user-mode .customer-luxury-group>h4{gap:6px!important;margin:0 0 6px!important;font-size:11px!important;line-height:1.15!important}
+ body.customer-user-mode .customer-luxury-group>h4 span{flex:0 0 22px!important;width:22px!important;min-width:22px!important;height:22px!important;font-size:12px!important}
+ body.customer-user-mode .customer-luxury-group label{gap:3px!important;margin:3px 0!important;font-size:9px!important;line-height:1.2!important}
+ body.customer-user-mode .customer-luxury-group input:not([type=radio]):not([type=checkbox]),body.customer-user-mode .customer-luxury-group select,body.customer-user-mode .customer-luxury-group textarea{min-height:34px!important;height:34px!important;padding:5px 7px!important;border-radius:8px!important;font-size:11px!important}
+ body.customer-user-mode .customer-time-segments{gap:4px!important}
+ body.customer-user-mode .customer-segments button{min-height:33px!important;padding:4px 3px!important;border-radius:8px!important;font-size:9px!important;line-height:1.1!important}
+ body.customer-user-mode .customer-luxury-group .customer-vehicle-options{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+ body.customer-user-mode .customer-luxury-group .customer-vehicle-options label{padding:4px!important}
+ body.customer-user-mode .customer-luxury-group .customer-contact-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+ body.customer-user-mode .customer-luxury-group .customer-contact-fields label{min-width:0!important;margin:1px 0!important}
+ body.customer-user-mode .customer-luxury-group .customer-passenger-picker{grid-template-columns:1fr auto!important;gap:6px!important}
+ body.customer-user-mode .customer-passenger-stepper{gap:7px!important}
+ body.customer-user-mode .customer-passenger-stepper button{width:30px!important;height:30px!important}
+ body.customer-user-mode .customer-passenger-stepper strong{font-size:16px!important}
+ body.customer-user-mode .customer-luxury-submit{width:100%!important;min-height:42px!important;margin:5px 0!important;padding:7px!important;border-radius:10px!important;font-size:12px!important}
+}
+@media(max-width:380px){body.customer-user-mode .customer-luxury-group{padding:7px 6px!important}body.customer-user-mode .customer-luxury-group label{font-size:8px!important}body.customer-user-mode .customer-segments button{font-size:8px!important}}
+
+/* Legal documents remain available from the public page and compact footer links */
+.site-legal-footer{border-top:1px solid rgba(200,166,107,.38);background:#08090b;padding:16px 0;color:#d9d0c0}
+.site-legal-footer-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px}
+.site-legal-footer nav{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.site-legal-footer a{color:#e5c47e;text-decoration:none;font-size:11px}
+.site-legal-footer a:hover{text-decoration:underline}
+#legal,#legal-role-documents,#privacy-policy,#customer-terms,#driver-terms,#cancellation-terms,#driver-payments,#privacy-policy-public{scroll-margin-top:92px}
