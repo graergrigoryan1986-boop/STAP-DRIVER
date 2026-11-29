@@ -1087,15 +1087,15 @@ const buildCustomerBookingWizard=()=>{
    const wizard=document.createElement('div');wizard.id='customerBookingWizard';wizard.className='customer-booking-wizard customer-luxury-booking';
    const section=(icon,title,nodes,cls='')=>{const box=document.createElement('section');box.className='customer-luxury-group '+cls;const head=document.createElement('h4');head.innerHTML='<span>'+icon+'</span>'+title;box.appendChild(head);nodes.filter(Boolean).forEach(node=>box.appendChild(node));wizard.appendChild(box);return box;};
    section('◷','Ժամանակ',[time],'customer-time-group');
-   section('⚙','Փոխանցման տուփ',[transmission],'customer-transmission-group');
-   section('⛽','Մեքենայի տեսակ',[fuel],'customer-fuel-group');
+   section('🚘','Մեքենա և փոխանցման տուփ',[transmission],'customer-transmission-group');
+   section('⛽','Վառելիք',[fuel],'customer-fuel-group');
    section('⌖','Մեկնարկի հասցե',[pickup],'customer-pickup-group');
    section('⌖','Նշանակման հասցե',[destination],'customer-destination-group');
+   section('♟','Ուղևորների քանակ',[passengers],'customer-passenger-group');
+   section('☎','Կապի տվյալներ',[primary],'customer-contact-group');
    section('✎','Նշում',[note],'customer-note-group');
-   section('☎','Հեռախոսահամար',[primary],'customer-primary-phone-group');
-   section('☎','Լրացուցիչ հեռախոսահամար',[secondary],'customer-secondary-phone-group');
-   // Keep the passenger selection in the form for order data, without taking a visible row.
-   if(passengers)passengers.hidden=true;
+   if(passengers)passengers.hidden=false;
+   if(secondary)secondary.hidden=true;
    contact?.querySelector('h4')?.remove();
    if(contact)contact.remove();
    if(vehicle)vehicle.remove();
