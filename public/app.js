@@ -93,21 +93,42 @@
     updateBookingTimeLimits();
   }));
   updateBookingTimeLimits();updateBookingPrice();
-  $('#bookingForm').addEventListener('submit',e=>{
+  $('#bookingForm').addEventListener('submit',async e=>{
     e.preventDefault();
-    const u=user();
-    if(!u){notify('Պատվերը հաստատելու համար նախ մուտք գործեք կամ գրանցվեք։');openModal('loginModal');return}
     const f=new FormData(e.target);
     if(!f.get('pickupCommunity')||!f.get('destinationCommunity')){notify('Նշեք երթուղու երկու վարչական շրջանները։');showBookingStep(2);return}
-    if(selectedMode==='scheduled'&&(!f.get('scheduledAt')||f.get('scheduledAt')<$('#scheduledAt').min||f.get('scheduledAt')>$('#scheduledAt').max)){notify('Նշեք վավեր ամսաթիվ և ժամ՝ առաջիկա 72 ժամվա ընթացքում։');return}
-    if(!String(f.get('customerPhone')||'').trim()){notify('Նշեք հիմնական հեռախոսահամարը։');$('#customerPhone').focus();return}
-    if(!f.get('passengerCount')){notify('Ընտրեք ուղևորների քանակը։');$('#passengerCount').focus();return}
-    const order={id:'SD-'+Date.now(),customerId:u.id,orgId:u.role==='organization'?u.id:null,phone:String(f.get('customerPhone')).trim(),alternatePhone:String(f.get('alternatePhone')||'').trim(),passengerCount:Number(f.get('passengerCount')),note:String(f.get('note')||'').trim(),approachFeeAmd:approachFee,baseFareAmd:baseFare,price:routeFare,from:f.get('pickupCommunity')+(f.get('pickup')?' · '+String(f.get('pickup')).trim():''),to:f.get('destinationCommunity')+(f.get('destination')?' · '+String(f.get('destination')).trim():''),pickupCommunity:f.get('pickupCommunity'),destinationCommunity:f.get('destinationCommunity'),km:0,service:'sober',transmissionType:f.get('transmissionType')||'automatic',powerType:f.get('powerType')||'gasoline',mode:selectedMode,scheduledAt:f.get('scheduledAt')||'',dateLabel:selectedMode==='scheduled'?'Նախնական՝ '+new Date(f.get('scheduledAt')).toLocaleString('hy-AM'):selectedMode==='urgent'?'Շտապ պատվեր':'Պատվեր՝ հիմա',status:'Նոր հայտ',createdAt:new Date().toISOString()};
-    db.orders.push(order);save();
-    $('#bookingNotice').hidden=false;
-    $('#bookingNotice').textContent='Հայտը պահպանվեց ցուցադրական էջում։ Այն դեռ չի ուղարկվել իրական վարորդներին։';
-    notify('Պատվերի հայտը պահպանվեց։');
-    setTimeout(()=>showDashboard(),500);
+    if(selectedMode==='scheduled'){notify('Նախնական ամրագրումը դեռ միացված չէ իրական սերվերին։ Ընտրեք «Հիմա» կամ «Շտապ»։');return}
+    const name=String(f.get('customerName')||'').trim(),phone=String(f.get('customerPhone')||'').trim();
+    if(name.length<2){notify('Մուտքագրեք ձեր անունը և ազգանունը։');$('#customerName').focus();return}
+    if(phone.replace(/\\D/g,'').length<7){notify('Նշեք ճիշտ հիմնական հեռախոսահամարը։');$('#customerPhone').focus();return}
+    const payload={
+      name,phone,
+      phoneSecondary:String(f.get('alternatePhone')||'').trim(),
+      pickupDistrict:String(f.get('pickupCommunity')),
+      destinationDistrict:String(f.get('destinationCommunity')),
+      passengerCount:Number(f.get('passengerCount')||1),
+      transmissionType:String(f.get('transmissionType')||'automatic').toUpperCase(),
+      vehicleFuelType:String(f.get('powerType')||'gasoline').toUpperCase()==='ELECTRIC'?'ELECTRIC':String(f.get('powerType')||'gasoline').toUpperCase()==='HYBRID'?'HYBRID':'PETROL',
+      isUrgent:selectedMode==='urgent',
+      note:String(f.get('note')||'').trim(),
+      pickupNote:String(f.get('pickup')||'').trim(),
+      destinationNote:String(f.get('destination')||'').trim()
+    };
+    const submit=e.submitter; if(submit){submit.disabled=true;submit.textContent='Ուղարկվում է…'}
+    try{
+      const response=await fetch('https://stap-driver-api.onrender.com/api/orders/guest',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||'Պատվերը չհաջողվեց ուղարկել։');
+      $('#bookingNotice').hidden=false;
+      $('#bookingNotice').textContent='Պատվեր №'+(data.order?.orderCode||'')+' ուղարկվեց սերվերին և վարորդների ցանցին։ Վերջնական արժեք՝ '+money(data.order?.fareAmd||routeFare)+'.';
+      notify('Պատվերը հաջողությամբ ուղարկվեց վարորդներին։');
+      e.target.reset(); selectedMode='now';$$('.timing-btn').forEach(x=>x.classList.toggle('active',x.dataset.mode==='now'));updateBookingTimeLimits();showBookingStep(1);
+    }catch(error){
+      notify(error.message||'Կապը սերվերի հետ չհաջողվեց։');
+      $('#bookingNotice').hidden=false;$('#bookingNotice').textContent=error.message||'Պատվերը չուղարկվեց։';
+    }finally{if(submit){submit.disabled=false;submit.textContent='Հաստատել պատվերը'}}
   });
   $('#switchToLogin').onclick=()=>{closeModal('registerModal');openModal('loginModal')};
   $('#switchToRegister').onclick=()=>{closeModal('loginModal');switchAuth('customer')};
