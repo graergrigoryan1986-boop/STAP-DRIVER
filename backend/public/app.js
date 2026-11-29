@@ -5,6 +5,66 @@ let openAdminUnifiedProfile = null;
 let realtimeSocket = null, realtimeRefreshTimer = null, realtimeFallbackTimer = null;
 
 let orderStatusAudioContext=null;
+
+let driverGpsWatchId=null,driverGpsLastSentAt=0,activeCustomerTrackingOrderId=null;
+let customerDriverLeafletMap=null,customerDriverMarker=null,customerDriverMapPromise=null;
+function setDriverGpsMessage(message,isError=false){const node=$('#driverGpsMessage');if(node){node.textContent=message;node.classList.toggle('error',isError);}}
+function startDriverGpsTracking(orders){
+ if(driverGpsWatchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(driverGpsWatchId);driverGpsWatchId=null;}
+ const active=(orders||[]).filter(order=>order?.id);
+ if(!active.length){setDriverGpsMessage('GPS-ը միանում է, երբ կա ընդունված ակտիվ պատվեր։');return;}
+ if(!window.isSecureContext||!navigator.geolocation){setDriverGpsMessage('GPS-ի համար անհրաժեշտ է HTTPS և տեղադրության թույլտվություն։',true);return;}
+ setDriverGpsMessage('Թույլ տվեք տեղադրության հասանելիությունը հեռախոսի կարգավորումներում։');
+ driverGpsWatchId=navigator.geolocation.watchPosition(async position=>{
+  const now=Date.now();if(now-driverGpsLastSentAt<4000)return;driverGpsLastSentAt=now;
+  const {latitude,longitude}=position.coords;
+  try{
+   await Promise.all(active.map(order=>api('/api/drivers/location',{method:'POST',body:JSON.stringify({latitude,longitude,orderId:order.id})})));
+   setDriverGpsMessage('✓ Տեղադրությունը փոխանցվում է իրական ժամանակում · '+new Date().toLocaleTimeString('hy-AM'));
+  }catch(error){setDriverGpsMessage('GPS փոխանցման սխալ․ '+(error.message||'կրկին փորձեք'),true);}
+ },error=>{
+  const messages={1:'Մերժված է տեղադրության թույլտվությունը․ միացրեք այն հեռախոսի կարգավորումներում։',2:'GPS ազդանշանը հասանելի չէ։',3:'GPS-ի հարցումը ժամանակից շուտ ընդհատվեց։'};
+  setDriverGpsMessage(messages[error.code]||'Չհաջողվեց ստանալ GPS դիրքը։',true);
+ },{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+}
+function ensureCustomerLeaflet(){
+ if(window.L)return Promise.resolve(window.L);
+ if(customerDriverMapPromise)return customerDriverMapPromise;
+ customerDriverMapPromise=new Promise((resolve,reject)=>{
+  if(!document.querySelector('link[data-stap-leaflet]')){const link=document.createElement('link');link.rel='stylesheet';link.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';link.dataset.stapLeaflet='1';document.head.appendChild(link);}
+  let script=document.querySelector('script[data-stap-leaflet]');
+  if(script&&window.L){resolve(window.L);return;}
+  if(!script){script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.dataset.stapLeaflet='1';script.onload=()=>window.L?resolve(window.L):reject(new Error('Քարտեզի գրադարանը չբեռնվեց։'));script.onerror=()=>reject(new Error('Քարտեզը բեռնել չհաջողվեց։'));document.head.appendChild(script);}
+  else{script.addEventListener('load',()=>window.L?resolve(window.L):reject(new Error('Քարտեզը հասանելի չէ։')),{once:true});script.addEventListener('error',()=>reject(new Error('Քարտեզը բեռնել չհաջողվեց։')),{once:true});}
+ });
+ return customerDriverMapPromise;
+}
+async function initializeCustomerDriverMap(){
+ const target=$('#customerDriverMap');if(!target)return;
+ try{
+  const L=await ensureCustomerLeaflet();if(!$('#customerDriverMap'))return;
+  if(customerDriverLeafletMap){customerDriverLeafletMap.remove();customerDriverLeafletMap=null;customerDriverMarker=null;}
+  customerDriverLeafletMap=L.map('customerDriverMap',{zoomControl:true}).setView([40.1792,44.4991],13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(customerDriverLeafletMap);
+  customerDriverMarker=L.marker([40.1792,44.4991],{icon:L.divIcon({className:'stap-driver-map-marker',html:'<span></span>',iconSize:[24,24],iconAnchor:[12,12]})});
+  setTimeout(()=>customerDriverLeafletMap?.invalidateSize(),250);
+ }catch(error){const status=$('#customerGpsUpdated');if(status)status.textContent=error.message||'Քարտեզը հասանելի չէ։';}
+}
+function updateCustomerDriverMap(data){
+ if(!Number.isFinite(Number(data.latitude))||!Number.isFinite(Number(data.longitude)))return;
+ const apply=async()=>{
+  const L=await ensureCustomerLeaflet();if(!customerDriverLeafletMap)await initializeCustomerDriverMap();
+  if(!customerDriverLeafletMap)return;
+  const point=[Number(data.latitude),Number(data.longitude)];
+  if(!customerDriverMarker)customerDriverMarker=L.marker(point,{icon:L.divIcon({className:'stap-driver-map-marker',html:'<span></span>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(customerDriverLeafletMap);
+  else customerDriverMarker.setLatLng(point);
+  customerDriverMarker.addTo(customerDriverLeafletMap);
+  customerDriverLeafletMap.setView(point,Math.max(customerDriverLeafletMap.getZoom(),15),{animate:true});
+  const status=$('#customerGpsUpdated');if(status)status.textContent='Թարմացվել է՝ '+new Date(data.updatedAt||Date.now()).toLocaleTimeString('hy-AM');
+ };
+ apply().catch(error=>console.warn('Customer driver map update failed:',error));
+}
+
 let orderStatusAudioUnlocked=false;
 function unlockOrderStatusAudio(){
  try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;orderStatusAudioContext=orderStatusAudioContext||new AudioCtx();if(orderStatusAudioContext.state==='suspended')orderStatusAudioContext.resume();orderStatusAudioUnlocked=true;}catch(error){console.warn('Status audio unavailable',error)}
@@ -85,13 +145,14 @@ function connectRealtime(){
  };
  realtimeSocket.on('driver:balance-updated',data=>{if(currentUser?.role==='DRIVER'&&data?.driverId===currentUser.id&&Number.isFinite(Number(data.balanceAmd))){currentUser.balanceAmd=Number(data.balanceAmd);const amount=$('#driverBalanceAmount');if(amount)amount.textContent=money(currentUser.balanceAmd);refresh();}});
   realtimeSocket.on('order:status-changed',data=>{announceOrderStatus(data);refresh()});
+  realtimeSocket.on('driver:location',data=>{if(currentUser?.role==='CUSTOMER'&&data?.orderId===activeCustomerTrackingOrderId)updateCustomerDriverMap(data);});
   realtimeSocket.on('order:eta-updated',()=>refresh());
   realtimeSocket.on('driver:verification-required',data=>{showLiveNotification({title:'Ադմինը պահանջել է նոր լուսանկարներ',message:data?.manual?'Խնդրում ենք ուղարկել մեքենայի 4 նոր արտաքին լուսանկարները։ Մինչև հաստատումը պատվերները հասանելի չեն։':'Վարորդական ստուգման համար անհրաժեշտ է լրացուցիչ գործողություն։'});refresh()});
   realtimeSocket.on('driver:account-updated',()=>refresh());
   realtimeSocket.on('order:new',data=>{if(currentUser?.role==='DRIVER')announceOrderStatus({...data,status:'OPEN',message:'Նոր պատվեր է հասանելի։'});refresh()});
   realtimeSocket.on('notification:new',data=>{showLiveNotification(data);refresh();if(currentUser?.role==='ADMIN'&&['VEHICLE_PHOTO_REVIEW','PROFILE_PHOTO_REVIEW','PERIODIC_VEHICLE_REVIEW','DRIVER_DOCUMENTS_REVIEW'].includes(data?.type))refreshAdminPhotoReviewNotifications()});
   ['order:cancelled','order:accepted','order:fare-updated','order:completed','site-content:updated'].forEach(eventName=>realtimeSocket.on(eventName,refresh));
-  realtimeSocket.on('connect',()=>{refresh()});
+  realtimeSocket.on('connect',()=>{if(currentUser?.role==='CUSTOMER'&&activeCustomerTrackingOrderId)realtimeSocket.emit('order:subscribe',activeCustomerTrackingOrderId);refresh()});
   if(realtimeFallbackTimer)clearInterval(realtimeFallbackTimer);
   realtimeFallbackTimer=setInterval(()=>{if(!realtimeSocket?.connected)refresh()},5000);
  realtimeSocket.on('rating:updated',()=>{if(currentUser?.role==='ADMIN'){if($('#adminCustomersPanel'))loadAdminCustomers();const ratingsTab=$('#dashboard [data-admin-tab="ratings"]');if(ratingsTab?.classList.contains('active'))ratingsTab.click();}else refresh()});
@@ -599,6 +660,9 @@ document.querySelectorAll('[data-driver-close]').forEach(button=>button.addEvent
  const orderRoot=$('#driverOrderHistoryList');
  const readyOrders=mine.orders.filter(o=>['ARRIVED','IN_PROGRESS'].includes(o.status)).sort((a,b)=>({ARRIVED:0,IN_PROGRESS:1}[a.status]-({ARRIVED:0,IN_PROGRESS:1}[b.status])));renderOrders($('#driverReadyOrder'),readyOrders,'mine');
  const acceptedOrders=mine.orders.filter(o=>o.status==='ACCEPTED').sort((a,b)=>{const schedule=o=>o.scheduleType==='NOW'?0:(o.scheduledAt?Date.parse(o.scheduledAt):Number.MAX_SAFE_INTEGER);return schedule(a)-schedule(b)});renderOrders($('#driverAcceptedOrders'),acceptedOrders,'mine');
+ const activeGpsOrders=mine.orders.filter(o=>['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(o.status));
+ const driverCurrentArea=$('.driver-current-orders');if(driverCurrentArea&&!$('#driverGpsStatus'))driverCurrentArea.insertAdjacentHTML('afterbegin','<section class="stap-gps-status" id="driverGpsStatus"><strong>GPS · ՏԵՂԱԴՐՈՒԹՅԱՆ ՓՈԽԱՆՑՈՒՄ</strong><span id="driverGpsMessage">Ստուգվում է տեղադրության հասանելիությունը…</span></section>');
+ startDriverGpsTracking(activeGpsOrders);
  const drawOrders=(filter='COMPLETED')=>{const filtered=filter==='ALL'?mine.orders:filter==='REJECTED'?mine.orders.filter(o=>['SKIPPED','CANCELLED'].includes(o.status)):mine.orders.filter(o=>o.status==='COMPLETED');renderOrders($('#driverOrderHistoryList'),filtered,'mine');document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter))};
  drawOrders();
  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>drawOrders(b.dataset.filter));
@@ -915,6 +979,10 @@ async function customerView(){
  renderOrders($('#myOrders'),customerVisibleOrders,'mine');
  const activeCustomerOrders=(mine.orders||[]).filter(order=>['OPEN','ACCEPTED','ARRIVED','IN_PROGRESS'].includes(order.status)||(order.status==='COMPLETED'&&order.driver&&!order.ratings?.length)).slice(0,1);
  const activeSection=$('#customerCurrentOrderSection');if(activeSection){activeSection.hidden=!activeCustomerOrders.length;renderOrders($('#customerCurrentOrder'),activeCustomerOrders,'customer-current');}
+ activeCustomerTrackingOrderId=null;
+ const trackingOrder=activeCustomerOrders.find(order=>order.driverId&&['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(order.status));
+ const activeSectionForMap=$('#customerCurrentOrderSection');
+ if(trackingOrder&&activeSectionForMap){activeCustomerTrackingOrderId=trackingOrder.id;let mapPanel=document.createElement('section');mapPanel.className='stap-customer-live-map';mapPanel.innerHTML='<div class="stap-gps-map-heading"><strong>ՎԱՐՈՐԴԻ ՏԵՂԱԴՐՈՒԹՅՈՒՆԸ</strong><span id="customerGpsUpdated">Սպասում ենք GPS ազդանշանին…</span></div><div id="customerDriverMap" role="img" aria-label="Վարորդի ընթացիկ տեղադրությունը քարտեզի վրա"></div>';activeSectionForMap.appendChild(mapPanel);initializeCustomerDriverMap();if(realtimeSocket?.connected)realtimeSocket.emit('order:subscribe',trackingOrder.id);}
  const customerProfileForm=$('#customerProfileForm');
  if(customerProfileForm)customerProfileForm.onsubmit=async e=>{
   e.preventDefault();
