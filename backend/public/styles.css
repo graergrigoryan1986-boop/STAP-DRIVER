@@ -3885,3 +3885,87 @@ body.customer-user-mode #customerBookingWizard .route-note-field{display:none!im
 .customer-persistent-footer button:active,.customer-persistent-footer button:focus-visible{color:#f4c65b;outline:1px solid #e8b94f;outline-offset:-2px;border-radius:8px}
 .customer-user-mode .customer-home-actions [data-customer-panel="new"]{order:-1}
 @media(min-width:700px){.customer-persistent-footer{left:50%;right:auto;width:min(100%,1100px);transform:translateX(-50%);border-radius:14px 14px 0 0}.customer-persistent-footer button{font-size:13px}}
+
+
+/* Compact, screen-proportional booking controls — homepage and customer new-order form */
+.booking-form .choice-btn,
+.booking-form .timing-btn,
+#guestOrderForm .choice-btn,
+#guestOrderForm .timing-btn{
+  min-height:46px!important;height:auto!important;padding:9px 11px!important;
+  font-size:12px!important;line-height:1.2!important;border-radius:12px!important;
+}
+.booking-form .booking-choice-group .booking-choice-chip,
+#guestOrderForm .booking-choice-group .booking-choice-chip{
+  min-height:44px!important;padding:8px 10px!important;font-size:12px!important;
+  line-height:1.2!important;border-radius:11px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-luxury-group{
+  padding:13px 15px!important;border-radius:17px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-luxury-group>h4{
+  font-size:15px!important;margin-bottom:9px!important;gap:8px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-luxury-group>h4 span{
+  flex-basis:25px!important;width:25px!important;height:25px!important;font-size:19px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-segments button{
+  min-height:46px!important;height:46px!important;padding:6px 7px!important;
+  font-size:clamp(11px,2.5vw,14px)!important;line-height:1.15!important;border-radius:12px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-luxury-group input:not([type=radio]):not([type=checkbox]),
+body.customer-user-mode #customerBookingWizard .customer-luxury-group select,
+body.customer-user-mode #customerBookingWizard .customer-luxury-group textarea{
+  min-height:43px!important;height:43px!important;padding:8px 11px!important;
+  font-size:13px!important;border-radius:11px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-luxury-group label{
+  margin:7px 0!important;font-size:12px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-passenger-options label span{
+  min-width:34px!important;min-height:34px!important;padding:5px!important;font-size:13px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-luxury-submit{
+  min-height:48px!important;padding:10px 14px!important;font-size:14px!important;
+  border-radius:13px!important;
+}
+@media(max-width:720px){
+  .booking-form .choice-buttons,
+  #guestOrderForm .choice-buttons{gap:7px!important}
+  .booking-form .choice-btn,
+  .booking-form .timing-btn,
+  #guestOrderForm .choice-btn,
+  #guestOrderForm .timing-btn{
+    min-width:0!important;min-height:42px!important;padding:7px 8px!important;
+    font-size:11px!important;border-radius:10px!important;
+  }
+  .booking-form .booking-choice-group .booking-choice-chip,
+  #guestOrderForm .booking-choice-group .booking-choice-chip{
+    min-height:40px!important;padding:6px 7px!important;font-size:11px!important;
+  }
+  body.customer-user-mode #dashboard:has(.customer-exact-header){padding-left:10px!important;padding-right:10px!important}
+  body.customer-user-mode #customerBookingWizard{gap:7px!important}
+  body.customer-user-mode #customerBookingWizard .customer-luxury-group{
+    padding:10px 11px!important;border-radius:14px!important;
+  }
+  body.customer-user-mode #customerBookingWizard .customer-luxury-group>h4{
+    font-size:13px!important;margin-bottom:7px!important;
+  }
+  body.customer-user-mode #customerBookingWizard .customer-luxury-group>h4 span{
+    flex-basis:21px!important;width:21px!important;height:21px!important;font-size:16px!important;
+  }
+  body.customer-user-mode #customerBookingWizard .customer-segments button{
+    min-height:40px!important;height:40px!important;padding:5px 4px!important;
+    font-size:clamp(10px,2.6vw,12px)!important;border-radius:9px!important;
+  }
+  body.customer-user-mode #customerBookingWizard .customer-luxury-group input:not([type=radio]):not([type=checkbox]),
+  body.customer-user-mode #customerBookingWizard .customer-luxury-group select,
+  body.customer-user-mode #customerBookingWizard .customer-luxury-group textarea{
+    min-height:39px!important;height:39px!important;padding:6px 8px!important;
+    font-size:12px!important;border-radius:9px!important;
+  }
+  body.customer-user-mode #customerBookingWizard .customer-luxury-group label{font-size:11px!important}
+  body.customer-user-mode #customerBookingWizard .customer-luxury-submit{
+    min-height:43px!important;font-size:13px!important;border-radius:11px!important;
+  }
+}
