@@ -2685,3 +2685,13 @@ img,video,svg,iframe{max-width:100%}
 .customer-wizard-page .customer-wizard-heading{order:0}
 .customer-booking-wizard .service-select-field,
 .customer-booking-wizard #customerServiceDetails{display:none!important}
+
+
+/* Customer order: show requested vehicle configuration clearly */
+.customer-order-vehicle-choice{display:grid;gap:6px;margin:12px 0;padding:13px 15px;border:1px solid rgba(199,166,91,.5);border-radius:12px;background:linear-gradient(135deg,rgba(199,166,91,.12),rgba(18,19,21,.96));color:#f5f0e7}
+.customer-order-vehicle-choice strong{color:#e4c58d;font-size:12px;letter-spacing:.04em}
+.customer-order-vehicle-choice span{font-size:13px}
+.customer-wizard-nav{display:flex!important;justify-content:space-between;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid rgba(199,166,91,.28)}
+.customer-wizard-nav button{position:static!important;align-self:stretch;min-height:48px}
+.customer-wizard-page{padding-bottom:18px}
+@media(max-width:480px){.customer-wizard-nav{flex-direction:column!important}.customer-wizard-nav button{width:100%;min-height:48px}}
