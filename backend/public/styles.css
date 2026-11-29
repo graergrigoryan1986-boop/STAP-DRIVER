@@ -2844,3 +2844,43 @@ body.customer-user-mode [data-customer-content="tariff-details"][hidden]{display
 
 /* Legal notice emphasis */
 .legal-highlight{margin-top:18px;padding:16px 18px;border:1px solid rgba(200,166,107,.55);border-left:4px solid var(--gold);background:linear-gradient(120deg,rgba(200,166,107,.14),rgba(200,166,107,.045));color:#eee5d2;font-size:13px;line-height:1.8}.legal-highlight strong{color:var(--gold2)}
+
+
+/* STAP DRIVER final responsive layout: compact premium mobile header and strict containment */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{min-width:0}
+main,header,footer,section,article,aside,nav,.container,.nav,.booking-layout,.booking-card,#dashboard{min-width:0;max-width:100%}
+img,video,canvas,iframe,svg{max-width:100%;height:auto}
+input,select,textarea{min-width:0;max-width:100%}
+button,a{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.mobile-header-actions{display:none}
+.brand{min-width:0;flex:0 1 auto}
+.brand-logo{display:block;width:min(100%,340px);height:auto;max-height:58px;object-fit:contain;object-position:left center}
+@media(max-width:760px){
+ .topbar{position:sticky;top:0;z-index:40}
+ .nav{height:auto!important;min-height:66px!important;padding:9px 0!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand actions" "links links"!important;align-items:center!important;gap:9px 10px!important;width:calc(100% - 24px)!important}
+ .nav>.brand{grid-area:brand;width:100%;min-width:0;max-width:100%;overflow:hidden}
+ .nav>.brand .brand-logo{width:min(100%,230px);max-height:46px;object-position:left center}
+ .mobile-header-actions{grid-area:actions;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+ .mobile-header-action{display:flex;align-items:center;justify-content:center;min-height:38px;padding:7px 10px;border:1px solid rgba(200,166,107,.62);border-radius:9px;background:linear-gradient(135deg,#272117,#111214);color:#f0d8a8;font-size:10px;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap}
+ .mobile-orders-link{background:linear-gradient(120deg,#d8b777,#ad8549);color:#17130d;border-color:#d8b777}
+ .navlinks{grid-area:links!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important}
+ .navlinks a{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:39px;padding:7px 8px;border:1px solid rgba(200,166,107,.25);border-radius:9px;background:rgba(255,255,255,.025);font-size:10px;line-height:1.3;letter-spacing:0;text-align:center;white-space:normal;overflow-wrap:anywhere}
+ .navlinks a:last-child{grid-column:1/-1}
+ .section{overflow-x:clip}
+ .booking-layout,.booking-card,.panel,.dash-section,.customer-wizard-page{width:100%;min-width:0}
+ .form-grid,.profile-form,.customer-tariff-choices,.customer-home-actions{grid-template-columns:minmax(0,1fr)!important}
+ .full{grid-column:1/-1!important}
+ #dashboard .grid,.driver-overview,.admin-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .customer-welcome-strip{position:relative;top:auto}
+}
+@media(max-width:390px){
+ .nav{grid-template-columns:minmax(0,1fr) auto!important;gap:7px 6px!important}
+ .nav>.brand .brand-logo{width:min(100%,175px);max-height:40px}
+ .mobile-header-actions{gap:4px}
+ .mobile-header-action{font-size:9px;padding:6px 7px;min-height:35px}
+ .navlinks a{font-size:9px;padding:6px 5px}
+ .booking-card{padding:13px!important}
+ #dashboard .grid,.driver-overview,.admin-overview{grid-template-columns:minmax(0,1fr)}
+}
