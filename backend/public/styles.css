@@ -3995,3 +3995,63 @@ body.customer-user-mode #customerBookingWizard .customer-luxury-submit{
 .guest-submit-button:disabled{opacity:.55}
 .guest-back-button{display:block;margin:14px auto 0;border:0;background:transparent;color:#d7b56f;text-decoration:underline;font-size:12px}
 @media(max-width:600px){.guest-booking-card{padding:12px;border-radius:16px}.guest-form-section{padding:10px}.guest-form-grid{grid-template-columns:1fr;gap:4px}.guest-service-type{min-height:40px;font-size:11px}.guest-form-section h3{font-size:13px}.guest-order-form input:not([type=radio]):not([type=checkbox]),.guest-order-form select,.guest-order-form textarea{min-height:39px;font-size:12px}}
+
+
+/* Final customer booking controls sizing: keep the existing choices and row layout,
+   but make every option compact and proportional to its own section. */
+body.customer-user-mode #customerBookingWizard .customer-segments{
+  display:grid!important;
+  gap:8px!important;
+  margin:7px 0 9px!important;
+  min-width:0!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-time-segments{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-transmission-segments{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-fuel-segments{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-segments button{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:48px!important;
+  height:48px!important;
+  padding:6px 8px!important;
+  border-radius:11px!important;
+  font-size:clamp(11px,1.15vw,14px)!important;
+  line-height:1.15!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+body.customer-user-mode #customerBookingWizard>.customer-luxury-group{
+  padding:10px 12px!important;
+  gap:7px!important;
+}
+body.customer-user-mode #customerBookingWizard>.customer-luxury-group>h4{
+  margin:0 0 3px!important;
+  font-size:clamp(13px,1.4vw,16px)!important;
+  line-height:1.2!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-passenger-stepper button{
+  width:40px!important;height:40px!important;min-height:40px!important;
+  font-size:23px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-luxury-submit{
+  min-height:50px!important;
+  height:auto!important;
+  padding:10px 14px!important;
+  font-size:clamp(13px,1.5vw,16px)!important;
+}
+@media(max-width:600px){
+  body.customer-user-mode #customerBookingWizard .customer-segments{gap:6px!important;margin:6px 0 8px!important}
+  body.customer-user-mode #customerBookingWizard .customer-segments button{
+    min-height:42px!important;height:42px!important;padding:5px 4px!important;
+    border-radius:9px!important;font-size:clamp(10px,2.8vw,12px)!important;
+  }
+  body.customer-user-mode #customerBookingWizard>.customer-luxury-group{padding:8px 9px!important;gap:5px!important}
+  body.customer-user-mode #customerBookingWizard>.customer-luxury-group>h4{font-size:12px!important}
+}
