@@ -83,7 +83,7 @@ function connectRealtime(){
    }catch(error){console.warn('STAP live data refresh failed:',error.message)}
   },300);
  };
- realtimeSocket.on('driver:balance-updated',data=>{if(currentUser?.role==='DRIVER'&&data?.driverId===currentUser.id&&Number.isFinite(Number(data.balanceAmd))){currentUser.balanceAmd=Number(data.balanceAmd);const amount=$('#driverBalanceAmount');if(amount)amount.textContent=money(currentUser.balanceAmd);}});
+ realtimeSocket.on('driver:balance-updated',data=>{if(currentUser?.role==='DRIVER'&&data?.driverId===currentUser.id&&Number.isFinite(Number(data.balanceAmd))){currentUser.balanceAmd=Number(data.balanceAmd);const amount=$('#driverBalanceAmount');if(amount)amount.textContent=money(currentUser.balanceAmd);refresh();}});
   realtimeSocket.on('order:status-changed',data=>{announceOrderStatus(data);refresh()});
   realtimeSocket.on('order:eta-updated',()=>refresh());
   realtimeSocket.on('driver:verification-required',()=>refresh());
@@ -94,7 +94,7 @@ function connectRealtime(){
   realtimeSocket.on('connect',()=>{refresh()});
   if(realtimeFallbackTimer)clearInterval(realtimeFallbackTimer);
   realtimeFallbackTimer=setInterval(()=>{if(!realtimeSocket?.connected)refresh()},5000);
- realtimeSocket.on('rating:updated',()=>{if(currentUser?.role==='ADMIN'){if($('#adminCustomersPanel'))loadAdminCustomers();const ratingsTab=$('#dashboard [data-admin-tab="ratings"]');if(ratingsTab?.classList.contains('active'))ratingsTab.click();}});
+ realtimeSocket.on('rating:updated',()=>{if(currentUser?.role==='ADMIN'){if($('#adminCustomersPanel'))loadAdminCustomers();const ratingsTab=$('#dashboard [data-admin-tab="ratings"]');if(ratingsTab?.classList.contains('active'))ratingsTab.click();}else refresh()});
  realtimeSocket.on('connect_error',error=>console.warn('STAP live connection:',error.message));
 }
 
