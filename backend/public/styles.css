@@ -2905,3 +2905,52 @@ button,a{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .stap-driver-map-marker{background:transparent;border:0}
 .stap-driver-map-marker span{display:block;width:19px;height:19px;border:4px solid #fff;border-radius:50%;background:#c5a45d;box-shadow:0 0 0 7px rgba(197,164,93,.25),0 2px 12px #000}
 @media(max-width:600px){#customerDriverMap{height:260px}}
+
+
+/* STAP DRIVER Executive Luxury — unified booking experience across web and APK */
+:root{--stap-black:#08090b;--stap-panel:#111317;--stap-panel-raised:#191b20;--stap-gold:#d0ad70;--stap-gold-bright:#f0cf8a;--stap-cream:#f5f0e6}
+.booking-section .booking-card,.customer-panel,.customer-step-panel,.customer-wizard-page,
+#orderForm,.neon-dispatch-form,.neon-form-group,.admin-order-form-pane,
+#adminCreateOrderPanel .inline-form,.driver-pending-card,.driver-order-card{
+ background:linear-gradient(145deg,#111317 0%,#090a0c 100%)!important;
+ color:var(--stap-cream)!important;border:1px solid rgba(208,173,112,.38)!important;
+ border-radius:18px!important;box-shadow:0 14px 36px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.025)!important
+}
+#orderForm,.neon-dispatch-form{padding:clamp(14px,3vw,24px)!important;display:grid;gap:14px}
+#orderForm label,#adminCreateOrderPanel .admin-form-field,.neon-dispatch-form label{
+ color:#e9d8b7!important;font-weight:700
+}
+#orderForm input:not([type=checkbox]):not([type=radio]),#orderForm select,#orderForm textarea,
+.neon-dispatch-form input:not([type=checkbox]):not([type=radio]),.neon-dispatch-form select,.neon-dispatch-form textarea,
+#adminCreateOrderPanel .admin-form-field input,#adminCreateOrderPanel .admin-form-field select,#adminCreateOrderPanel .admin-form-field textarea{
+ background:#17191e!important;color:#fff!important;border:1px solid rgba(208,173,112,.42)!important;
+ border-radius:12px!important;min-height:48px;padding:12px 14px!important;box-shadow:inset 0 1px 5px rgba(0,0,0,.35)
+}
+#orderForm input::placeholder,#orderForm textarea::placeholder,.neon-dispatch-form input::placeholder,.neon-dispatch-form textarea::placeholder{color:#aaa49a!important;opacity:1}
+#orderForm .customer-booking-step,.neon-form-group,.customer-wizard-page{
+ padding:16px!important;margin:0!important;border:1px solid rgba(208,173,112,.32)!important;
+ border-radius:15px!important;background:linear-gradient(145deg,#17191e,#0d0f12)!important
+}
+#orderForm h4,#orderForm .customer-wizard-heading,.neon-form-group h4,
+.customer-panel-head h3,.booking-form-heading h3{color:var(--stap-gold-bright)!important;letter-spacing:.035em}
+#orderForm .booking-choice-chip{background:linear-gradient(145deg,#202228,#121418)!important;color:#f5f0e6!important;border:1px solid rgba(208,173,112,.42)!important;border-radius:12px!important}
+#orderForm .booking-choice-chip.selected{background:linear-gradient(135deg,#f0cf8a,#bd9553)!important;color:#151515!important;border-color:#f0cf8a!important;box-shadow:0 5px 18px rgba(208,173,112,.24)!important}
+#orderForm .booking-total-highlight,.booking-total-highlight{
+ border:1px solid var(--stap-gold)!important;border-radius:14px!important;
+ background:linear-gradient(135deg,#241f15,#111317)!important;color:#fff!important;padding:16px!important
+}
+#orderForm .booking-total-highlight strong,.booking-total-highlight strong{color:var(--stap-gold-bright)!important;font-size:1.55rem}
+#orderForm button[type=submit],.neon-dispatch-form .neon-create-order,
+#adminCreateOrderPanel button[type=submit],.customer-confirm-tariff{
+ background:linear-gradient(135deg,#f0cf8a,#bd914a)!important;color:#17130b!important;
+ border:1px solid #f4d99e!important;border-radius:14px!important;font-weight:900!important;
+ min-height:54px!important;letter-spacing:.035em;box-shadow:0 8px 22px rgba(185,142,66,.22)!important
+}
+.driver-pending-card,.driver-order-card{padding:16px!important;margin:12px 0}
+.driver-pending-card h3,.driver-pending-card h4,.driver-order-card h3,.driver-order-card h4{color:var(--stap-gold-bright)!important}
+.driver-pending-card button,.driver-order-card button{border-radius:11px!important}
+@media(max-width:650px){
+ #orderForm,.neon-dispatch-form{padding:12px!important;gap:11px}
+ #orderForm .customer-booking-step,.neon-form-group,.customer-wizard-page{padding:13px!important}
+ #orderForm button[type=submit],.neon-dispatch-form .neon-create-order{width:100%;min-height:52px}
+}
