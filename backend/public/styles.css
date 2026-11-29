@@ -2893,3 +2893,15 @@ button,a{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .stap-yandex-map[hidden]{display:none}
 .stap-yandex-status{color:#c9c2b0;font-size:12px;line-height:1.5}
 @media(max-width:600px){.stap-yandex-map{height:260px;min-height:240px}}
+
+/* STAP DRIVER · Live driver GPS map */
+.stap-gps-status,.stap-customer-live-map{margin:12px 0;padding:14px;border:1px solid rgba(190,160,94,.42);border-radius:14px;background:linear-gradient(145deg,#17191d,#24262a);color:#f3ead7}
+.stap-gps-status{display:grid;gap:6px}
+.stap-gps-status strong,.stap-gps-map-heading strong{font-size:11px;letter-spacing:.12em;color:#d6bd83}
+.stap-gps-status span,.stap-gps-map-heading span{font-size:13px;color:#d5d0c5}
+.stap-customer-live-map{display:grid;gap:10px}
+.stap-gps-map-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#customerDriverMap{width:100%;height:300px;border-radius:11px;overflow:hidden;background:#292d32}
+.stap-driver-map-marker{background:transparent;border:0}
+.stap-driver-map-marker span{display:block;width:19px;height:19px;border:4px solid #fff;border-radius:50%;background:#c5a45d;box-shadow:0 0 0 7px rgba(197,164,93,.25),0 2px 12px #000}
+@media(max-width:600px){#customerDriverMap{height:260px}}
