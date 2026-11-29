@@ -3,7 +3,7 @@
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
   const KEY='stap_driver_demo_v1';
   const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{users:[],orders:[],current:null}}catch{return {users:[],orders:[],current:null}}};
-  let db=read(), selectedRole='customer', selectedMode='now', routeKm=0, routeText='', routeFare=10000;
+  let db=read(), selectedRole='customer', selectedMode='now';
   const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
   const money=n=>Math.round(Number(n)||0).toLocaleString('hy-AM')+' ֏';
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -56,14 +56,7 @@
     [1,2,3].forEach(i=>{const el=$('#bookingStep'+i);if(el)el.hidden=i!==n;const dot=$('[data-progress="'+i+'"]');if(dot)dot.classList.toggle('active',i<=n)});
     window.scrollTo({top:$('#bookingFormCard').getBoundingClientRect().top+window.scrollY-90,behavior:'smooth'});
   }
-  const baseFare=12000, approachFee=3000;
-  routeFare=baseFare+approachFee;
-  function updateBookingPrice(){
-    const amount=money(routeFare);
-    $('#routePrice').textContent=amount;
-    $('#finalBookingPrice').textContent=amount;
-    $('#routeDistance').textContent='Երևան քաղաքի սահմաններում · ֆիքսված սակագին';
-  }
+  const baseFare=null, approachFee=null;
   function updateBookingTimeLimits(){
     const input=$('#scheduledAt'),field=$('#scheduleFields'),now=new Date(),pad=n=>String(n).padStart(2,'0');
     const localValue=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
@@ -74,12 +67,14 @@
       if(!input.value||input.value<input.min||input.value>input.max)input.value='';
     }else{field.hidden=true;input.required=false;input.value=localValue(now);input.removeAttribute('min');input.removeAttribute('max')}
   }
-  $('#toBookingDetails').addEventListener('click',()=>showBookingStep(2));
+  $('#toBookingDetails').addEventListener('click',()=>{
+    if(selectedMode==='scheduled'&&(!$('#scheduledAt').value||$('#scheduledAt').value<$('#scheduledAt').min||$('#scheduledAt').value>$('#scheduledAt').max)){notify('Նշեք վավեր ամսաթիվ և ժամ։');return}
+    showBookingStep(2);
+  });
   $('#backToTariff').addEventListener('click',()=>showBookingStep(1));
   $('#toBookingTiming').addEventListener('click',()=>{
-    if(!$('#pickupCommunity').value||!$('#destinationCommunity').value){notify('Ընտրեք սկզբնակետի և նպատակակետի վարչական շրջանները։');return}
-    $('#selectedTransmission')?.textContent;
-    updateBookingPrice();showBookingStep(3);
+    if(!$('#pickupCommunity').value||!$('#destinationCommunity').value){notify('Ընտրեք մեկնարկի և նշանակման վարչական շրջանները։');return}
+    showBookingStep(3);
   });
   $('#backToRoute').addEventListener('click',()=>showBookingStep(2));
   $$('.choice-btn').forEach(b=>b.addEventListener('click',()=>{
@@ -92,17 +87,19 @@
     $$('.timing-btn').forEach(x=>x.classList.toggle('active',x===b));
     updateBookingTimeLimits();
   }));
-  updateBookingTimeLimits();updateBookingPrice();
+  updateBookingTimeLimits();
   $('#bookingForm').addEventListener('submit',e=>{
     e.preventDefault();
     const u=user();
     if(!u){notify('Պատվերը հաստատելու համար նախ մուտք գործեք կամ գրանցվեք։');openModal('loginModal');return}
     const f=new FormData(e.target);
+    if(selectedMode==='scheduled'&&(!f.get('scheduledAt')||f.get('scheduledAt')<$('#scheduledAt').min||f.get('scheduledAt')>$('#scheduledAt').max)){notify('Նշեք վավեր ամսաթիվ և ժամ՝ առաջիկա 72 ժամվա ընթացքում։');showBookingStep(1);return}
     if(!f.get('pickupCommunity')||!f.get('destinationCommunity')){notify('Նշեք երթուղու երկու վարչական շրջանները։');showBookingStep(2);return}
-    if(selectedMode==='scheduled'&&(!f.get('scheduledAt')||f.get('scheduledAt')<$('#scheduledAt').min||f.get('scheduledAt')>$('#scheduledAt').max)){notify('Նշեք վավեր ամսաթիվ և ժամ՝ առաջիկա 72 ժամվա ընթացքում։');return}
     if(!String(f.get('customerPhone')||'').trim()){notify('Նշեք հիմնական հեռախոսահամարը։');$('#customerPhone').focus();return}
     if(!f.get('passengerCount')){notify('Ընտրեք ուղևորների քանակը։');$('#passengerCount').focus();return}
-    const order={id:'SD-'+Date.now(),customerId:u.id,orgId:u.role==='organization'?u.id:null,phone:String(f.get('customerPhone')).trim(),alternatePhone:String(f.get('alternatePhone')||'').trim(),passengerCount:Number(f.get('passengerCount')),note:String(f.get('note')||'').trim(),approachFeeAmd:approachFee,baseFareAmd:baseFare,price:routeFare,from:f.get('pickupCommunity')+(f.get('pickup')?' · '+String(f.get('pickup')).trim():''),to:f.get('destinationCommunity')+(f.get('destination')?' · '+String(f.get('destination')).trim():''),pickupCommunity:f.get('pickupCommunity'),destinationCommunity:f.get('destinationCommunity'),km:0,service:'sober',transmissionType:f.get('transmissionType')||'automatic',powerType:f.get('powerType')||'gasoline',mode:selectedMode,scheduledAt:f.get('scheduledAt')||'',dateLabel:selectedMode==='scheduled'?'Նախնական՝ '+new Date(f.get('scheduledAt')).toLocaleString('hy-AM'):selectedMode==='urgent'?'Շտապ պատվեր':'Պատվեր՝ հիմա',status:'Նոր հայտ',createdAt:new Date().toISOString()};
+    if(!String(f.get('customerPhone')||'').trim()){notify('Նշեք հիմնական հեռախոսահամարը։');$('#customerPhone').focus();return}
+    if(!f.get('passengerCount')){notify('Ընտրեք ուղևորների քանակը։');$('#passengerCount').focus();return}
+    const order={id:'SD-'+Date.now(),customerId:u.id,orgId:u.role==='organization'?u.id:null,phone:String(f.get('customerPhone')).trim(),alternatePhone:String(f.get('alternatePhone')||'').trim(),passengerCount:Number(f.get('passengerCount')),note:String(f.get('note')||'').trim(),approachFeeAmd:null,baseFareAmd:null,price:null,from:f.get('pickupCommunity')+(f.get('pickup')?' · '+String(f.get('pickup')).trim():''),to:f.get('destinationCommunity')+(f.get('destination')?' · '+String(f.get('destination')).trim():''),pickupCommunity:f.get('pickupCommunity'),destinationCommunity:f.get('destinationCommunity'),km:0,service:'sober',transmissionType:f.get('transmissionType')||'automatic',powerType:f.get('powerType')||'gasoline',mode:selectedMode,scheduledAt:f.get('scheduledAt')||'',dateLabel:selectedMode==='scheduled'?'Նախնական՝ '+new Date(f.get('scheduledAt')).toLocaleString('hy-AM'):selectedMode==='urgent'?'Շտապ պատվեր':'Պատվեր՝ հիմա',status:'Նոր հայտ',createdAt:new Date().toISOString()};
     db.orders.push(order);save();
     $('#bookingNotice').hidden=false;
     $('#bookingNotice').textContent='Հայտը պահպանվեց ցուցադրական էջում։ Այն դեռ չի ուղարկվել իրական վարորդներին։';
