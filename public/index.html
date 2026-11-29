@@ -63,11 +63,12 @@
     <div class="timing-options">
      <button type="button" class="timing-btn active" data-mode="now"><b>ՀԻՄԱ</b><small>Ամրագրում՝ հնարավորինս շուտ</small></button>
      <button type="button" class="timing-btn" data-mode="urgent"><b>ՇՏԱՊ</b><small>Առաջնահերթ կանչ</small></button>
-     <button type="button" class="timing-btn" data-mode="scheduled"><b>ՆԱԽՆԱԿԱՆ</b><small>Ընտրել օր և ժամ</small></button>
+     <button type="button" class="timing-btn" data-mode="scheduled" disabled title="Նախնական ամրագրումը դեռ միացված չէ սերվերին"><b>ՆԱԽՆԱԿԱՆ</b><small>Ժամանակավորապես անհասանելի</small></button>
     </div>
     <div class="form-grid">
      <div class="field full" id="scheduleFields" hidden><label for="scheduledAt">ՆԱԽՆԱԿԱՆ ԱՄՍԱԹԻՎ ԵՎ ԺԱՄ</label><input id="scheduledAt" name="scheduledAt" type="datetime-local" step="60"><small class="field-hint">Ամրագրումը հասանելի է մինչև 72 ժամ առաջ։</small></div>
-     <div class="field"><label for="customerPhone">ՀԻՄՆԱԿԱՆ ՀԵՌԱԽՈՍ</label><input id="customerPhone" name="customerPhone" type="tel" required autocomplete="tel" placeholder="+374 XX XXX XXX"></div>
+     <div class="field full"><label for="customerName">ԱՆՈՒՆ ԱԶԳԱՆՈՒՆ</label><input id="customerName" name="customerName" type="text" required autocomplete="name" placeholder="Ձեր անունը և ազգանունը"></div>
+      <div class="field"><label for="customerPhone">ՀԻՄՆԱԿԱՆ ՀԵՌԱԽՈՍ</label><input id="customerPhone" name="customerPhone" type="tel" required autocomplete="tel" placeholder="+374 XX XXX XXX"></div>
      <div class="field"><label for="alternatePhone">ԼՐԱՑՈՒՑԻՉ ՀԵՌԱԽՈՍ</label><input id="alternatePhone" name="alternatePhone" type="tel" autocomplete="tel" placeholder="+374 XX XXX XXX"></div>
      <div class="field"><label for="passengerCount">ՈՒՂԵՎՈՐՆԵՐԻ ՔԱՆԱԿ</label><select id="passengerCount" name="passengerCount" required><option value="">Ընտրեք</option><option value="1">1 ուղևոր</option><option value="2">2 ուղևոր</option><option value="3">3 ուղևոր</option><option value="4">4 ուղևոր</option><option value="5">5 ուղևոր</option><option value="6">6 ուղևոր</option><option value="7">7 ուղևոր</option></select></div>
      <div class="field full"><label for="bookingNote">ԼՐԱՑՈՒՑԻՉ ՆՇՈՒՄՆԵՐ</label><textarea id="bookingNote" name="note" rows="2" placeholder="Մուտքի, կայանման կամ այլ կարևոր տեղեկություն"></textarea></div>
