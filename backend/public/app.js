@@ -806,11 +806,6 @@ async function customerView(){
     <button class="primary" type="submit">Պահպանել տվյալները</button>
    </form>
   </section>
-  <nav class="customer-bottom-nav" aria-label="Հաճախորդի հիմնական նավիգացիա">
-   <div class="customer-bottom-rating" aria-label="Հաճախորդի վարկանիշ"><span>★</span><strong>${Math.max(1,Math.min(5,Math.round(Number(currentUser.rating)||5)))}</strong></div>
-   <button type="button" data-customer-panel="orders">▤<span>Պատվերներ</span></button>
-   <button type="button" data-customer-panel="profile">♙<span>Անձնական էջ</span></button>
-  </nav>
  `;
 
  // Vehicle catalogue and camera handlers run after driver dashboard markup is mounted.
@@ -818,13 +813,17 @@ async function customerView(){
    if(name==='new')name='booking';
   const panels=[...document.querySelectorAll('[data-customer-content]')];
   const target=panels.find(panel=>panel.dataset.customerContent===name);
-  const opening=target?.hidden;
+  if(!target)return;
   panels.forEach(panel=>panel.hidden=true);
-  if(target)target.hidden=!opening;
-  document.querySelectorAll('[data-customer-panel]').forEach(button=>button.classList.toggle('active',button.dataset.customerPanel===name&&opening));
-  if(opening)target.scrollIntoView({behavior:'smooth',block:'start'});
+  target.hidden=false;
+  panels.forEach(panel=>panel.style.display='');
+  target.scrollIntoView({behavior:'smooth',block:'start'});
  };
  const headerLogout=$('#customerHeaderLogout');if(headerLogout)headerLogout.onclick=()=>$('#logout')?.click();
+ const headerOrders=$('.mobile-orders-link');
+ const headerProfile=$('.mobile-account-link');
+ if(headerOrders)headerOrders.addEventListener('click',event=>{event.preventDefault();toggleCustomerPanel('orders');});
+ if(headerProfile)headerProfile.addEventListener('click',event=>{event.preventDefault();toggleCustomerPanel('profile');});
  const tariffSelect=$('#orderForm [name="serviceId"]'),tariffChoices=$('#customerTariffChoices');
  if(tariffChoices){
   tariffChoices.innerHTML='';
