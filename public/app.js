@@ -57,7 +57,7 @@
     window.scrollTo({top:$('#bookingFormCard').getBoundingClientRect().top+window.scrollY-90,behavior:'smooth'});
   }
   const baseFare=12000, approachFee=3000;
-  let routeFare=baseFare+approachFee;
+  routeFare=baseFare+approachFee;
   function updateBookingPrice(){
     const amount=money(routeFare);
     $('#routePrice').textContent=amount;
