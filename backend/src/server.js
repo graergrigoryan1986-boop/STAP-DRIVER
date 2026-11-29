@@ -1105,7 +1105,7 @@ app.post('/api/orders/:id/start', auth, only('DRIVER'), verifiedDriver, asyncRou
   if (existing.status === 'IN_PROGRESS') return res.json({ order: existing, message: 'Ուղևորությունն արդեն սկսված է։' });
   const deliveryCargoAccepted=existing.serviceId==='premium-delivery'&&existing.vehicleInspectionReport?.mode==='DELIVERY'&&existing.vehicleInspectionReport?.checks?.packageMatches===true;
   if (existing.status !== 'ARRIVED' || (!deliveryCargoAccepted&&(!existing.vehicleInspectionPassed || !existing.vehicleInspectionReport))) return res.status(409).json({ error: existing.serviceId==='premium-delivery'?'Նախ ստուգեք և ընդունեք առաքանին։':'Նախ լրացրեք մեքենայի ընդունման ստուգման արձանագրությունը և հաճախորդի հաստատումը։' });
-  const changed = await prisma.order.updateMany({ where: { id: req.params.id, driverId: req.user.id, status: 'ARRIVED', vehicleInspectionPassed: true }, data: { status: 'IN_PROGRESS' } });
+  const changed = await prisma.order.updateMany({ where: { id: req.params.id, driverId: req.user.id, status: 'ARRIVED', OR: [{ vehicleInspectionPassed: true }, { serviceId: 'premium-delivery' }] }, data: { status: 'IN_PROGRESS' } });
   const order = await prisma.order.findFirst({ where: { id: req.params.id, driverId: req.user.id } });
   if(order?.status==='IN_PROGRESS'){if(changed.count)emitOrderStatusChange(order,'IN_PROGRESS','Ուղևորությունը սկսվել է։');return res.json({order:maskDriverOrderEvidence(maskDriverOrderContacts(order)),message:changed.count?'Ուղևորությունը սկսվեց։':'Ուղևորությունն արդեն սկսված է։'});}
   return res.status(409).json({ error: 'Պատվերի կարգավիճակը փոխվել է։ Թարմացրեք էջը և կրկին փորձեք։' });
