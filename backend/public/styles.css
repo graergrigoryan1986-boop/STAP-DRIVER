@@ -2884,3 +2884,12 @@ button,a{min-width:0;max-width:100%;overflow-wrap:anywhere}
  .booking-card{padding:13px!important}
  #dashboard .grid,.driver-overview,.admin-overview{grid-template-columns:minmax(0,1fr)}
 }
+
+/* STAP DRIVER · Yandex Maps address selection */
+.stap-yandex-address-tools{display:grid;gap:8px;width:100%;margin:8px 0 14px}
+.stap-yandex-open{justify-self:start;border:1px solid #b99b59;background:#17191c;color:#e9d7a5;border-radius:10px;padding:10px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.stap-yandex-open:disabled{opacity:.6;cursor:wait}
+.stap-yandex-map{width:100%;height:300px;min-height:260px;border:1px solid #b99b59;border-radius:14px;overflow:hidden;background:#20252b}
+.stap-yandex-map[hidden]{display:none}
+.stap-yandex-status{color:#c9c2b0;font-size:12px;line-height:1.5}
+@media(max-width:600px){.stap-yandex-map{height:260px;min-height:240px}}
