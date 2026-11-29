@@ -877,47 +877,81 @@ async function customerView(){
   scheduleDate?.addEventListener('input',syncSchedule);
   scheduleDate?.addEventListener('change',syncSchedule);
   syncSchedule();
-  const reorderCustomerBooking=()=>{
+  const buildCustomerBookingWizard=()=>{
    const form=customerBookingForm;
+   if(form.querySelector('#customerBookingWizard'))return;
    const service=form.querySelector('.service-select-field');
    const details=form.querySelector('#customerServiceDetails');
    const time=form.querySelector('#customerBookingTime');
    const vehicle=form.querySelector('.customer-vehicle-options');
-   const pickup=form.querySelector('[name="pickupAddress"]')?.closest('label');
+   const license=form.querySelector('[name="requiredLicenseCategory"]')?.closest('label');
+   const pickup=form.querySelector('label:has([name="pickupAddress"])');
    const pickupNote=form.querySelector('[name="pickupNote"]')?.closest('label');
-   const destination=form.querySelector('[name="destinationAddress"]')?.closest('label');
+   const destination=form.querySelector('label:has([name="destinationAddress"])');
    const destinationNote=form.querySelector('[name="destinationNote"]')?.closest('label');
    const delivery=form.querySelector('#premiumDeliveryFields');
    const fareExtras=form.querySelector('[name="extraChargeAmd"]')?.closest('label');
    const fare=form.querySelector('[name="fareAmd"]')?.closest('label');
    const breakdown=form.querySelector('[data-fare-breakdown]');
    const routePreview=form.querySelector('[data-route-preview]');
-   const license=form.querySelector('[name="requiredLicenseCategory"]')?.closest('label');
    const passengers=form.querySelector('.customer-passenger-picker');
    const note=form.querySelector('[name="note"]')?.closest('label');
    const submit=form.querySelector('button[type="submit"]');
-   const sections=[
-    ['01 · ՊԱՏՎԵՐԻ ԺԱՄԱՆԱԿԸ',[time]],
-    ['02 · ՄԵՔԵՆԱՅԻ ՏՎՅԱԼՆԵՐԸ',[vehicle,license]],
-    ['03 · ՄԵԿՆԱՐԿԻ ԵՎ ՆՊԱՏԱԿԱԿԵՏԻ ՀԱՍՑԵՆԵՐԸ',[pickup,pickupNote,destination,destinationNote,delivery]],
-    ['04 · ՎԵՐՋՆԱԿԱՆ ԱՐԺԵՔԸ',[fareExtras,fare,breakdown,routePreview]],
-    ['05 · ԿՈՆՏԱԿՏԱՅԻՆ ՏՎՅԱԼՆԵՐ ԵՎ ՈՒՂԵՎՈՐՆԵՐԻ ՔԱՆԱԿԸ',[note,passengers]]
+   const wizard=document.createElement('div');wizard.id='customerBookingWizard';wizard.className='customer-booking-wizard';
+   const progress=document.createElement('div');progress.className='customer-wizard-progress';progress.setAttribute('aria-label','Պատվերի լրացման քայլերը');
+   const steps=[
+    {title:'ՔԱՅԼ 1 · ԾԱՌԱՅՈՒԹՅՈՒՆ ԵՎ ԺԱՄԱՆԱԿ',nodes:[service,details,time]},
+    {title:'ՔԱՅԼ 2 · ՄԵՔԵՆԱՅԻ ԵՎ ԾԱՌԱՅՈՒԹՅԱՆ ՏՎՅԱԼՆԵՐ',nodes:[vehicle,license]},
+    {title:'ՔԱՅԼ 3 · ՀԱՍՑԵՆԵՐ ԵՎ ՄԱՆՐԱՄԱՍՆԵՐ',nodes:[pickup,pickupNote,destination,destinationNote,delivery]},
+    {title:'ՔԱՅԼ 4 · ԳԻՆ ԵՎ ՎԵՐՋՆԱԿԱՆ ՏՎՅԱԼՆԵՐ',nodes:[fareExtras,fare,breakdown,routePreview,note,passengers]}
    ];
-   let cursor=details||service;
-   for(const [heading,nodes] of sections){
-    const section=document.createElement('section');section.className='customer-booking-step customer-booking-step-group';
-    const h=document.createElement('h4');h.textContent=heading;section.appendChild(h);
-    for(const node of nodes){if(node&&node.parentElement===form)section.appendChild(node);}
-    if(section.children.length>1){cursor.insertAdjacentElement('afterend',section);cursor=section;}
-   }
-   if(submit)cursor.insertAdjacentElement('afterend',submit);
-   const timeTitle=form.querySelector('#customerBookingTime h4');if(timeTitle)timeTitle.textContent='Պատվերի ժամանակը';
+   const panels=[];
+   steps.forEach((step,index)=>{
+    const panel=document.createElement('section');panel.className='customer-wizard-page';panel.dataset.wizardStep=String(index);panel.hidden=index!==0;
+    const heading=document.createElement('h4');heading.className='customer-wizard-heading';heading.textContent=step.title;panel.appendChild(heading);
+    step.nodes.forEach(node=>{if(node&&node.parentElement===form)panel.appendChild(node);});
+    const nav=document.createElement('div');nav.className='customer-wizard-nav';
+    if(index>0){const back=document.createElement('button');back.type='button';back.className='customer-wizard-back';back.textContent='← Նախորդ էջ';back.dataset.wizardBack='';nav.appendChild(back);}
+    if(index<steps.length-1){const next=document.createElement('button');next.type='button';next.className='primary customer-wizard-next';next.textContent='Հաստատել և հաջորդ էջ →';next.dataset.wizardNext='';nav.appendChild(next);}
+    else if(submit){submit.textContent='ՀԱՍՏԱՏԵԼ ԵՎ ՊԱՏՎԻՐԵԼ';nav.appendChild(submit);}
+    panel.appendChild(nav);panels.push(panel);wizard.appendChild(panel);
+    const dot=document.createElement('span');dot.className='customer-wizard-dot';dot.textContent=String(index+1);dot.title=step.title;progress.appendChild(dot);
+   });
+   form.insertBefore(wizard,form.firstChild);
+   wizard.insertBefore(progress,wizard.firstChild);
+   let current=0;
+   const showStep=(index)=>{
+    current=Math.max(0,Math.min(panels.length-1,index));
+    panels.forEach((panel,i)=>panel.hidden=i!==current);
+    [...progress.children].forEach((dot,i)=>{dot.classList.toggle('active',i===current);dot.classList.toggle('completed',i<current);});
+    const pageHeading=panels[current].querySelector('.customer-wizard-heading');
+    if(pageHeading)pageHeading.setAttribute('aria-live','polite');
+    wizard.scrollIntoView({behavior:'smooth',block:'start'});
+   };
+   const validatePage=(panel)=>{
+    const fields=[...panel.querySelectorAll('input,select,textarea')].filter(el=>!el.disabled&&!el.closest('[hidden]')&&el.type!=='button'&&el.type!=='submit');
+    for(const field of fields){if(!field.checkValidity()){field.reportValidity();field.focus();return false;}}
+    return true;
+   };
+   wizard.addEventListener('click',event=>{
+    const next=event.target.closest('[data-wizard-next]'),back=event.target.closest('[data-wizard-back]');
+    if(next){if(validatePage(panels[current]))showStep(current+1);}
+    if(back)showStep(current-1);
+   });
+   form.noValidate=true;
+   form._validateBookingWizard=()=>{
+    for(let i=0;i<panels.length;i++){if(!validatePage(panels[i])){showStep(i);return false;}}
+    return true;
+   };
+   showStep(0);
   };
-  reorderCustomerBooking();
+  buildCustomerBookingWizard();
  }
  $('#orderForm').onsubmit=async e=>{
   e.preventDefault();
-  const bookingForm=e.currentTarget,submitButton=bookingForm.querySelector('button[type="submit"]'),originalButtonText=submitButton?.textContent||'';
+  const bookingForm=e.currentTarget;
+  if(bookingForm._validateBookingWizard&&!bookingForm._validateBookingWizard())return;
+  const submitButton=bookingForm.querySelector('button[type="submit"]'),originalButtonText=submitButton?.textContent||'';
   if(submitButton){submitButton.disabled=true;submitButton.textContent='ՊԱՏՎԵՐԸ ՈՒՂԱՐԿՎՈՒՄ Է…'}
   try{
    const f=new FormData(bookingForm),isDelivery=f.get('serviceId')==='premium-delivery';
