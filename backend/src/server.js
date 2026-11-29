@@ -1295,17 +1295,18 @@ app.get('/api/admin/drivers/:id/transactions', auth, only('ADMIN'), asyncRoute(a
   res.json({ transactions: await attachWalletOrderDetails(transactions) });
 }));
 
-app.post('/api/drivers/location', auth, only('DRIVER'), asyncRoute(async (req, res) => {
+const latestDriverLocations = new Map();
+app.post('/api/drivers/location', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req, res) => {
   const { latitude, longitude, orderId } = z.object({
     latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180),
-    orderId: z.string().optional()
+    orderId: z.string().min(1).max(100)
   }).parse(req.body);
-  if (orderId) {
-    const order = await prisma.order.findFirst({ where: { id: orderId, driverId: req.user.id, status: { in: ['ACCEPTED', 'IN_PROGRESS'] } } });
-    if (!order) return res.status(404).json({ error: 'Ակտիվ պատվերը չի գտնվել' });
-    io.to('order:' + orderId).emit('driver:location', { driverId: req.user.id, latitude, longitude, updatedAt: new Date().toISOString() });
-  }
-  res.json({ ok: true });
+  const order = await prisma.order.findFirst({ where: { id: orderId, driverId: req.user.id, status: { in: ['ACCEPTED', 'ARRIVED', 'IN_PROGRESS'] } }, select: { id: true, customerId: true, driverId: true } });
+  if (!order) return res.status(404).json({ error: 'Ակտիվ պատվերը չի գտնվել' });
+  const location = { orderId, driverId: req.user.id, latitude, longitude, updatedAt: new Date().toISOString() };
+  latestDriverLocations.set(orderId, location);
+  io.to('order:' + orderId).emit('driver:location', location);
+  res.json({ ok: true, updatedAt: location.updatedAt });
 }));
 
 app.post('/api/admin/drivers/:id/top-up', auth, only('ADMIN'), asyncRoute(async (req, res) => {
@@ -1751,7 +1752,11 @@ io.on('connection', socket => {
   if (socket.user.role === 'DRIVER' && socket.user.isVerified && !periodicVerificationState(socket.user).required) socket.join('drivers');
   socket.on('order:subscribe', async orderId => {
     const order = await prisma.order.findUnique({ where: { id: String(orderId) } });
-    if (order && (order.customerId === socket.user.id || order.driverId === socket.user.id)) socket.join('order:' + order.id);
+    if (order && (order.customerId === socket.user.id || order.driverId === socket.user.id)) {
+      socket.join('order:' + order.id);
+      const latest = latestDriverLocations.get(order.id);
+      if (latest && order.customerId === socket.user.id) socket.emit('driver:location', latest);
+    }
   });
 });
 
