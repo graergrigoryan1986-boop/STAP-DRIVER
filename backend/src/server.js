@@ -1257,6 +1257,7 @@ app.patch('/api/admin/drivers/:id/profile', auth, only('ADMIN'), asyncRoute(asyn
   const data={...input};
   for(const key of ['driverLicenseExpiresAt','driverLicenseIssuedAt','dateOfBirth']) if(key in data){data[key]=data[key]?new Date(data[key]+'T00:00:00.000Z'):null;}
   const user = await prisma.user.update({ where: { id: driver.id }, data });
+  await sendUserNotification(driver.id,{title:'Վարորդի պրոֆիլը թարմացվել է',message:'Ադմինիստրատորը թարմացրել է ձեր անձնական կամ վարորդական տվյալները։ Խնդրում ենք ստուգել պրոֆիլը։',type:'DRIVER_PROFILE_UPDATED'});
   res.json({ user: publicUser(user), message: 'Վարորդի տվյալները թարմացվեցին ադմինի կողմից։' });
 }));
 
