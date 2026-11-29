@@ -3201,3 +3201,22 @@ button,a{min-width:0;max-width:100%;overflow-wrap:anywhere}
  #adminCreateOrderPanel .neon-form-group{padding:15px 12px;border-radius:17px}
  #adminCreateOrderPanel .neon-price-group{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Shared customer/admin order composer visual consistency */
+#dashboard .customer-step-panel[data-customer-content="booking"]{color:#f7f1e8}
+#dashboard .customer-luxury-booking{border-color:rgba(229,186,91,.78)!important;background:#080808!important}
+#dashboard .customer-luxury-group .customer-segments button,
+#dashboard .customer-luxury-group .customer-passenger-stepper button{
+ transition:background .18s ease,border-color .18s ease,transform .18s ease
+}
+#dashboard .customer-luxury-group .customer-segments button:active,
+#dashboard .customer-luxury-group .customer-passenger-stepper button:active{transform:scale(.97)}
+#dashboard .customer-luxury-group input:focus-visible,
+#dashboard .customer-luxury-group textarea:focus-visible,
+#dashboard .customer-luxury-group select:focus-visible,
+#dashboard .customer-luxury-submit:focus-visible{
+ outline:2px solid #f3d48a!important;outline-offset:2px
+}
+#dashboard .customer-luxury-group .customer-contact-fields input{width:100%;box-sizing:border-box}
+#dashboard .customer-luxury-submit:disabled{opacity:.68;filter:saturate(.75)}
