@@ -1013,7 +1013,18 @@ async function customerView(){
  const [mine,serviceData]=await Promise.all([api('/api/orders/mine'),api('/api/tariffs')]);
  const publishedServices=(serviceData.tariffs||[]).filter(item=>item.active!==false);
  $('#dashboard').innerHTML=`
-  <section class="customer-current-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
+  <div class="customer-dashboard-layout">
+   <aside class="customer-important-sidebar" aria-label="Կարևոր բաժիններ">
+    <div class="customer-important-heading"><span>STAP DRIVER</span><strong>ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</strong><i></i></div>
+    <nav class="customer-important-nav">
+     <button type="button" data-customer-panel="orders"><span class="customer-nav-icon">▤</span><span><strong>Իմ պատվերները</strong><small>Պատմություն և կարգավիճակներ</small></span></button>
+     <button type="button" data-customer-panel="rating"><span class="customer-nav-icon">★</span><span><strong>Իմ վարկանիշը</strong><small>Ձեր հաճախորդային գնահատականը</small></span></button>
+     <button type="button" data-customer-panel="profile"><span class="customer-nav-icon">♙</span><span><strong>Անձնական տվյալներ</strong><small>Պրոֆիլի կառավարում</small></span></button>
+    </nav>
+   </aside>
+   <div class="customer-dashboard-main">
+   <section class="customer-current-order-section customer-order-section" id="customerAvailableOrderSection"><div class="customer-panel-head"><h3>ԱՌԿԱ ՊԱՏՎԵՐՆԵՐ</h3><span class="customer-live-indicator">● ԹԱՐՄԱՑՎՈՒՄ Է</span></div><div id="customerAvailableOrders" class="stack"></div></section>
+   <section class="customer-current-order-section customer-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑՔԻ ՄԵՋ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
   
   <section id="customerServicePicker" class="customer-service-picker" aria-label="Ծառայության ընտրություն"><div class="customer-service-picker-heading"><h2>Պատվիրել ծառայություն</h2><p>Սկսելու համար սեղմեք կոճակը։ Այնուհետև ընտրեք հասանելի ծառայություններից մեկը։</p></div><button type="button" id="customerStartBooking" class="primary customer-start-booking">ՊԱՏՎԻՐԵԼ ԾԱՌԱՅՈՒԹՅՈՒՆ</button><div id="customerServiceChooser" hidden><div class="customer-service-picker-heading"><h3>Ընտրեք հասանելի ծառայությունը</h3></div><div id="customerTariffChoices" class="customer-tariff-choices"></div></div></section>
   <section class="customer-home-actions" aria-label="Հաճախորդի հիմնական բաժիններ">
@@ -1102,15 +1113,14 @@ async function customerView(){
     <button class="primary" type="submit">Պահպանել տվյալները</button>
    </form>
   </section>
+   </div>
+  </div>
  `;
 
  // The authenticated customer uses the single site-wide header above.
  // Keep the dashboard itself free of a second logo/name/logout masthead.
  const customerDashboard=$('#dashboard');
- customerDashboard?.querySelector('.customer-home-actions')?.remove();
-
  ['rules','requirements','legal','privacy','about','services','tariffs'].forEach(name=>customerDashboard?.querySelector('[data-customer-content="'+name+'"]')?.remove());
- // Customer homepage has no extra 'ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ' navigation/sidebar.
 
  const customerHistoryPanel=$('[data-customer-content="orders"]');
  if(customerHistoryPanel){
@@ -1194,8 +1204,13 @@ async function customerView(){
 
  const customerVisibleOrders=(mine.orders||[]);
  renderOrders($('#myOrders'),customerVisibleOrders,'mine');
- const activeCustomerOrders=(mine.orders||[]).filter(order=>['OPEN','ACCEPTED','ARRIVED','IN_PROGRESS'].includes(order.status)||(order.status==='COMPLETED'&&order.driver&&!order.ratings?.length)).slice(0,1);
- const activeSection=$('#customerCurrentOrderSection');if(activeSection){activeSection.hidden=!activeCustomerOrders.length;renderOrders($('#customerCurrentOrder'),activeCustomerOrders,'customer-current');}
+ const availableCustomerOrders=(mine.orders||[]).filter(order=>order.status==='OPEN');
+ const inProgressCustomerOrders=(mine.orders||[]).filter(order=>['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(order.status)||(order.status==='COMPLETED'&&order.driver&&!order.ratings?.length));
+ const availableSection=$('#customerAvailableOrderSection');
+ if(availableSection){availableSection.hidden=!availableCustomerOrders.length;renderOrders($('#customerAvailableOrders'),availableCustomerOrders,'customer-current');}
+ const activeCustomerOrders=inProgressCustomerOrders;
+ const activeSection=$('#customerCurrentOrderSection');
+ if(activeSection){activeSection.hidden=!activeCustomerOrders.length;renderOrders($('#customerCurrentOrder'),activeCustomerOrders,'customer-current');}
  activeCustomerTrackingOrderId=null;
  const trackingOrder=activeCustomerOrders.find(order=>order.driverId&&['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(order.status));
  const activeSectionForMap=$('#customerCurrentOrderSection');
