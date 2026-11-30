@@ -8,9 +8,9 @@
 <title>STAP DRIVER — Executive Mobility</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=20261130-controls-2">
+<link rel="stylesheet" href="/styles.css?v=20261130-urgent-arrival-notice-1">
 <script src="/socket.io/socket.io.js" defer></script>
-<script src="/app.js?v=20261130-customer-orders-rating-3" defer></script>
+<script src="/app.js?v=20261130-urgent-arrival-notice-1" defer></script>
 <link rel="stylesheet" href="/booking-reference.css?v=20261130-reference-1">
 </head>
 <body>
@@ -77,6 +77,7 @@
       <button type="button" class="guest-booking-time-button" data-schedule-type="SCHEDULED" aria-pressed="false">ՆԱԽՆԱԿԱՆ</button>
      </div>
      <label id="guestScheduledAtWrap" class="guest-scheduled-at" hidden>Ընտրեք օրը և ժամը<input type="datetime-local" name="scheduledAt" id="guestScheduledAt"></label>
+     <div id="guestUrgentArrivalNotice" class="urgent-arrival-notice" hidden>ՇՏԱՊ ՊԱՏՎԵՐԻ ԴԵՊՔՈՒՄ՝ STAP վարորդի կամ առաքիչի մոտեցման երաշխավորված առավելագույն ժամանակը 60 րոպե է։ Խնդրում ենք հաշվի առնել այս ժամկետը՝ մինչև պատվերը հաստատելը։</div>
     </div>
     <div class="guest-order-fields guest-customer-name-row"><label>Անուն Ազգանուն<input name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Անուն Ազգանուն"></label></div>
     <div class="guest-order-fields guest-customer-phone-row"><label>Ձեր հեռախոսահամարը<input name="phone" type="tel" required minlength="7" maxlength="30" autocomplete="tel" placeholder="+374 ..."></label></div>
@@ -105,6 +106,7 @@
      </div>
      <label class="guest-parcel-accept"><input name="parcelAccepted" type="checkbox" required> Հաստատում եմ, որ առաքանին առավելագույնը 10 կգ է, բաց, տեսանելի, ստուգելի, թափանցիկ, չկոտրվող և չփչացող։</label>
      <label class="guest-urgent-option"><input name="isUrgent" type="checkbox"> <span><b>ՇՏԱՊ ԱՌԱՔՈՒՄ</b><small>Առաքման արժեքը՝ 6,000 ֏</small></span></label>
+     <div id="guestDeliveryUrgentArrivalNotice" class="urgent-arrival-notice" hidden>ՇՏԱՊ ՊԱՏՎԵՐԻ ԴԵՊՔՈՒՄ՝ STAP վարորդի կամ առաքիչի մոտեցման երաշխավորված առավելագույն ժամանակը 60 րոպե է։ Խնդրում ենք հաշվի առնել այս ժամկետը՝ մինչև պատվերը հաստատելը։</div>
     </fieldset>
     <div id="guestServiceDetails" class="guest-service-details" hidden></div>
     <div id="guestFareSummary" class="guest-fare-summary">Ընտրեք անհրաժեշտ տվյալները՝ արժեքը տեսնելու համար։</div>
