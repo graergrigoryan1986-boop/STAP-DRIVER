@@ -5060,3 +5060,34 @@ body:not(.authenticated) #account{display:none!important}
   min-height:430px!important;
  }
 }
+
+
+/* Final customer header position: keep STAP logo and customer name flush to the top edge. */
+body.customer-user-mode .customer-fixed-top-header{
+  position:fixed!important;
+  top:env(safe-area-inset-top,0px)!important;
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  z-index:10000!important;
+  transform:none!important;
+  border-radius:0 0 12px 12px!important;
+}
+body.customer-user-mode #appPanel{
+  padding-top:98px!important;
+}
+@media(max-width:600px){
+  body.customer-user-mode .customer-fixed-top-header{
+    top:env(safe-area-inset-top,0px)!important;
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    min-height:70px!important;
+    margin:0!important;
+    padding:7px 10px!important;
+    border-radius:0 0 10px 10px!important;
+  }
+  body.customer-user-mode #appPanel{padding-top:88px!important}
+}
