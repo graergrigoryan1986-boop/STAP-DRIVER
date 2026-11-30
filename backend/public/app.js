@@ -186,31 +186,36 @@ importantInfoSource.id='importantInfoSource';
 importantInfoSource.hidden=true;
 document.body.appendChild(importantInfoSource);
 ['tariffs','about','contacts','legal','privacy-policy'].forEach(id=>{const node=document.getElementById(id);if(node)importantInfoSource.appendChild(node);});
+const importantInfoModal=document.createElement('div');
+importantInfoModal.className='stap-info-modal';importantInfoModal.hidden=true;
+importantInfoModal.setAttribute('role','dialog');importantInfoModal.setAttribute('aria-modal','true');
+importantInfoModal.innerHTML='<div class="stap-info-modal-backdrop" data-info-dismiss></div><section class="stap-info-modal-card"><header><strong class="stap-info-modal-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</strong><button type="button" class="stap-info-modal-close" data-info-dismiss aria-label="Փակել">ՓԱԿԵԼ ×</button></header><div class="stap-info-modal-content"></div></section>';
+document.body.appendChild(importantInfoModal);
+function closeImportantInfoModal(){importantInfoModal.hidden=true;importantInfoModal.querySelector('.stap-info-modal-content').replaceChildren();}
+importantInfoModal.querySelectorAll('[data-info-dismiss]').forEach(node=>node.addEventListener('click',closeImportantInfoModal));
 function showImportantInfoInPlace(targetName,host){
- const sourceId=targetName==='privacy-policy'?'privacy-policy':targetName;
- const source=importantInfoSource.querySelector('#'+sourceId);
- if(!source||!host)return;
- host.querySelectorAll('.important-info-inline-view').forEach(node=>node.remove());
+ const source=importantInfoSource.querySelector('#'+targetName);
+ if(!source)return;
+ const content=importantInfoModal.querySelector('.stap-info-modal-content');
+ content.replaceChildren();
  const view=source.cloneNode(true);
- view.removeAttribute('id');
- view.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
- view.classList.remove('important-info-section');
- view.classList.add('important-info-inline-view','is-info-active');
- view.hidden=false;
- host.appendChild(view);
- if(targetName==='privacy-policy'){const privacy=view.querySelector('details');if(privacy)privacy.open=true;}
- if(targetName==='legal'){const acts=view.querySelector('details');if(acts)acts.open=true;}
- view.scrollIntoView({behavior:'smooth',block:'nearest'});
+ view.removeAttribute('id');view.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+ view.classList.remove('important-info-section');view.classList.add('important-info-inline-view');
+ view.hidden=false;content.appendChild(view);
+ importantInfoModal.querySelector('.stap-info-modal-title').textContent=view.querySelector('h2')?.textContent||'ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ';
+ if(targetName==='privacy-policy'){const d=view.querySelector('details');if(d)d.open=true;}
+ if(targetName==='legal'){const d=view.querySelector('details');if(d)d.open=true;}
+ importantInfoModal.hidden=false;
 }
 document.querySelectorAll('[data-important-info-target]').forEach(link=>link.addEventListener('click',event=>{
  event.preventDefault();const targetName=link.dataset.importantInfoTarget;closeImportantInfoMenu();
  if(targetName==='services'){$('#services')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
- const host=$('#dashboard .customer-info-destination')||$('.stap-home-main');showImportantInfoInPlace(targetName,host);
+ showImportantInfoInPlace(targetName,null);
 }));
 document.addEventListener('click',event=>{
  if(importantInfoMenu&&!importantInfoMenu.hidden&&!event.target.closest('.important-info-wrap'))closeImportantInfoMenu();
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closeImportantInfoMenu();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeImportantInfoMenu();closeImportantInfoModal();}});
 
 const yearNode=$('#year');if(yearNode)yearNode.textContent=new Date().getFullYear();
 function message(id, text, error=false){const el=$(id);if(!el)return;el.textContent=text||'';el.classList.toggle('error',!!error)}
@@ -1053,8 +1058,8 @@ async function customerView(){
   [...customerDashboard.children].forEach(node=>{if(node!==customerTopHeader)mainContent.appendChild(node);});
   customerDashboard.appendChild(mainContent);
   const activeOrder=mainContent.querySelector('#customerCurrentOrderSection');
-  const centeredHero=mainContent.querySelector('.customer-centered-home');
-  if(activeOrder&&centeredHero)centeredHero.insertAdjacentElement('afterend',activeOrder);
+  if(activeOrder)activeOrder.remove();
+  mainContent.querySelector('.customer-home-actions')?.remove();
   const appPanel=$('#appPanel');if(appPanel){appPanel.insertBefore(customerTopHeader,customerDashboard);customerTopHeader.classList.add('customer-fixed-top-header');}
   $('#appPanel .dash-top')?.setAttribute('hidden','hidden');
  }
@@ -1065,7 +1070,7 @@ async function customerView(){
   const side=document.createElement('aside');
   side.className='customer-account-sidebar';
   side.setAttribute('aria-label','Հաճախորդի բաժիններ');
-  side.innerHTML='<div class="customer-account-sidebar-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</div><button type="button" class="customer-sidebar-link" data-customer-sidebar="orders"><span>▤</span><span>Պատվերների պատմություն</span></button><button type="button" class="customer-sidebar-link" data-customer-sidebar="profile"><span>♙</span><span>Անձնական էջ</span></button><div class="customer-account-sidebar-divider"></div><button type="button" class="customer-sidebar-link" data-info-target="tariffs">Ծառայության սակագները</button><button type="button" class="customer-sidebar-link" data-info-target="about">Մեր մասին</button><button type="button" class="customer-sidebar-link" data-info-target="contacts">Կոնտակտ / հասցե</button><button type="button" class="customer-sidebar-link" data-info-target="legal">Իրավական ակտեր</button><button type="button" class="customer-sidebar-link" data-info-target="privacy-policy">Գաղտնիության քաղաքականություն</button>';
+  side.innerHTML='<div class="customer-account-sidebar-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</div><button type="button" class="customer-sidebar-link" data-info-target="tariffs">Ծառայության սակագները</button><button type="button" class="customer-sidebar-link" data-info-target="about">Մեր մասին</button><button type="button" class="customer-sidebar-link" data-info-target="contacts">Կոնտակտ / հասցե</button><button type="button" class="customer-sidebar-link" data-info-target="legal">Իրավական ակտեր</button><button type="button" class="customer-sidebar-link" data-info-target="privacy-policy">Գաղտնիության քաղաքականություն</button>';
   customerDashboard.insertBefore(side,customerDashboard.firstChild);
   const infoHost=document.createElement('div');infoHost.className='customer-info-destination';(customerDashboard.querySelector('.customer-main-content')||customerDashboard).appendChild(infoHost);
   side.querySelectorAll('[data-customer-sidebar]').forEach(button=>button.addEventListener('click',()=>{
@@ -1092,10 +1097,9 @@ async function customerView(){
   const panels=[...document.querySelectorAll('[data-customer-content]')];
   const target=panels.find(panel=>panel.dataset.customerContent===name);
   if(!target)return;
-  panels.forEach(panel=>panel.hidden=true);
-  target.hidden=false;
-  panels.forEach(panel=>panel.style.display='');
-  target.scrollIntoView({behavior:'smooth',block:'start'});
+  panels.forEach(panel=>{panel.hidden=true;panel.classList.remove('customer-modal-panel');});
+  target.hidden=false;target.classList.add('customer-modal-panel');
+  target.style.display='';
  };
  const headerLogout=$('#customerHeaderLogout');if(headerLogout)headerLogout.onclick=()=>$('#logout')?.click();
  const headerOrders=$('.mobile-orders-link');
