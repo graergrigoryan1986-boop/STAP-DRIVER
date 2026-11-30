@@ -1,0 +1,38 @@
+/* STAP DRIVER booking reference layout — black/gold, mobile-first */
+.guest-booking-section{background:#030303!important;padding:18px 0 42px!important}
+.guest-booking-card{max-width:1000px!important;padding:14px!important;border:1px solid rgba(231,193,111,.72)!important;border-radius:24px!important;background:linear-gradient(155deg,#090909 0%,#020202 100%)!important;box-shadow:0 18px 48px #000,inset 0 0 24px rgba(220,174,79,.06)!important}
+.guest-booking-heading{padding:14px 16px 18px!important;border-bottom:1px solid rgba(231,193,111,.25)!important}
+.guest-booking-heading>span{color:#e9c36e!important;letter-spacing:1.4px!important}
+.guest-booking-heading h2{font-family:Georgia,serif!important;font-size:clamp(28px,5vw,42px)!important;color:#f4d58f!important}
+.guest-booking-heading p{color:#c9c0af!important}
+.guest-order-form{display:flex!important;flex-direction:column!important;gap:0!important}
+.guest-order-form>.guest-form-section{width:100%!important;box-sizing:border-box!important;margin:0!important;padding:16px!important;border:1px solid rgba(226,185,99,.42)!important;border-radius:20px!important;background:linear-gradient(145deg,#0b0b0b,#030303)!important}
+.guest-order-form>.guest-form-section:nth-of-type(5){order:1}
+.guest-order-form>.guest-form-section:nth-of-type(4){order:2}
+.guest-order-form>.guest-form-section:nth-of-type(3){order:3}
+.guest-order-form>.guest-form-section:nth-of-type(1){order:4}
+.guest-order-form>.guest-form-section:nth-of-type(2){display:none!important}
+.guest-order-form>.guest-form-section h3{font-size:clamp(16px,2.2vw,21px)!important;color:#f0c978!important;margin:0 0 14px!important}
+.guest-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.guest-order-form label{font-size:14px!important;color:#efc978!important}
+.guest-order-form input:not([type=radio]):not([type=checkbox]),.guest-order-form select,.guest-order-form textarea{min-height:52px!important;height:52px!important;padding:10px 14px!important;border:1px solid rgba(226,190,119,.78)!important;border-radius:14px!important;background:linear-gradient(145deg,#242424,#141414)!important;color:#fff!important;font-size:15px!important}
+.guest-order-form textarea{height:auto!important;min-height:74px!important}
+.guest-choice-row{min-height:62px!important;gap:14px!important;padding:12px 14px!important;border:1px solid rgba(226,185,99,.5)!important;border-radius:14px!important;background:#080808!important}
+.guest-choice-row>span{font-size:14px!important;color:#f0ca7b!important}
+.guest-choice-row label,.guest-urgent-toggle{font-size:14px!important;color:#fff!important}
+.guest-urgent-toggle{min-height:52px!important;padding:12px 15px!important;border:1px solid #d7ae61!important;border-radius:14px!important;background:linear-gradient(110deg,#eecb7a,#c9953f)!important;color:#100d08!important;font-size:15px!important;font-weight:900!important}
+.guest-urgent-toggle input{width:19px;height:19px;accent-color:#17110a}
+.guest-submit-button{order:5!important;min-height:66px!important;margin:14px 0 0!important;border:1px solid #f5d58c!important;border-radius:18px!important;background:linear-gradient(110deg,#f4d184,#c9953f)!important;color:#090705!important;font-size:clamp(17px,2.5vw,22px)!important;font-weight:950!important;box-shadow:0 6px 20px rgba(204,156,67,.2)!important}
+#guestOrderMessage{order:6!important}
+@media(max-width:650px){
+ .guest-booking-card{padding:8px!important;border-radius:18px!important}
+ .guest-booking-heading{padding:10px 8px 14px!important}
+ .guest-order-form>.guest-form-section{padding:11px!important;border-radius:15px!important}
+ .guest-form-grid{grid-template-columns:1fr!important;gap:4px!important}
+ .guest-order-form label{font-size:12px!important}
+ .guest-order-form input:not([type=radio]):not([type=checkbox]),.guest-order-form select,.guest-order-form textarea{min-height:47px!important;height:47px!important;font-size:14px!important}
+ .guest-order-form textarea{height:auto!important;min-height:70px!important}
+ .guest-choice-row{gap:10px!important}
+ .guest-choice-row label{font-size:12px!important}
+ .guest-submit-button{min-height:58px!important;border-radius:14px!important}
+}
