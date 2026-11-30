@@ -1283,7 +1283,18 @@ const buildCustomerBookingWizard=()=>{
     pickupNote:isDelivery?undefined:f.get('pickupNote')||undefined,destinationNote:isDelivery?undefined:f.get('destinationNote')||undefined,note:isDelivery?('Առաքանու քաշ՝ '+f.get('parcelWeightKg')+' կգ. '+(f.get('note')||'')):f.get('note')||undefined,
     isTest:f.get('isTest')==='on'
    })});
-   message('#appMessage','Պատվերը ստեղծվեց։');await customerView();
+   message('#appMessage','Պատվերը ստեղծվեց։');
+   // Rebuild the authenticated customer home (header, logout and left navigation stay intact).
+   await customerView();
+   document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.classList.remove('customer-modal-panel');panel.style.display='none';});
+   const customerHomePicker=$('#customerServicePicker');
+   if(customerHomePicker){customerHomePicker.hidden=false;customerHomePicker.removeAttribute('hidden');customerHomePicker.style.removeProperty('display');}
+   const customerStartBooking=$('#customerStartBooking');
+   if(customerStartBooking){customerStartBooking.hidden=false;customerStartBooking.style.removeProperty('display');}
+   const customerServiceChooser=$('#customerServiceChooser');
+   if(customerServiceChooser){customerServiceChooser.hidden=true;customerServiceChooser.style.removeProperty('display');}
+   window.scrollTo({top:0,left:0,behavior:'auto'});
+   requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'auto'}));
   }catch(err){message('#appMessage',err.message,true)}finally{if(submitButton){submitButton.disabled=false;submitButton.textContent=originalButtonText}}
  };
  await appendRoleLegalDocuments('customer');
@@ -1688,6 +1699,8 @@ if(guestOrderForm){
    message('#guestOrderMessage',result.message+' Պատվերի համար՝ #'+String(result.order.orderCode||'----').padStart(4,'0')+' · '+money(result.order.fareAmd));
    renderGuestFareSummary({base:result.order.fareAmd,total:result.order.fareAmd,note:'Պատվերը հաջողությամբ ընդունվել է։'});
    button.textContent='ՊԱՏՎԵՐԸ ԸՆԴՈՒՆՎԵՑ';
+   // Successful guest orders always return to the public home on web and mobile.
+   window.setTimeout(()=>closeGuestBooking(),1200);
   }catch(error){message('#guestOrderMessage',error.message,true);}
   finally{button.disabled=false;}
  });
