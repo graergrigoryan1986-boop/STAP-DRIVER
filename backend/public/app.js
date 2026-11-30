@@ -17,7 +17,17 @@ document.addEventListener('click',event=>{
  if(!isBackControl)return;
  event.preventDefault();
  event.stopImmediatePropagation();
- window.location.assign('/');
+ // Close and hide the booking overlay before returning home so it cannot remain visible.
+ const bookingOverlay=document.getElementById('order-service');
+ document.body.classList.remove('guest-booking-open');
+ if(bookingOverlay){
+  bookingOverlay.hidden=true;
+  bookingOverlay.setAttribute('hidden','');
+  bookingOverlay.setAttribute('aria-hidden','true');
+  bookingOverlay.style.setProperty('display','none','important');
+ }
+ const url=new URL('/',window.location.origin);
+ window.location.replace(url.href);
 },true);
 const authPanel = $('#authPanel'), appPanel = $('#appPanel'), authForm = $('#authForm');
 let mode = 'login', token = localStorage.getItem('stap_token') || '', currentUser = null;
