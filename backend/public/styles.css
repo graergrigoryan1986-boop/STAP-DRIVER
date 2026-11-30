@@ -4830,3 +4830,48 @@ body:not(.customer-user-mode) .stap-home-main .stap-home-order-button{width:min(
  .customer-step-panel.customer-modal-panel:not([hidden]){inset:2vh 2vw!important;padding:12px!important}
  .guest-booking-inline:not([hidden]){inset:1vh 1vw!important;padding:8px!important}
 }
+
+
+/* Approved minimal public/customer shell: no duplicate content below the hero */
+.guest-topbar .stap-header-layout{display:grid!important;grid-template-columns:1fr minmax(100px,1fr) 1fr!important;align-items:center!important;min-height:108px!important;position:relative!important}
+.guest-topbar .stap-brand-stack{justify-self:start!important}
+.guest-topbar .guest-header-car{justify-self:center!important;align-self:end!important;width:112px!important;height:36px!important;color:#d9ad4e!important}
+.guest-topbar .guest-header-car svg{width:100%!important;height:100%!important;display:block!important}
+.guest-topbar .stap-header-actions{justify-self:end!important;display:flex!important;gap:10px!important;align-items:center!important}
+.guest-topbar .header-compact-link{min-height:42px!important;padding:10px 16px!important;border:1px solid rgba(216,177,93,.62)!important;border-radius:9px!important;background:#090909!important;color:#f1d58e!important;font-weight:800!important;text-decoration:none!important;cursor:pointer!important}
+#account{display:none!important}
+body.account-open:not(.customer-user-mode) #account{display:block!important}
+#order-service{display:none!important}
+body.guest-booking-open #order-service{display:block!important}
+body:not(.customer-user-mode) #services{min-height:calc(100vh - 125px)!important}
+body:not(.customer-user-mode) .stap-home-layout{min-height:calc(100vh - 155px)!important}
+body:not(.customer-user-mode) .stap-home-main{min-height:550px!important}
+body.customer-user-mode #appPanel>.logout-bottom,
+body.customer-user-mode #appPanel>#appMessage{display:none!important}
+body.customer-user-mode #dashboard>.customer-main-content>.customer-current-order-section,
+body.customer-user-mode #dashboard>.customer-main-content>.customer-home-actions{display:none!important}
+body.customer-user-mode #dashboard>.customer-main-content>.customer-centered-home{display:flex!important}
+body.customer-user-mode #dashboard>.customer-main-content>.customer-info-destination:empty{display:none!important}
+body.customer-user-mode .customer-fixed-top-header .customer-brand-mark{position:static!important;display:block!important}
+body.customer-user-mode .customer-fixed-top-header .customer-brand-car{position:absolute!important;left:50%!important;bottom:10px!important;transform:translateX(-50%)!important;width:112px!important;height:36px!important;display:block!important}
+body.customer-user-mode .customer-fixed-top-header .customer-brand-car svg{width:100%!important;height:100%!important}
+body.customer-user-mode .customer-fixed-top-header .customer-profile-identity{justify-self:end!important}
+.stap-info-modal[hidden]{display:none!important}
+.stap-info-modal{position:fixed!important;inset:0!important;z-index:99999!important;display:grid!important;place-items:center!important;padding:18px!important}
+.stap-info-modal-backdrop{position:absolute!important;inset:0!important;background:rgba(0,0,0,.82)!important;backdrop-filter:blur(5px)!important}
+.stap-info-modal-card{position:relative!important;z-index:1!important;width:min(900px,96vw)!important;max-height:88vh!important;overflow:auto!important;background:#080808!important;border:1px solid #c9a34f!important;border-radius:18px!important;padding:22px!important;color:#f4e6c3!important}
+.stap-info-modal-card>header{position:sticky!important;top:-22px!important;z-index:2!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;padding:10px 0 16px!important;background:#080808!important;border-bottom:1px solid rgba(201,163,79,.35)!important}
+.stap-info-modal-close{border:1px solid #c9a34f!important;border-radius:8px!important;background:#14110a!important;color:#f0d28a!important;padding:10px 16px!important;font-weight:800!important;cursor:pointer!important}
+@media(max-width:760px){
+ .guest-topbar .stap-header-layout{min-height:78px!important;grid-template-columns:1fr 60px auto!important;gap:5px!important}
+ .guest-topbar .brand-logo{max-width:115px!important;height:auto!important}
+ .guest-topbar .guest-header-car{width:58px!important;height:24px!important}
+ .guest-topbar .stap-header-actions{gap:5px!important}
+ .guest-topbar .header-compact-link{min-height:34px!important;padding:7px 9px!important;font-size:11px!important}
+ body:not(.customer-user-mode) #services{min-height:calc(100vh - 90px)!important}
+ body:not(.customer-user-mode) .stap-home-layout{min-height:calc(100vh - 105px)!important}
+ body:not(.customer-user-mode) .stap-home-main{min-height:430px!important}
+ body.customer-user-mode .customer-fixed-top-header .customer-brand-car{width:68px!important;height:22px!important;bottom:8px!important}
+ .stap-info-modal{padding:8px!important}
+ .stap-info-modal-card{width:100%!important;max-height:92vh!important;padding:14px!important}
+}
