@@ -960,7 +960,7 @@ async function customerView(){
   <section class="customer-current-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
   <header class="customer-welcome-strip customer-exact-header"><div class="customer-brand-mark"><span class="customer-brand-stap">STAP</span><b>DRIVER</b><span class="customer-brand-car" aria-hidden="true"><svg viewBox="0 0 240 58" role="img"><path d="M12 38h18l17-17c7-7 16-10 27-10h67c13 0 22 5 31 14l13 13h26c8 0 13 4 13 10v4H12z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M54 23h106M81 11l-9 12m70-12 10 12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="62" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/><circle cx="178" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/></svg></span></div><div class="customer-profile-identity"><span class="customer-profile-avatar">${esc((currentUser.name||'S').trim().charAt(0).toUpperCase())}</span><span>Բարի գալուստ,<strong>${esc((currentUser.name||'').split(' ')[0])} <i>✓</i></strong>${Number.isFinite(Number(currentUser.rating))?'<small class="customer-header-rating">★ '+Number(currentUser.rating).toFixed(1)+'</small>':''}</span></div><div class="customer-welcome-actions"><button type="button" id="customerHeaderLogout" class="customer-logout-button" aria-label="Ելք">⇥</button></div></header>
   
-  <section id="customerServicePicker" class="customer-service-picker" aria-label="Ծառայության ընտրություն"><div class="customer-service-picker-heading"><span>STAP DRIVER · SERVICES</span><h2>Ընտրեք ծառայությունը</h2><p>Պատվերի ամրագրման դաշտերը կբացվեն միայն ծառայությունն ընտրելուց հետո։</p></div><div id="customerTariffChoices" class="customer-tariff-choices"></div></section>
+  <section id="customerServicePicker" class="customer-service-picker" aria-label="Ծառայության ընտրություն"><div class="customer-service-picker-heading"><span>STAP DRIVER · SERVICES</span><h2>Պատվիրել ծառայություն</h2><p>Սկսելու համար սեղմեք կոճակը։ Այնուհետև ընտրեք հասանելի ծառայություններից մեկը։</p></div><button type="button" id="customerStartBooking" class="primary customer-start-booking">ՊԱՏՎԻՐԵԼ ԾԱՌԱՅՈՒԹՅՈՒՆ</button><div id="customerServiceChooser" hidden><div class="customer-service-picker-heading"><h3>Ընտրեք հասանելի ծառայությունը</h3></div><div id="customerTariffChoices" class="customer-tariff-choices"></div></div></section>
   <section class="customer-home-actions" aria-label="Հաճախորդի հիմնական բաժիններ">
    <button type="button" data-customer-panel="rules"><strong>▤</strong><span>Ծառայության կանոնները</span></button>
    <button type="button" data-customer-panel="requirements"><strong>✓</strong><span>Պարտադիր պահանջներ</span></button>
@@ -977,7 +977,7 @@ async function customerView(){
    <div id="customerTariffInfo" class="customer-tariff-info"></div>
    <button type="button" class="primary customer-confirm-tariff" id="customerConfirmTariff">Հաստատել և շարունակել</button>
   </section>
-  <section class="customer-panel customer-step-panel" data-customer-content="booking" hidden>
+  <section class="customer-panel customer-step-panel" data-customer-content="booking" hidden style="display:none">
    
    <form id="orderForm">
     <input type="hidden" name="serviceId" value="">
@@ -1108,29 +1108,26 @@ async function customerView(){
  if(headerOrders)headerOrders.addEventListener('click',event=>{event.preventDefault();toggleCustomerPanel('orders');});
  if(headerProfile)headerProfile.addEventListener('click',event=>{event.preventDefault();toggleCustomerPanel('profile');});
  const tariffSelect=$('#orderForm [name="serviceId"]'),tariffChoices=$('#customerTariffChoices');
+ const serviceChooser=$('#customerServiceChooser'),startBookingButton=$('#customerStartBooking');
+ if(startBookingButton)startBookingButton.onclick=()=>{
+  if(serviceChooser){serviceChooser.hidden=false;serviceChooser.style.display='';}
+  startBookingButton.hidden=true;startBookingButton.style.display='none';
+  serviceChooser?.scrollIntoView({behavior:'smooth',block:'center'});
+ };
  if(tariffChoices){
   tariffChoices.innerHTML=publishedServices.length?publishedServices.map(item=>'<button type="button" class="customer-tariff-choice" data-customer-tariff="'+esc(item.id)+'"><strong>'+esc(item.title)+'</strong><span>'+money(item.priceAmd||0)+'</span><small>'+esc(item.description||item.requirements||'Ծառայության մանրամասներ')+'</small></button>').join(''):'<p class="empty-state">Այս պահին հասանելի ծառայություններ չկան։</p>';
   tariffChoices.querySelectorAll('[data-customer-tariff]').forEach(button=>button.onclick=()=>{
    const item=publishedServices.find(x=>x.id===button.dataset.customerTariff);if(!item)return;
    if(tariffSelect)tariffSelect.value=item.id;
-   $('#customerTariffTitle').textContent=item.title;
-   const requirementsCopy=$('#customerRequirementsCopy');if(requirementsCopy)requirementsCopy.textContent=item.id==='premium-delivery'?'Առաքման համար պարտադիր են ուղարկողի և ստացողի անունները, հեռախոսահամարները և առանձին հասցեները, առաքանու քաշը՝ առավելագույնը 10 կգ, ինչպես նաև առաքման պայմանների հաստատումը։ Փոխանցման տուփի, շարժիչի տեսակի և ուղևորների քանակի ընտրություն անհրաժեշտ չէ։':'Սթափ վարորդի ծառայության համար ընտրեք մեկնարկային և վերջնակետային վարչական շրջանները, լրացրեք հասցեները, նշումները, անհրաժեշտ վարորդական կարգը և ուղևորների քանակը։';
-   $('#customerTariffInfo').innerHTML='<strong class="customer-tariff-price">'+money(item.priceAmd||0)+'</strong><p>'+esc(item.requirements||item.description||'Ծառայության պայմանները ներկայացված են ստորև։')+'</p>'+(item.extraInfo?'<p>'+esc(item.extraInfo)+'</p>':'')+(item.requiredCapability?'<p><b>Պահանջվող հնարավորություն՝</b> '+esc(item.requiredCapability)+'</p>':'');
-   document.querySelectorAll('[data-customer-content]').forEach(panel=>panel.hidden=true);
-   $('[data-customer-content="tariff-details"]').hidden=false;
-   $('[data-customer-content="tariff-details"]').scrollIntoView({behavior:'smooth',block:'start'});
+   const bookingPanel=$('[data-customer-content="booking"]');
+   document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.style.display='none';});
+   if(bookingPanel){bookingPanel.hidden=false;bookingPanel.style.display='';}
+   const bookingForm=$('#orderForm');
+   if(bookingForm){const chosenService=bookingForm.querySelector('[name="serviceId"]');if(chosenService){chosenService.hidden=true;chosenService.style.display='none';}const serviceDetails=$('#customerServiceDetails');if(serviceDetails){serviceDetails.hidden=true;serviceDetails.style.display='none';}}
+   bookingPanel?.scrollIntoView({behavior:'smooth',block:'start'});
   });
  }
- const confirmTariff=$('#customerConfirmTariff');if(confirmTariff)confirmTariff.onclick=()=>{
-  document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.style.display='none';});
-  const bookingPanel=$('[data-customer-content="booking"]');
-  const selectedService=$('#orderForm [name="serviceId"]')?.value;
-  if(!selectedService){message('#appMessage','Նախ ընտրեք կոնկրետ ծառայությունը։',true);return;}
-  if(bookingPanel){bookingPanel.hidden=false;bookingPanel.style.display='';}
-  const bookingForm=$('#orderForm');
-  if(bookingForm){const chosenService=bookingForm.querySelector('[name="serviceId"]');if(chosenService){chosenService.hidden=true;chosenService.style.display='none';}const serviceDetails=$('#customerServiceDetails');if(serviceDetails){serviceDetails.hidden=true;serviceDetails.style.display='none';}}
-  bookingPanel?.scrollIntoView({behavior:'smooth',block:'start'});
- };
+ const confirmTariff=$('#customerConfirmTariff');if(confirmTariff)confirmTariff.onclick=()=>{};
  document.querySelectorAll('[data-customer-panel]').forEach(button=>button.addEventListener('click',()=>{
   const key=button.dataset.customerPanel;
   if(key==='new'){document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.style.display='none'});const picker=$('#customerServicePicker');picker?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.toggle('active',item===button));return;}
