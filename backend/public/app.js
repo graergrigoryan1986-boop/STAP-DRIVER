@@ -1,36 +1,24 @@
 const $ = (s) => document.querySelector(s);
 
-// Explicit "ՎԵՐԱԴԱՌՆԱԼ" controls go to the previous same-site page,
-// or to the public homepage when there is no safe same-site history entry.
+// Return controls use in-app navigation for authenticated customers;
+// guest booking keeps its own close behavior and falls back to the public home.
 document.addEventListener('click',event=>{
  const control=event.target.closest('button,a,[role="button"]');
  if(!control)return;
  const label=((control.getAttribute('aria-label')||'')+' '+(control.textContent||''))
-  .replaceAll('\\n',' ').replaceAll('\\t',' ').trim().toLocaleLowerCase('hy-AM');
+  .replace(/[\\r\\n\\t]+/g,' ').trim().toLocaleLowerCase('hy-AM');
  const isReturnControl=control.id==='guestBookingBack'||label.includes('վերադառնալ');
  if(!isReturnControl)return;
- event.preventDefault();
- event.stopImmediatePropagation();
-
- // Always hide the on-demand booking overlay before navigating away.
+ if(document.body.classList.contains('customer-user-mode')&&typeof window.stapCustomerGoBack==='function'){
+  event.preventDefault();event.stopImmediatePropagation();window.stapCustomerGoBack();return;
+ }
+ event.preventDefault();event.stopImmediatePropagation();
  const bookingOverlay=document.getElementById('order-service');
  document.body.classList.remove('guest-booking-open');
- if(bookingOverlay){
-  bookingOverlay.hidden=true;
-  bookingOverlay.setAttribute('hidden','');
-  bookingOverlay.setAttribute('aria-hidden','true');
-  bookingOverlay.style.setProperty('display','none','important');
- }
-
+ if(bookingOverlay){bookingOverlay.hidden=true;bookingOverlay.setAttribute('hidden','');bookingOverlay.setAttribute('aria-hidden','true');bookingOverlay.style.setProperty('display','none','important');}
  let hasSameSitePreviousPage=false;
- try{
-  hasSameSitePreviousPage=!!document.referrer&&new URL(document.referrer).origin===window.location.origin&&history.length>1;
- }catch(_error){}
- if(hasSameSitePreviousPage){
-  history.back();
- }else{
-  window.location.assign('/');
- }
+ try{hasSameSitePreviousPage=!!document.referrer&&new URL(document.referrer).origin===window.location.origin&&history.length>1;}catch(_error){}
+ if(hasSameSitePreviousPage)history.back();else window.location.assign('/');
 },true);
 const authPanel = $('#authPanel'), appPanel = $('#appPanel'), authForm = $('#authForm');
 let mode = 'login', token = localStorage.getItem('stap_token') || '', currentUser = null;
@@ -1160,17 +1148,38 @@ async function customerView(){
   if(historyList)historyList.setAttribute('aria-label','Հաճախորդի սեփական պատվերների պատմություն');
  }
  // Vehicle catalogue and camera handlers run after driver dashboard markup is mounted.
- const toggleCustomerPanel=name=>{
-   if(name==='new')name='booking';
+ const customerPanelHistory=[];
+ let customerCurrentPanel=null;
+ const setCustomerPanel=(name,record=true)=>{
+  if(name==='new')name='booking';
   const panels=[...document.querySelectorAll('[data-customer-content]')];
   const target=panels.find(panel=>panel.dataset.customerContent===name);
-  if(!target)return;
-  panels.forEach(panel=>{panel.hidden=true;panel.classList.remove('customer-modal-panel');});
-  target.hidden=false;target.classList.add('customer-modal-panel');
-  target.style.display='';
+  if(!target)return false;
+  if(record&&customerCurrentPanel!==name)customerPanelHistory.push(customerCurrentPanel);
+  panels.forEach(panel=>{panel.hidden=true;panel.classList.remove('customer-modal-panel');panel.style.display='none';});
+  target.hidden=false;target.classList.add('customer-modal-panel');target.style.display='';
+  customerCurrentPanel=name;
+  document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.toggle('active',item.dataset.customerPanel===name));
+  return true;
  };
- document.querySelectorAll('[data-customer-close]').forEach(button=>button.addEventListener('click',()=>{
-  document.querySelectorAll('.customer-step-panel').forEach(panel=>{panel.hidden=true;panel.classList.remove('customer-modal-panel');});
+ const showCustomerHome=()=>{
+  document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.classList.remove('customer-modal-panel');panel.style.display='none';});
+  document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.remove('active'));
+  customerCurrentPanel=null;
+  const picker=$('#customerServicePicker');if(picker){picker.hidden=false;picker.style.removeProperty('display');}
+  const start=$('#customerStartBooking');if(start){start.hidden=false;start.style.removeProperty('display');}
+  const chooser=$('#customerServiceChooser');if(chooser){chooser.hidden=true;chooser.style.removeProperty('display');}
+  window.scrollTo({top:0,left:0,behavior:'auto'});
+ };
+ const toggleCustomerPanel=name=>setCustomerPanel(name,true);
+ window.stapCustomerGoBack=()=>{
+  if(!document.body.classList.contains('customer-user-mode'))return;
+  const previous=customerPanelHistory.length?customerPanelHistory.pop():null;
+  if(previous&&setCustomerPanel(previous,false))return;
+  showCustomerHome();
+ };
+ document.querySelectorAll('[data-customer-close]').forEach(button=>button.addEventListener('click',event=>{
+  event.preventDefault();window.stapCustomerGoBack();
  }));
 
  const headerLogout=$('#customerHeaderLogout');if(headerLogout)headerLogout.onclick=()=>$('#logout')?.click();
@@ -1191,8 +1200,7 @@ async function customerView(){
    const item=publishedServices.find(x=>x.id===button.dataset.customerTariff);if(!item)return;
    if(tariffSelect)tariffSelect.value=item.id;
    const bookingPanel=$('[data-customer-content="booking"]');
-   document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.style.display='none';});
-   if(bookingPanel){bookingPanel.hidden=false;bookingPanel.style.display='';}
+   setCustomerPanel('booking',true);
    const bookingForm=$('#orderForm');
    if(bookingForm){const chosenService=bookingForm.querySelector('[name="serviceId"]');if(chosenService){chosenService.hidden=true;chosenService.style.display='none';}const serviceDetails=$('#customerServiceDetails');if(serviceDetails){serviceDetails.hidden=true;serviceDetails.style.display='none';}}
    bookingPanel?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1204,10 +1212,7 @@ async function customerView(){
   if(key==='new'){document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.style.display='none'});const picker=$('#customerServicePicker');picker?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.toggle('active',item===button));return;}
   toggleCustomerPanel(key);
  }));
- document.querySelectorAll('[data-customer-close]').forEach(button=>button.addEventListener('click',()=>{
-  document.querySelectorAll('[data-customer-content]').forEach(panel=>panel.hidden=true);
-  document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.remove('active'));
- }));
+
  const customerVisibleOrders=(mine.orders||[]);
  renderOrders($('#myOrders'),customerVisibleOrders,'mine');
  const activeCustomerOrders=(mine.orders||[]).filter(order=>['OPEN','ACCEPTED','ARRIVED','IN_PROGRESS'].includes(order.status)||(order.status==='COMPLETED'&&order.driver&&!order.ratings?.length)).slice(0,1);
