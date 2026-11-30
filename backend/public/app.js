@@ -1470,9 +1470,13 @@ function showGuestServiceChooser(){
  if(guestBookingHistoryStep===0){const url=new URL(location.href);url.searchParams.set('order','services');history.pushState({stapGuestOrder:'services'},'',url.pathname+url.search);guestBookingHistoryStep=1;}
 }
 function closeGuestBooking(){
- if(guestBookingHistoryStep>0){history.back();return;}
- if(guestBookingSection)guestBookingSection.hidden=true;
+ if(!guestBookingSection)return;
+ if(guestOrderForm&&!guestOrderForm.hidden){returnToGuestServices();return;}
+ guestBookingSection.hidden=true;
  document.body.classList.remove('guest-booking-open');
+ guestBookingHistoryStep=0;
+ const url=new URL(location.href);url.searchParams.delete('order');
+ history.replaceState({},'',url.pathname+url.search+url.hash);
 }
 function openGuestBooking(event){if(event)event.preventDefault();showGuestServiceChooser();}
 document.querySelectorAll('[data-open-guest-order]').forEach(link=>link.addEventListener('click',openGuestBooking));
@@ -1615,7 +1619,8 @@ if(guestOrderForm){
     senderName:f.get('senderName')||'',senderPhone:f.get('senderPhone')||'',
     recipientName:f.get('recipientName')||'',recipientPhone:f.get('recipientPhone')||'',
     pickupAddress:f.get('pickupAddress')||'',destinationAddress:f.get('destinationAddress')||'',
-    parcelAccepted:f.get('parcelAccepted')==='on'
+    parcelAccepted:f.get('parcelAccepted')==='on',
+    termsAccepted:guestTermsAccepted?.value==='true'
    };
    if(!delivery){payload.pickupDistrict=f.get('pickupDistrict');payload.destinationDistrict=f.get('destinationDistrict');}
    const result=await api('/api/orders/guest',{method:'POST',body:JSON.stringify(payload)});
