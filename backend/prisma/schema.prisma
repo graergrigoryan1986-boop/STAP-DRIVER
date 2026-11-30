@@ -139,7 +139,7 @@ model Order {
   fareAmd            Int
   isUrgent Boolean @default(false)
   approachFeeAmd Int @default(0)
-  demandCoefficientPercent Int @default(0)
+  demandCoefficientPercent Float @default(0)
   urgentExtraChargeAmd Int @default(0)
   demandCoefficientChargeAmd Int @default(0)
   phonePrimary       String      @default("")
