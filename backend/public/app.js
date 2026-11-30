@@ -170,13 +170,18 @@ const publicAuthActions=$('#publicAuthActions');
 function setPublicAuthVisible(visible){publicAuthActions?.classList.toggle('hidden',!visible);document.querySelectorAll('.public-auth-cta').forEach(el=>el.classList.toggle('hidden',!visible));}
 const mainSectionsToggle=$('#mainSectionsToggle');
 const importantInfoMenu=$('#mainSectionsMenu');
+const mainSectionsClose=$('#mainSectionsClose');
+function setMainSectionsOpen(open){
+ if(!importantInfoMenu)return;
+ importantInfoMenu.hidden=!open;
+ mainSectionsToggle?.setAttribute('aria-expanded',String(open));
+ mainSectionsToggle?.querySelector('b')?.replaceChildren(document.createTextNode(open?'－':'＋'));
+}
 mainSectionsToggle?.addEventListener('click',event=>{
  event.preventDefault();
- const opening=!!importantInfoMenu?.hidden;
- if(importantInfoMenu)importantInfoMenu.hidden=!opening;
- mainSectionsToggle.setAttribute('aria-expanded',String(opening));
- mainSectionsToggle.querySelector('b')?.replaceChildren(document.createTextNode(opening?'－':'＋'));
+ setMainSectionsOpen(!!importantInfoMenu?.hidden);
 });
+mainSectionsClose?.addEventListener('click',()=>setMainSectionsOpen(false));
 // Keep the information as a source for the left navigation only; never render it at the page bottom.
 const importantInfoSource=document.createElement('div');
 importantInfoSource.id='importantInfoSource';
@@ -186,10 +191,11 @@ document.body.appendChild(importantInfoSource);
 const importantInfoModal=document.createElement('div');
 importantInfoModal.className='stap-info-modal';importantInfoModal.hidden=true;
 importantInfoModal.setAttribute('role','dialog');importantInfoModal.setAttribute('aria-modal','true');
-importantInfoModal.innerHTML='<div class="stap-info-modal-backdrop" data-info-dismiss></div><section class="stap-info-modal-card"><header><strong class="stap-info-modal-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</strong><button type="button" class="stap-info-modal-close" data-info-dismiss aria-label="Փակել">ՓԱԿԵԼ ×</button></header><div class="stap-info-modal-content"></div></section>';
+importantInfoModal.innerHTML='<div class="stap-info-modal-backdrop"></div><section class="stap-info-modal-card"><header><button type="button" class="stap-info-modal-back" aria-label="Ետ">←</button><strong class="stap-info-modal-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</strong><button type="button" class="stap-info-modal-close" aria-label="Փակել">ՓԱԿԵԼ ×</button></header><div class="stap-info-modal-content"></div></section>';
 document.body.appendChild(importantInfoModal);
 function closeImportantInfoModal(){importantInfoModal.hidden=true;importantInfoModal.querySelector('.stap-info-modal-content').replaceChildren();}
-importantInfoModal.querySelectorAll('[data-info-dismiss]').forEach(node=>node.addEventListener('click',closeImportantInfoModal));
+importantInfoModal.querySelector('.stap-info-modal-close')?.addEventListener('click',closeImportantInfoModal);
+importantInfoModal.querySelector('.stap-info-modal-back')?.addEventListener('click',closeImportantInfoModal);
 function showImportantInfoInPlace(targetName,host){
  const source=importantInfoSource.querySelector('#'+targetName);
  if(!source)return;
@@ -209,10 +215,13 @@ document.querySelectorAll('[data-important-info-target]').forEach(link=>link.add
  if(targetName==='services'){$('#services')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
  showImportantInfoInPlace(targetName,null);
 }));
-document.addEventListener('click',event=>{
- if(importantInfoMenu&&!importantInfoMenu.hidden&&!event.target.closest('.important-info-wrap'))closeImportantInfoMenu();
-});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeImportantInfoModal();}});
+// Keep the menu open until its own toggle or explicit close control is used.
+let swipeStartX=0,swipeStartY=0;
+importantInfoModal.addEventListener('touchstart',event=>{const t=event.touches[0];swipeStartX=t.clientX;swipeStartY=t.clientY;},{passive:true});
+importantInfoModal.addEventListener('touchend',event=>{const t=event.changedTouches[0];if(t.clientX-swipeStartX>80&&Math.abs(t.clientY-swipeStartY)<70)closeImportantInfoModal();},{passive:true});
+importantInfoMenu?.addEventListener('touchstart',event=>{const t=event.touches[0];swipeStartX=t.clientX;swipeStartY=t.clientY;},{passive:true});
+importantInfoMenu?.addEventListener('touchend',event=>{const t=event.changedTouches[0];if(t.clientX-swipeStartX>80&&Math.abs(t.clientY-swipeStartY)<70)setMainSectionsOpen(false);},{passive:true});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!importantInfoModal.hidden)closeImportantInfoModal();else if(importantInfoMenu&&!importantInfoMenu.hidden)setMainSectionsOpen(false);}});
 
 const yearNode=$('#year');if(yearNode)yearNode.textContent=new Date().getFullYear();
 function message(id, text, error=false){const el=$(id);if(!el)return;el.textContent=text||'';el.classList.toggle('error',!!error)}
