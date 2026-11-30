@@ -5414,3 +5414,12 @@ body.guest-booking-open{overflow:hidden}
 @media(max-width:480px){
  .guest-passenger-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Terms acceptance is an explicit action button, not a checkbox */
+.guest-terms-consent{display:flex;flex-wrap:wrap;align-items:center;gap:13px}
+.guest-terms-consent>span{flex:1 1 100%}
+.guest-terms-consent input[type="hidden"]{display:none!important}
+.guest-terms-accept{min-height:44px;padding:11px 22px;border:1px solid rgba(218,179,104,.8);border-radius:999px;background:linear-gradient(135deg,#211b11,#111);color:#e8c77f;font-size:12px;font-weight:900;letter-spacing:.08em;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
+.guest-terms-accept:hover{border-color:#f2d18c;background:#302514}
+.guest-terms-accept.is-accepted{border-color:#37d47c;background:linear-gradient(110deg,#08743f,#20b86a,#08743f);color:#fff;box-shadow:0 0 18px rgba(35,205,112,.25)}
+.guest-form-back{touch-action:manipulation;position:relative;z-index:2}
