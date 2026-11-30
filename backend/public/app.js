@@ -1045,6 +1045,14 @@ async function customerView(){
    <div class="customer-panel-head"><h3>Իմ պատվերները</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
    <div id="myOrders" class="stack"></div>
   </section>
+  <section class="customer-panel customer-profile-panel" data-customer-content="rating" hidden>
+   <div class="customer-panel-head"><h3>ՎԱՐԿԱՆԻՇ</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
+   <div class="customer-own-rating" aria-label="Ձեր վարկանիշը">
+    <div class="customer-own-rating-stars" aria-hidden="true">★★★★★</div>
+    <div><span>ՁԵՐ ՎԱՐԿԱՆԻՇԸ</span><strong><span id="customerRatingValue">5.0</span> <small>/ 5</small></strong></div>
+   </div>
+   <p class="customer-info-copy">Ձեր վարկանիշը ձևավորվում է ծառայությունների ավարտից հետո ստացված գնահատականների հիման վրա։</p>
+  </section>
   <section class="customer-panel customer-profile-panel" data-customer-content="profile" hidden>
    <div class="customer-panel-head"><h3>Անձնական էջ</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
    <div class="customer-own-rating" aria-label="Ձեր վարկանիշը">
@@ -1086,7 +1094,7 @@ async function customerView(){
   const side=document.createElement('aside');
   side.className='customer-account-sidebar';
   side.setAttribute('aria-label','Հաճախորդի բաժիններ');
-  side.innerHTML='<div class="customer-account-sidebar-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</div><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="orders"><span aria-hidden="true">▤</span><span>Պատվերների պատմություն</span></button><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="profile"><span aria-hidden="true">♙</span><span>Անձնական էջ</span></button><div class="customer-sidebar-divider" aria-hidden="true"></div><button type="button" class="customer-sidebar-link" data-info-target="tariffs"><span aria-hidden="true">₽</span><span>Ծառայության սակագները</span></button><button type="button" class="customer-sidebar-link" data-info-target="about"><span aria-hidden="true">✦</span><span>Մեր մասին</span></button><button type="button" class="customer-sidebar-link" data-info-target="contacts"><span aria-hidden="true">⌖</span><span>Կոնտակտ / հասցե</span></button><button type="button" class="customer-sidebar-link" data-info-target="legal"><span aria-hidden="true">§</span><span>Իրավական ակտեր</span></button><button type="button" class="customer-sidebar-link" data-info-target="privacy-policy"><span aria-hidden="true">◇</span><span>Գաղտնիության քաղաքականություն</span></button>';
+  side.innerHTML='<div class="customer-account-sidebar-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</div><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="orders"><span aria-hidden="true">▤</span><span>Իմ պատվերները</span></button><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="rating"><span aria-hidden="true">★</span><span>Վարկանիշ</span></button><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="profile"><span aria-hidden="true">♙</span><span>Անձնական էջ</span></button><div class="customer-sidebar-divider" aria-hidden="true"></div><button type="button" class="customer-sidebar-link" data-info-target="tariffs"><span aria-hidden="true">₽</span><span>Ծառայության սակագները</span></button><button type="button" class="customer-sidebar-link" data-info-target="about"><span aria-hidden="true">✦</span><span>Մեր մասին</span></button><button type="button" class="customer-sidebar-link" data-info-target="contacts"><span aria-hidden="true">⌖</span><span>Կոնտակտ / հասցե</span></button><button type="button" class="customer-sidebar-link" data-info-target="legal"><span aria-hidden="true">§</span><span>Իրավական ակտեր</span></button><button type="button" class="customer-sidebar-link" data-info-target="privacy-policy"><span aria-hidden="true">◇</span><span>Գաղտնիության քաղաքականություն</span></button>';
   customerDashboard.insertBefore(side,customerDashboard.firstChild);
   const infoHost=document.createElement('div');infoHost.className='customer-info-destination';(customerDashboard.querySelector('.customer-main-content')||customerDashboard).appendChild(infoHost);
   side.querySelectorAll('[data-customer-sidebar]').forEach(button=>button.addEventListener('click',()=>{
@@ -1164,6 +1172,7 @@ async function customerView(){
  const trackingOrder=activeCustomerOrders.find(order=>order.driverId&&['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(order.status));
  const activeSectionForMap=$('#customerCurrentOrderSection');
  if(trackingOrder&&activeSectionForMap){activeCustomerTrackingOrderId=trackingOrder.id;let mapPanel=document.createElement('section');mapPanel.className='stap-customer-live-map';mapPanel.innerHTML='<div class="stap-gps-map-heading"><strong>ՎԱՐՈՐԴԻ ՏԵՂԱԴՐՈՒԹՅՈՒՆԸ</strong><span id="customerGpsUpdated">Սպասում ենք GPS ազդանշանին…</span></div><div id="customerDriverMap" role="img" aria-label="Վարորդի ընթացիկ տեղադրությունը քարտեզի վրա"></div>';activeSectionForMap.appendChild(mapPanel);initializeCustomerDriverMap();if(realtimeSocket?.connected)realtimeSocket.emit('order:subscribe',trackingOrder.id);}
+ const customerRatingValue=$('#customerRatingValue');if(customerRatingValue)customerRatingValue.textContent=Number.isFinite(Number(currentUser.rating))?Number(currentUser.rating).toFixed(1):'5.0';
  const customerProfileForm=$('#customerProfileForm');
  if(customerProfileForm)customerProfileForm.onsubmit=async e=>{
   e.preventDefault();
