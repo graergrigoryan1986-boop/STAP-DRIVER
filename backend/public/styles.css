@@ -4875,3 +4875,7 @@ body.customer-user-mode .customer-fixed-top-header .customer-profile-identity{ju
  .stap-info-modal{padding:8px!important}
  .stap-info-modal-card{width:100%!important;max-height:92vh!important;padding:14px!important}
 }
+
+body.customer-user-mode #account{display:block!important}
+body.customer-user-mode #authPanel{display:none!important}
+body.customer-user-mode #appPanel{display:block!important}
