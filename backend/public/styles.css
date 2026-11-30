@@ -5442,3 +5442,13 @@ body.guest-booking-open{overflow:hidden}
 .header-customer-logout{background:linear-gradient(120deg,#f1d59a,#c49a58)!important;color:#17130d!important;border-color:#d8b777!important;font-weight:900!important}
 @media(max-width:700px){.header-customer-greeting{max-width:42vw;font-size:10px}.header-customer-logout{min-height:34px!important;padding:7px 9px!important;font-size:10px!important}}
 @media(max-width:380px){.header-customer-greeting{font-size:9px;max-width:38vw}}
+
+
+/* Compact document status buttons in the customer booking confirmation. */
+.guest-documents-short-note{margin:0 0 14px!important;font-size:13px!important;line-height:1.4!important;color:#d7c7a8!important}
+.guest-document-choice{display:grid;gap:9px;margin:12px 0;padding:13px;border:1px solid rgba(225,184,103,.32);border-radius:11px;background:rgba(255,255,255,.035)}
+.guest-document-choice>strong{font-size:13px;color:#f5d99f;letter-spacing:.02em}
+.guest-document-choice-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.guest-document-choice-button{min-height:42px;padding:10px 12px;border:1px solid rgba(225,184,103,.55);border-radius:8px;background:#141517;color:#f2eadb;font:inherit;font-size:12px;font-weight:850;letter-spacing:.04em;cursor:pointer}
+.guest-document-choice-button.is-selected{background:linear-gradient(110deg,#b88a3d,#f0d18f);border-color:#f0d18f;color:#17120a;box-shadow:0 0 0 1px rgba(240,209,143,.2)}
+@media(max-width:420px){.guest-document-choice{padding:10px}.guest-document-choice-button{min-height:40px;padding:8px;font-size:11px}}
