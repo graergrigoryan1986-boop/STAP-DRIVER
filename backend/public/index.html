@@ -8,9 +8,9 @@
 <title>STAP DRIVER — Executive Mobility</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=20261130-documents-1">
+<link rel="stylesheet" href="/styles.css?v=20261130-controls-1">
 <script src="/socket.io/socket.io.js" defer></script>
-<script src="/app.js?v=20261130-documents-1" defer></script>
+<script src="/app.js?v=20261130-controls-1" defer></script>
 <link rel="stylesheet" href="/booking-reference.css?v=20261130-reference-1">
 </head>
 <body>
@@ -88,7 +88,7 @@
       <label>Նշանակման վարչական շրջան<select name="destinationDistrict" required><option value="">Ընտրեք շրջանը</option></select></label>
       <div class="guest-choice-group" role="group" aria-label="Փոխանցման տուփ"><span class="guest-choice-label">Փոխանցման տուփ</span><input type="hidden" name="transmissionType" value="AUTOMATIC"><div class="guest-choice-buttons"><button type="button" class="guest-choice-button is-selected" data-choice-name="transmissionType" data-choice-value="AUTOMATIC" aria-pressed="true">Ավտոմատ</button><button type="button" class="guest-choice-button" data-choice-name="transmissionType" data-choice-value="MANUAL" aria-pressed="false">Մեխանիկական</button></div></div>
       <div class="guest-choice-group" role="group" aria-label="Մեքենայի վառելիքի տեսակ"><span class="guest-choice-label">Մեքենայի վառելիք / տեսակ</span><input type="hidden" name="vehicleFuelType" value="PETROL"><div class="guest-choice-buttons"><button type="button" class="guest-choice-button is-selected" data-choice-name="vehicleFuelType" data-choice-value="PETROL" aria-pressed="true">Բենզին</button><button type="button" class="guest-choice-button" data-choice-name="vehicleFuelType" data-choice-value="HYBRID" aria-pressed="false">Հիբրիդ</button><button type="button" class="guest-choice-button" data-choice-name="vehicleFuelType" data-choice-value="ELECTRIC" aria-pressed="false">Էլեկտրական</button></div></div>
-      <label>Ուղևորների քանակ<select name="passengerCount" required><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 և ավելի</option></select></label>
+      <div class="guest-choice-group guest-passenger-group" role="group" aria-label="Ուղևորների քանակ"><span class="guest-choice-label">Ուղևորների քանակ</span><input type="hidden" name="passengerCount" value="1"><div class="guest-choice-buttons guest-passenger-buttons"><button type="button" class="guest-choice-button is-selected" data-choice-name="passengerCount" data-choice-value="1" aria-pressed="true">1</button><button type="button" class="guest-choice-button" data-choice-name="passengerCount" data-choice-value="2" aria-pressed="false">2</button><button type="button" class="guest-choice-button" data-choice-name="passengerCount" data-choice-value="3" aria-pressed="false">3</button><button type="button" class="guest-choice-button" data-choice-name="passengerCount" data-choice-value="4" aria-pressed="false">4</button><button type="button" class="guest-choice-button" data-choice-name="passengerCount" data-choice-value="5" aria-pressed="false">5 և ավելի</button></div></div>
      </div>
      <div class="guest-order-fields"><label>Մեկնարկի լրացուցիչ մանրամասներ<input name="pickupNote" maxlength="500" placeholder="Փողոց, շենք, մուտք (ըստ ցանկության)"></label><label>Նշանակման լրացուցիչ մանրամասներ<input name="destinationNote" maxlength="500" placeholder="Փողոց, շենք, մուտք (ըստ ցանկության)"></label></div>
      <label>Լրացուցիչ նշում<textarea name="note" maxlength="1000" rows="3" placeholder="Լրացուցիչ տեղեկություն (ըստ ցանկության)"></textarea></label>
