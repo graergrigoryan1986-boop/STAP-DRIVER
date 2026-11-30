@@ -5715,3 +5715,9 @@ body.customer-user-mode .topbar.guest-topbar .brand-logo{max-height:48px!importa
  body.customer-user-mode .topbar.guest-topbar .header-customer-greeting{max-width:120px!important;font-size:10px!important;line-height:1.2!important}
  body.customer-user-mode .topbar.guest-topbar #headerCustomerLogout{min-height:30px!important;padding:5px 8px!important;font-size:10px!important}
 }
+
+/* Customer navigation: remove the sections drawer; keep only two direct actions. */
+#dashboard .customer-dashboard-layout{grid-template-columns:minmax(0,1fr)!important;max-width:1120px!important}
+#dashboard .customer-dashboard-main{width:100%!important;min-width:0!important}
+.customer-bottom-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(max-width:760px){.customer-bottom-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
