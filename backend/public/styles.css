@@ -4619,3 +4619,28 @@ body.customer-user-mode #customerBookingWizard .customer-luxury-group select{
  body.customer-user-mode #customerBookingWizard .customer-passenger-contact-group{display:flex!important;flex-direction:column!important}
  body.customer-user-mode #customerBookingWizard .customer-passenger-options{grid-template-columns:repeat(8,minmax(0,1fr))!important}
 }
+
+
+/* Driver account top identity, logout and rating medal */
+#appPanel>.account-head{position:relative;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;padding:14px 18px!important}
+#appPanel>.account-head .welcome-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#appPanel #welcome{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0}
+#appPanel #logout{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;min-height:42px;padding:0 17px;border:1px solid rgba(222,180,91,.8);border-radius:12px;background:linear-gradient(130deg,#171717,#090909);color:#efca7b;font-weight:900}
+.driver-rating-tier{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font:800 11px/1.2 Manrope,sans-serif;letter-spacing:.04em}
+.driver-rating-tier.rating-platinum{color:#e6e8ed;text-shadow:0 0 10px rgba(230,232,237,.45);background:linear-gradient(110deg,rgba(230,232,237,.16),rgba(125,139,158,.12))}
+.driver-rating-tier.rating-gold{color:#f1c65e;background:rgba(241,198,94,.1)}
+.driver-rating-tier.rating-silver{color:#c8d0d8;background:rgba(200,208,216,.1)}
+.driver-rating-tier.rating-bronze{color:#c98b55;background:rgba(201,139,85,.12)}
+.driver-rating-tier.rating-red{color:#ff6666;background:rgba(255,70,70,.1)}
+.customer-order-visible-total{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin:12px 0 10px;padding:15px 18px;border:1px solid rgba(231,190,104,.85);border-radius:14px;background:linear-gradient(110deg,rgba(231,190,104,.17),rgba(12,12,12,.98));box-sizing:border-box}
+.customer-order-visible-total span{color:#f2d28d;font-size:14px;font-weight:850}
+.customer-order-visible-total strong{color:#ffe0a0;font-size:clamp(19px,3.5vw,25px);font-weight:950;white-space:nowrap}
+#customerBookingWizard>button[type=submit]{width:100%;min-height:58px;white-space:normal}
+@media(max-width:600px){
+ #appPanel>.account-head{align-items:flex-start!important;padding:12px!important;gap:8px!important}
+ #appPanel>.account-head .welcome-line{gap:8px}
+ #appPanel #welcome{font-size:clamp(18px,5vw,25px);gap:7px}
+ #appPanel #logout{min-height:38px;padding:0 12px;font-size:12px}
+ .driver-rating-tier{font-size:10px;padding:4px 7px}
+ .customer-order-visible-total{padding:13px 12px;margin:10px 0}
+}
