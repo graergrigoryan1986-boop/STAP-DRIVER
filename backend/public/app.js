@@ -243,8 +243,8 @@ function openPublicAccount(event){
  document.body.classList.add('account-open');
  $('#account')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
-$('#homeOrderButton')?.addEventListener('click',openPublicAccount);
-document.querySelectorAll('[data-open-public-account]').forEach(link=>link.addEventListener('click',openPublicAccount));
+// Service booking opens in its own dedicated page below.
+// Service navigation is wired to the dedicated guest booking page.
 
 $('#logout').addEventListener('click',()=>{if(realtimeSocket){realtimeSocket.disconnect();realtimeSocket=null}if(realtimeFallbackTimer){clearInterval(realtimeFallbackTimer);realtimeFallbackTimer=null}if(realtimeRefreshTimer){clearTimeout(realtimeRefreshTimer);realtimeRefreshTimer=null}token='';currentUser=null;localStorage.removeItem('stap_token');document.body.classList.remove('authenticated','driver-user-mode','customer-user-mode','admin-user-mode','account-open');appPanel.classList.add('hidden');authPanel.classList.remove('hidden');$('#welcome').textContent='';$('#welcomeAvatar').textContent='';$('#accountMeta').textContent='';setPublicAuthVisible(true);const headerAccountLink=$('#headerAccountLink');if(headerAccountLink)headerAccountLink.textContent='Մուտք / Գրանցում';setMode('login')});
 async function showApp(){try{const data=await api('/api/me');currentUser=data.user;if(lockedAppRole&&currentUser.role!==lockedAppRole)throw new Error(lockedAppRole==='ADMIN'?'Այս էջը հասանելի է միայն ադմինիստրատորին։':'Այս հաշիվը չի համապատասխանում հավելվածի տեսակին։');$('#dashboard').classList.remove('admin-light');document.body.classList.add('authenticated','account-open');document.body.classList.toggle('driver-user-mode',currentUser.role==='DRIVER');document.body.classList.toggle('customer-user-mode',currentUser.role==='CUSTOMER');document.body.classList.toggle('admin-user-mode',currentUser.role==='ADMIN');authPanel.classList.add('hidden');appPanel.classList.remove('hidden');setPublicAuthVisible(false);const logoutDock=$('.logout-bottom');if(logoutDock&&$('#dashboard')&&currentUser.role!=='CUSTOMER')$('#dashboard').insertAdjacentElement('beforebegin',logoutDock);const headerAccountLink=$('#headerAccountLink');if(headerAccountLink)headerAccountLink.textContent='Պրոֆիլ';$('#welcome').textContent='Բարի գալուստ, '+currentUser.name;const welcomeAvatar=$('#welcomeAvatar');if(welcomeAvatar){welcomeAvatar.textContent=(currentUser.name||'?').trim().charAt(0).toUpperCase();if(currentUser.role==='DRIVER'){try{const photo=await api('/api/drivers/profile-photo');if(photo.photo){welcomeAvatar.textContent='';welcomeAvatar.style.backgroundImage='url("'+photo.photo+'")';welcomeAvatar.classList.add('has-photo')}}catch(_){}}}$('#accountMeta').textContent=currentUser.role==='DRIVER'?[driverAgeLabel(currentUser.dateOfBirth),(currentUser.driverLicenseCategories||[]).join(', '),currentUser.driverTransmission==='MANUAL'?'Մեխանիկական + ավտոմատ':'Ավտոմատ','Ստաժ՝ '+driverExperienceLabel(currentUser.driverExperienceMonths,currentUser.driverLicenseIssuedAt)].filter(Boolean).join(' • '):currentUser.email+' • '+({ADMIN:'Ադմինիստրատոր',DRIVER:'Վարորդ',CUSTOMER:'Հաճախորդ'}[currentUser.role]);if(currentUser.role==='DRIVER'){const rating=Number(currentUser.rating??currentUser.averageRating??5);const tier=rating>4.9?['ՊԼԱՏԻՆԱ','platinum']:rating>=4.8?['ՈՍԿԻ','gold']:rating>=4.7?['ԱՐԾԱԹ','silver']:rating>=4.5?['ԲՐՈՆԶ','bronze']:['ՎԱՐԿԱՆԻՇ','red'];const welcome=$('#welcome');welcome.querySelector('.driver-rating-tier')?.remove();const badge=document.createElement('span');badge.className='driver-rating-tier rating-'+tier[1];badge.textContent='★ '+rating.toFixed(2)+' · '+tier[0];welcome.appendChild(badge);const accountHead=$('#appPanel .account-head');const logout=$('#logout');if(accountHead&&logout&&!accountHead.contains(logout))accountHead.appendChild(logout);}if(currentUser.role==='ADMIN')await adminView();else if(currentUser.role==='DRIVER')await driverView();else await customerView();connectRealtime()}catch(err){console.error('STAP showApp error:',err);if(err.status===401){token='';localStorage.removeItem('stap_token');currentUser=null;document.body.classList.remove('authenticated','driver-user-mode','customer-user-mode','account-open');$('#welcome').textContent='';$('#welcomeAvatar').textContent='';$('#accountMeta').textContent='';appPanel.classList.add('hidden');authPanel.classList.remove('hidden');setPublicAuthVisible(true);message('#authMessage','Մուտքի ժամկետն ավարտվել է։ Խնդրում ենք կրկին մուտք գործել։',true);return}if(currentUser){document.body.classList.add('authenticated');document.body.classList.toggle('driver-user-mode',currentUser.role==='DRIVER');document.body.classList.toggle('customer-user-mode',currentUser.role==='CUSTOMER');document.body.classList.toggle('admin-user-mode',currentUser.role==='ADMIN');appPanel.classList.remove('hidden');authPanel.classList.add('hidden');message('#appMessage','Պրոֆիլը բացվեց, սակայն որոշ տվյալներ չհաջողվեց բեռնել։ Թարմացրեք էջը։ '+(err.message||''),true);return}message('#authMessage','Կապի կամ սերվերի ժամանակավոր խնդիր է։ Ձեր մուտքը պահպանված է․ փորձեք կրկին թարմացնել էջը։ '+(err.message||''),true);appPanel.classList.add('hidden');authPanel.classList.remove('hidden');setPublicAuthVisible(true)}}
@@ -1435,91 +1435,126 @@ const guestServiceChooser=$('#guestServiceChooser');
 const guestServiceChoices=$('#guestServiceChoices');
 const guestOrderForm=$('#guestOrderForm');
 const guestFormBackToServices=$('#guestFormBackToServices');
+const guestServiceSelect=$('#guestServiceSelect');
+const guestStapFields=$('#guestStapFields');
+const guestDeliveryFields=$('#guestDeliveryFields');
+let guestServiceCatalogue=[];
+let guestBookingHistoryStep=0;
+let guestSelectedService=null;
+function setGuestBookingStep(step){
+ guestBookingHistoryStep=step;
+ if(guestServiceChooser){guestServiceChooser.hidden=step!=='services';guestServiceChooser.style.display=step==='services'?'':'none';}
+ if(guestOrderForm){guestOrderForm.hidden=step!=='form';guestOrderForm.style.display=step==='form'?'':'none';}
+ if(guestFormBackToServices){guestFormBackToServices.hidden=step!=='form';}
+}
 function showGuestServiceChooser(){
  if(!guestBookingSection)return;
- document.body.classList.add('guest-booking-open');
- const homeMain=$('.stap-home-main');
- if(homeMain&&guestBookingSection.parentElement!==homeMain){guestBookingSection.classList.remove('section');guestBookingSection.classList.add('guest-booking-inline');homeMain.appendChild(guestBookingSection);}
  guestBookingSection.hidden=false;
- if(guestServiceChooser){guestServiceChooser.hidden=false;guestServiceChooser.style.display='';}
- if(guestOrderForm){guestOrderForm.hidden=true;guestOrderForm.style.display='none';}
- if(guestFormBackToServices){guestFormBackToServices.hidden=true;guestFormBackToServices.style.display='none';}
- guestBookingSection.scrollIntoView({behavior:'smooth',block:'nearest'});
+ document.body.classList.add('guest-booking-open');
+ setGuestBookingStep('services');
+ guestBookingSection.scrollTop=0;
+ document.querySelector('.guest-order-page-content')?.scrollTo({top:0,behavior:'instant'});
+ if(guestBookingHistoryStep===0){history.pushState({stapGuestOrder:'services'},'',location.pathname+location.search.split('&order=')[0]+'&order=services');guestBookingHistoryStep=1;}
+}
+function closeGuestBooking(){
+ if(guestBookingHistoryStep>0){history.back();return;}
+ if(guestBookingSection)guestBookingSection.hidden=true;
+ document.body.classList.remove('guest-booking-open');
 }
 function openGuestBooking(event){if(event)event.preventDefault();showGuestServiceChooser();}
 document.querySelectorAll('[data-open-guest-order]').forEach(link=>link.addEventListener('click',openGuestBooking));
-$('#guestBookingBack')?.addEventListener('click',()=>{
- if(guestBookingSection){guestBookingSection.hidden=true;document.body.classList.remove('guest-booking-open');document.querySelector('#services')?.scrollIntoView({behavior:'smooth',block:'start'});}
+$('#homeOrderButton')?.addEventListener('click',openGuestBooking);
+$('#guestBookingBack')?.addEventListener('click',closeGuestBooking);
+window.addEventListener('popstate',event=>{
+ if(!guestBookingSection||guestBookingSection.hidden)return;
+ if(guestBookingHistoryStep===2){setGuestBookingStep('services');guestBookingHistoryStep=1;return;}
+ guestBookingHistoryStep=0;guestBookingSection.hidden=true;document.body.classList.remove('guest-booking-open');
 });
-guestFormBackToServices?.addEventListener('click',()=>{
- if(guestServiceChooser){guestServiceChooser.hidden=false;guestServiceChooser.style.display='';}
- if(guestOrderForm){guestOrderForm.hidden=true;guestOrderForm.style.display='none';}
- guestFormBackToServices.hidden=true;guestFormBackToServices.style.display='none';
- guestServiceChooser?.scrollIntoView({behavior:'smooth',block:'start'});
-});
+guestFormBackToServices?.addEventListener('click',()=>{if(guestBookingHistoryStep===2){history.back();return;}setGuestBookingStep('services')});
 if(guestOrderForm){
- // Never expose booking fields before a concrete service is selected.
- guestOrderForm.hidden=true;guestOrderForm.style.display='none';
- if(guestServiceChooser){guestServiceChooser.hidden=false;guestServiceChooser.style.display='';}
- if(guestFormBackToServices){guestFormBackToServices.hidden=true;guestFormBackToServices.style.display='none';}
  const districtOptions='<option value="">Ընտրեք շրջանը</option>'+YEREVAN_DISTRICTS.map(d=>'<option value="'+esc(d)+'">'+esc(d)+'</option>').join('');
  ['pickupDistrict','destinationDistrict'].forEach(name=>{const field=guestOrderForm.elements[name];if(field)field.innerHTML=districtOptions});
- const guestServiceSelect=guestOrderForm.elements.serviceId,guestServiceDetails=$('#guestServiceDetails');
- const updateGuestQuote=async()=>{
-  const pickup=guestOrderForm.elements.pickupDistrict.value,destination=guestOrderForm.elements.destinationDistrict.value,isUrgent=guestOrderForm.elements.isUrgent.checked,serviceOption=guestServiceSelect?.selectedOptions?.[0],serviceExtra=Number(serviceOption?.dataset.price||0),summary=$('#guestFareSummary');
-  if(!pickup||!destination){summary.textContent='Ընտրեք երկու վարչական շրջան՝ գինը հաշվարկելու համար։';return}
-  summary.textContent='Հաշվարկվում է գործող սակագնով և պահանջարկի գործակցով…';
-  try{const q=await api('/api/routes/quote',{method:'POST',body:JSON.stringify({pickupDistrict:pickup,destinationDistrict:destination,isUrgent,extraChargeAmd:serviceExtra})});summary.textContent='Երևանի ցանկացած վարչական շրջան · Հիմնական արժեք՝ '+money(12000)+' · Մոտեցման վճար՝ '+money(q.approachFeeAmd)+(isUrgent?' · Շտապ կոճակ՝ '+money(5000)+' · Ցանցում չընդունված շտապ պատվերներ՝ '+String(q.pendingUrgentOrders||0)+' · Լրացուցիչ գործակից՝ +'+String(q.demandCoefficientPercent||0)+'% ('+money(q.demandCoefficientChargeAmd)+')':'')+' · Վերջնական արժեք՝ '+money(q.quotedFareAmd)}
-  catch(error){summary.textContent='Գինը հաշվարկել չհաջողվեց․ '+error.message}
- };
- const updateGuestService=()=>{
-  const opt=guestServiceSelect?.selectedOptions?.[0];
-  if(guestServiceDetails){guestServiceDetails.hidden=!opt?.value;guestServiceDetails.textContent=opt?.value?(opt.textContent+' · Հավելավճար՝ '+money(Number(opt.dataset.price||0))+(opt.dataset.requirements?' · '+opt.dataset.requirements:'')):'';}
-  updateGuestQuote();
- };
+ function renderGuestServices(items){
+  guestServiceCatalogue=items;
+  if(guestServiceSelect)guestServiceSelect.innerHTML='<option value="">Ընտրեք ծառայությունը</option>';
+  if(guestServiceChoices)guestServiceChoices.innerHTML='';
+  items.filter(item=>item.active!==false).forEach(item=>{
+   const option=document.createElement('option');option.value=item.id;option.textContent=item.title;option.dataset.price=String(Number(item.priceAmd||0));option.dataset.requirements=item.requirements||item.description||'';guestServiceSelect?.appendChild(option);
+   const button=document.createElement('button');button.type='button';button.className='guest-service-type';button.dataset.guestServiceId=item.id;
+   const isDelivery=item.id==='premium-delivery';
+   button.innerHTML='<span class="guest-service-card-icon">'+(isDelivery?'✦':'♛')+'</span><strong>'+esc(item.title)+'</strong><small>'+esc(item.description||'Ընտրեք՝ պատվերի ձևը բացելու համար։')+'</small><b>'+(isDelivery?'5,000–6,000 ֏':'12,000 ֏ + 3,000 ֏')+'</b><span class="guest-service-card-arrow">→</span>';
+   guestServiceChoices?.appendChild(button);
+  });
+ }
  function selectGuestService(id){
-  if(guestServiceSelect)guestServiceSelect.value=id||'';
-  updateGuestService();
-  if(guestServiceChooser){guestServiceChooser.hidden=true;guestServiceChooser.style.display='none';}
-  guestOrderForm.hidden=false;guestOrderForm.style.display='';
-  if(guestFormBackToServices){guestFormBackToServices.hidden=false;guestFormBackToServices.style.display='';}
-  guestOrderForm.scrollIntoView({behavior:'smooth',block:'start'});
+  const service=guestServiceCatalogue.find(item=>item.id===id&&item.active!==false);
+  if(!service)return;
+  guestSelectedService=service;
+  if(guestServiceSelect)guestServiceSelect.value=id;
+  const delivery=id==='premium-delivery';
+  if(guestStapFields){guestStapFields.hidden=delivery;guestStapFields.disabled=delivery;}
+  if(guestDeliveryFields){guestDeliveryFields.hidden=!delivery;guestDeliveryFields.disabled=!delivery;}
+  $('#guestSelectedServiceTitle').textContent=service.title;
+  const details=$('#guestServiceDetails');
+  if(details){details.hidden=false;details.textContent=service.requirements||service.description||'';}
+  setGuestBookingStep('form');
+  if(guestBookingHistoryStep!==2){history.pushState({stapGuestOrder:'form',serviceId:id},'',location.pathname+location.search.split('&order=')[0]+'&order='+encodeURIComponent(id));guestBookingHistoryStep=2;}
+  updateGuestQuote();
+  document.querySelector('.guest-order-page-content')?.scrollTo({top:0,behavior:'smooth'});
  }
  guestServiceChoices?.addEventListener('click',event=>{
-  const button=event.target.closest('[data-guest-service-id]');
-  if(!button)return;
-  selectGuestService(button.dataset.guestServiceId||'');
+  const button=event.target.closest('[data-guest-service-id]');if(button)selectGuestService(button.dataset.guestServiceId);
  });
- if(guestServiceSelect){
-  api('/api/tariffs').then(data=>{
-   (data.tariffs||[]).filter(item=>item.active!==false).forEach(item=>{
-    const option=document.createElement('option');
-    option.value=item.id;option.textContent=item.title;option.dataset.price=String(Number(item.priceAmd||0));option.dataset.requirements=item.requirements||item.description||'';
-    guestServiceSelect.appendChild(option);
-    const title=String(item.title||'');
-    const isStap=/stap|սթափ\s*վարորդ/i.test(title);
-    if(isStap){
-     const primary=guestServiceChoices?.querySelector('[data-guest-service-id=""]');
-     if(primary){primary.dataset.guestServiceId=item.id;primary.textContent=title;}
-    }else if(guestServiceChoices){
-     const button=document.createElement('button');button.type='button';button.className='guest-service-type guest-service-coming-soon';button.dataset.guestServiceId=item.id;button.textContent=title+' · ՇՈՒՏՈՎ';button.disabled=true;button.setAttribute('aria-label',title+' — պատվերի ձևը կավելացվի առանձին փուլում');guestServiceChoices.appendChild(button);
-    }
-   });
-  }).catch(error=>console.warn('Guest service catalogue:',error.message));
-  guestServiceSelect.addEventListener('change',updateGuestService);
- }
- ['pickupDistrict','destinationDistrict','isUrgent'].forEach(name=>guestOrderForm.elements[name]?.addEventListener('change',updateGuestQuote));
- guestOrderForm.addEventListener('submit',async event=>{
-  event.preventDefault();const button=guestOrderForm.querySelector('button[type=submit]');button.disabled=true;
+ async function updateGuestQuote(){
+  const summary=$('#guestFareSummary');if(!summary||!guestSelectedService)return;
+  if(guestSelectedService.id==='premium-delivery'){
+   const urgent=Boolean(guestDeliveryFields?.querySelector('[name="isUrgent"]')?.checked);
+   summary.textContent='Առաքման արժեք՝ 5,000 ֏'+(urgent?' · Շտապ հավելավճար՝ 1,000 ֏':'')+' · Վերջնական արժեք՝ '+money(urgent?6000:5000);
+   return;
+  }
+  const pickup=guestOrderForm.elements.pickupDistrict.value,destination=guestOrderForm.elements.destinationDistrict.value;
+  const urgent=Boolean(guestStapFields?.querySelector('[name="isUrgent"]')?.checked);
+  if(!pickup||!destination){summary.textContent='Ընտրեք մեկնարկի և նշանակման վարչական շրջանները՝ վերջնական արժեքը հաշվարկելու համար։';return;}
+  summary.textContent='Հաշվարկվում է գործող սակագնով…';
   try{
-   const f=new FormData(guestOrderForm);
-   const result=await api('/api/orders/guest',{method:'POST',body:JSON.stringify({name:f.get('name'),phone:f.get('phone'),serviceId:f.get('serviceId')||undefined,pickupDistrict:f.get('pickupDistrict'),destinationDistrict:f.get('destinationDistrict'),isUrgent:f.get('isUrgent')==='on',note:f.get('note')||'',pickupNote:f.get('pickupNote')||'',destinationNote:f.get('destinationNote')||'',transmissionType:f.get('transmissionType')||'AUTOMATIC',vehicleFuelType:f.get('vehicleFuelType')||'PETROL',passengerCount:Number(f.get('passengerCount')||1)})});
+   const q=await api('/api/routes/quote',{method:'POST',body:JSON.stringify({pickupDistrict:pickup,destinationDistrict:destination,isUrgent:urgent,extraChargeAmd:Number(guestSelectedService.priceAmd||0)})});
+   summary.textContent='Հիմնական արժեք՝ 12,000 ֏ · Մոտեցում՝ '+money(q.approachFeeAmd)+(urgent?' · Շտապ՝ 5,000 ֏':'')+(Number(q.demandCoefficientChargeAmd)>0?' · Պահանջարկի հավելում՝ '+money(q.demandCoefficientChargeAmd):'')+' · Վերջնական արժեք՝ '+money(q.quotedFareAmd);
+  }catch(error){summary.textContent='Գինը հաշվարկել չհաջողվեց․ '+error.message;}
+ }
+ ['pickupDistrict','destinationDistrict'].forEach(name=>guestOrderForm.elements[name]?.addEventListener('change',updateGuestQuote));
+ guestStapFields?.querySelector('[name="isUrgent"]')?.addEventListener('change',updateGuestQuote);
+ guestDeliveryFields?.querySelector('[name="isUrgent"]')?.addEventListener('change',updateGuestQuote);
+ guestOrderForm.addEventListener('submit',async event=>{
+  event.preventDefault();const button=guestOrderForm.querySelector('button[type=submit]');if(!guestSelectedService)return;
+  button.disabled=true;
+  try{
+   const f=new FormData(guestOrderForm),delivery=guestSelectedService.id==='premium-delivery';
+   const payload={
+    name:f.get('name'),phone:f.get('phone'),serviceId:guestSelectedService.id,
+    isUrgent:delivery?guestDeliveryFields.querySelector('[name="isUrgent"]').checked:guestStapFields.querySelector('[name="isUrgent"]').checked,
+    note:f.get('note')||'',pickupNote:f.get('pickupNote')||'',destinationNote:f.get('destinationNote')||'',
+    transmissionType:f.get('transmissionType')||'AUTOMATIC',vehicleFuelType:f.get('vehicleFuelType')||'PETROL',
+    passengerCount:Number(f.get('passengerCount')||1),
+    senderName:f.get('senderName')||'',senderPhone:f.get('senderPhone')||'',
+    recipientName:f.get('recipientName')||'',recipientPhone:f.get('recipientPhone')||'',
+    pickupAddress:f.get('pickupAddress')||'',destinationAddress:f.get('destinationAddress')||'',
+    parcelAccepted:f.get('parcelAccepted')==='on'
+   };
+   if(!delivery){payload.pickupDistrict=f.get('pickupDistrict');payload.destinationDistrict=f.get('destinationDistrict');}
+   const result=await api('/api/orders/guest',{method:'POST',body:JSON.stringify(payload)});
    message('#guestOrderMessage',result.message+' Պատվերի համար՝ #'+String(result.order.orderCode||'----').padStart(4,'0')+' · '+money(result.order.fareAmd));
-   guestOrderForm.reset();$('#guestFareSummary').textContent='Պատվերն ուղարկվեց։';
-  }catch(error){message('#guestOrderMessage',error.message,true)}
-  finally{button.disabled=false}
+   $('#guestFareSummary').textContent='Վերջնական արժեք՝ '+money(result.order.fareAmd);
+   button.textContent='ՊԱՏՎԵՐԸ ԸՆԴՈՒՆՎԵՑ';
+  }catch(error){message('#guestOrderMessage',error.message,true);}
+  finally{button.disabled=false;}
+ });
+ api('/api/tariffs').then(data=>renderGuestServices(data.tariffs||[])).catch(error=>{
+  console.warn('Guest service catalogue:',error.message);
+  renderGuestServices([
+   {id:'stap-driver',title:'ՍԹԱՓ ՎԱՐՈՐԴ',description:'Ձեր մեքենայով անվտանգ ուղևորություն Երևանում։',requirements:'12,000 ֏ + 3,000 ֏ մոտեցում։ Շտապ՝ +5,000 ֏։',priceAmd:0,active:true},
+   {id:'premium-delivery',title:'ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ',description:'Անհատական առաքում՝ ուղարկողի և ստացողի տվյալներով։',requirements:'Սովորական՝ 5,000 ֏ · Շտապ՝ 6,000 ֏։',priceAmd:0,active:true}
+  ]);
  });
 }
-
 async function loadPublishedTariffs(){const root=$('#publishedTariffs');if(root){root.innerHTML='';root.hidden=true;}}
 loadPublishedTariffs();
