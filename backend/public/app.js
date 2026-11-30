@@ -1033,6 +1033,9 @@ async function customerView(){
 
  // Customer left navigation: open the customer's own order history as a dedicated panel.
  const customerDashboard=$('#dashboard');
+ customerDashboard?.querySelector('.customer-home-actions')?.remove();
+ customerDashboard?.querySelector('.customer-persistent-footer')?.remove();
+ ['rules','requirements','legal','privacy','about','services','tariffs'].forEach(name=>customerDashboard?.querySelector('[data-customer-content="'+name+'"]')?.remove());
  if(customerDashboard&&!customerDashboard.querySelector('.customer-account-sidebar')){
   const side=document.createElement('aside');
   side.className='customer-account-sidebar';
