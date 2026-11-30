@@ -1516,7 +1516,14 @@ document.addEventListener('DOMContentLoaded',applySiteContent);
 
 const guestBookingSection=$('#order-service');
 // Keep the active guest booking step in the URL so refresh restores that same page.
-const initialGuestOrder=new URL(location.href).searchParams.get('order');
+const guestOrderUrl=new URL(location.href);
+const requestedGuestOrder=guestOrderUrl.searchParams.get('order');
+// Legacy links used order=stap-driver on the homepage; that must never auto-open the booking form.
+const initialGuestOrder=requestedGuestOrder==='stap-driver'?null:requestedGuestOrder;
+if(requestedGuestOrder==='stap-driver'){
+ guestOrderUrl.searchParams.delete('order');
+ history.replaceState(history.state,'',guestOrderUrl.pathname+guestOrderUrl.search+guestOrderUrl.hash);
+}
 if(guestBookingSection){
  guestBookingSection.hidden=true;
  guestBookingSection.setAttribute('hidden','');
