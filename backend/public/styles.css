@@ -5529,3 +5529,56 @@ body.authenticated.customer-user-mode [data-customer-content="booking"]{display:
     white-space:nowrap!important;
   }
 }
+
+
+/* One authenticated customer masthead: logo, greeting and logout share the site header. */
+body.authenticated.customer-user-mode .customer-fixed-top-header{display:none!important}
+body.authenticated.customer-user-mode .guest-topbar{display:block!important;position:relative!important;z-index:500!important}
+body.authenticated.customer-user-mode .guest-topbar .stap-header-layout{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+ width:min(1190px,calc(100% - 40px))!important;min-height:76px!important;height:auto!important;padding:10px 0!important;
+ gap:clamp(10px,2vw,24px)!important;flex-wrap:nowrap!important;
+}
+body.authenticated.customer-user-mode .guest-topbar .stap-brand-stack{flex:0 0 auto!important;min-width:0!important;margin:0!important}
+body.authenticated.customer-user-mode .guest-topbar .stap-brand-stack .brand-logo{display:block!important;width:clamp(120px,18vw,174px)!important;max-height:44px!important;object-fit:contain!important}
+body.authenticated.customer-user-mode .guest-topbar .guest-header-car{display:none!important}
+body.authenticated.customer-user-mode .guest-topbar .stap-header-actions{
+ display:flex!important;flex:0 1 auto!important;align-items:center!important;justify-content:flex-end!important;
+ gap:clamp(8px,1.5vw,16px)!important;min-width:0!important;margin-left:auto!important;flex-direction:row!important;
+}
+body.authenticated.customer-user-mode .header-customer-greeting{
+ display:inline-flex!important;align-items:center!important;justify-content:flex-end!important;
+ max-width:min(55vw,620px)!important;min-width:0!important;white-space:nowrap!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;text-align:right!important;
+ color:#f1d58e!important;font-size:clamp(12px,1.2vw,15px)!important;font-weight:800!important;line-height:1.25!important;
+}
+body.authenticated.customer-user-mode .header-customer-logout{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
+ min-width:76px!important;min-height:40px!important;padding:9px 16px!important;white-space:nowrap!important;
+ border:1px solid #d8b777!important;border-radius:9px!important;background:linear-gradient(120deg,#f1d59a,#c49a58)!important;
+ color:#17130d!important;font-size:12px!important;font-weight:900!important;letter-spacing:.05em!important;
+}
+body.authenticated.customer-user-mode .header-customer-greeting[hidden],
+body.authenticated.customer-user-mode .header-customer-logout[hidden],
+body.authenticated.customer-user-mode #headerAccountLink[hidden],
+body.authenticated.customer-user-mode #headerRegisterLink[hidden]{display:none!important}
+@media(max-width:560px){
+ body.authenticated.customer-user-mode .guest-topbar .stap-header-layout{
+  width:calc(100% - 22px)!important;min-height:64px!important;padding:8px 0!important;gap:8px!important;
+ }
+ body.authenticated.customer-user-mode .guest-topbar .stap-brand-stack .brand-logo{
+  width:clamp(94px,29vw,126px)!important;max-height:34px!important;
+ }
+ body.authenticated.customer-user-mode .guest-topbar .stap-header-actions{gap:7px!important}
+ body.authenticated.customer-user-mode .header-customer-greeting{
+  max-width:calc(100vw - 220px)!important;font-size:10px!important;
+ }
+ body.authenticated.customer-user-mode .header-customer-logout{
+  min-width:54px!important;min-height:34px!important;padding:7px 9px!important;font-size:10px!important;
+ }
+}
+@media(max-width:360px){
+ body.authenticated.customer-user-mode .guest-topbar .stap-brand-stack .brand-logo{width:88px!important}
+ body.authenticated.customer-user-mode .header-customer-greeting{max-width:calc(100vw - 180px)!important;font-size:9px!important}
+ body.authenticated.customer-user-mode .header-customer-logout{min-width:48px!important;padding:6px!important}
+}
