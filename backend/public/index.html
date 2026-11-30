@@ -81,7 +81,7 @@
       <label>Նշանակման վարչական շրջան<select name="destinationDistrict" required><option value="">Ընտրեք շրջանը</option></select></label>
       <div class="guest-choice-group" role="group" aria-label="Փոխանցման տուփ"><span class="guest-choice-label">Փոխանցման տուփ</span><input type="hidden" name="transmissionType" value="AUTOMATIC"><div class="guest-choice-buttons"><button type="button" class="guest-choice-button is-selected" data-choice-name="transmissionType" data-choice-value="AUTOMATIC" aria-pressed="true">Ավտոմատ</button><button type="button" class="guest-choice-button" data-choice-name="transmissionType" data-choice-value="MANUAL" aria-pressed="false">Մեխանիկական</button></div></div>
       <div class="guest-choice-group" role="group" aria-label="Մեքենայի վառելիքի տեսակ"><span class="guest-choice-label">Մեքենայի վառելիք / տեսակ</span><input type="hidden" name="vehicleFuelType" value="PETROL"><div class="guest-choice-buttons"><button type="button" class="guest-choice-button is-selected" data-choice-name="vehicleFuelType" data-choice-value="PETROL" aria-pressed="true">Բենզին</button><button type="button" class="guest-choice-button" data-choice-name="vehicleFuelType" data-choice-value="HYBRID" aria-pressed="false">Հիբրիդ</button><button type="button" class="guest-choice-button" data-choice-name="vehicleFuelType" data-choice-value="ELECTRIC" aria-pressed="false">Էլեկտրական</button></div></div>
-      <label>Ուղևորների քանակ<input name="passengerCount" type="number" min="1" max="8" value="1"></label>
+      <label>Ուղևորների քանակ<select name="passengerCount" required><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 և ավելի</option></select></label>
      </div>
      <label class="guest-urgent-option"><input name="isUrgent" type="checkbox"> <span><b>ՇՏԱՊ</b><small>Ավելացվում է 5,000 ֏</small></span></label>
      <div class="guest-order-fields"><label>Մեկնարկի լրացուցիչ մանրամասներ<input name="pickupNote" maxlength="500" placeholder="Փողոց, շենք, մուտք (ըստ ցանկության)"></label><label>Նշանակման լրացուցիչ մանրամասներ<input name="destinationNote" maxlength="500" placeholder="Փողոց, շենք, մուտք (ըստ ցանկության)"></label></div>
@@ -103,6 +103,17 @@
     <div id="guestServiceDetails" class="guest-service-details" hidden></div>
     <div id="guestFareSummary" class="guest-fare-summary">Ընտրեք անհրաժեշտ տվյալները՝ արժեքը տեսնելու համար։</div>
     <label class="guest-terms-consent"><input type="checkbox" name="termsAccepted" required><span>Հաստատելով պատվերը՝ դուք ընդունում եք կայքում հրապարակված <a href="#legal" data-important-info-target="legal">օգտագործման պայմանները</a> և <a href="#privacy-policy" data-important-info-target="privacy-policy">գաղտնիության քաղաքականությունը</a>։</span></label>
+    <div id="guestVehicleDocumentsNotice" class="guest-documents-modal" hidden role="dialog" aria-modal="true" aria-labelledby="guestDocumentsTitle">
+     <div class="guest-documents-card">
+      <div class="guest-documents-kicker">ԱՆՎՏԱՆԳՈՒԹՅԱՆ ՊԱՐՏԱԴԻՐ ՊԱՅՄԱՆՆԵՐ</div>
+      <h3 id="guestDocumentsTitle">Մեքենայի փաստաթղթերի հաստատում</h3>
+      <p>Պատվերի կատարման համար պարտադիր է մեքենայի տեխնիկական անձնագրի պլաստիկ քարտի առկայությունը և գործող ԱՊՊԱ/ԿԱՍԿՈ ապահովագրությունը։</p>
+      <p>Վարորդն իրավունք ունի պահանջելու մեքենայի տեխնիկական անձնագիրը՝ տվյալները և փաստաթղթերի առկայությունը ստուգելու համար։</p>
+      <p>Նշված փաստաթղթերից որևէ մեկի բացակայության դեպքում վարորդն իրավունք ունի հրաժարվել պատվերի կատարումից։ Եթե պատվերը, այնուամենայնիվ, կատարվում է, դրա հետ կապված պատասխանատվությունը կրում են միայն վարորդը և/կամ պատվիրատուն։</p>
+      <label class="guest-documents-ack"><input type="checkbox" id="guestDocumentsAccepted"><span>Ծանոթացել եմ և հաստատում եմ նշված պայմանները։</span></label>
+      <div class="guest-documents-actions"><button type="button" id="guestDocumentsCancel" class="guest-documents-cancel">ՉԵՂԱՐԿԵԼ</button><button type="button" id="guestDocumentsConfirm" class="guest-documents-confirm">ՀԱՍՏԱՏԵԼ ՊԱՏՎԵՐԸ</button></div>
+     </div>
+    </div>
     <button type="submit" class="guest-order-submit">ՀԱՍՏԱՏԵԼ ՊԱՏՎԵՐԸ <span>→</span></button>
     <p id="guestOrderMessage" class="message" role="status"></p>
     <small class="guest-order-footnote">Պատվերը հասանելի է նաև առանց գրանցման։ Պատվերների պատմությունը և գնահատականները կապվում են հեռախոսահամարի հետ։</small>
