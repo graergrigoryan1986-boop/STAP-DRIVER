@@ -982,7 +982,7 @@ async function customerView(){
     </section>
     <label>Մեկնարկի հասցե<input name="pickupAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
     <label>Նշանակման հասցե<input name="destinationAddress" required minlength="3" placeholder="Փողոց, շենքի համար կամ օբյեկտ"></label>
-    <label class="route-note-field general-order-note">Ընդհանուր լրացուցիչ նշումներ<textarea name="note" rows="2" maxlength="1000" placeholder="Օրինակ՝ X ռեստորանի հետին մուտք, զանգահարել ժամանելիս, հատուկ պայմաններ"></textarea></label>
+    <label class="route-note-field general-order-note">Ընդհանուր լրացուցիչ նշումներ<textarea name="note" rows="2" maxlength="1000" placeholder="Օրինակ՝ պատվիրատուն այլ անձ է՝ նշել նրա անունը և հեռախոսը, այլ կոնտակտային համար, մուտքի կամ հանդիպման այլ հասցե, շենքի մուտք/հարկ, կողմնորոշիչ, զանգահարել ժամանելիս, փոխանցման հատուկ ցուցումներ…"></textarea></label>
     <section class="premium-delivery-fields" id="premiumDeliveryFields" hidden>
      <div class="premium-delivery-heading"><span>STAP DRIVER · DELIVERY</span><h4>ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ</h4><strong>5,000 ֏ · ԱՄԲՈՂՋ ԵՐԵՎԱՆՈՒՄ</strong><p>Ապահով և վստահելի առաքում՝ ֆիքսված գործընկերների կողմից։</p></div>
      <div class="delivery-contact-pair">
@@ -1039,6 +1039,27 @@ async function customerView(){
   </nav>
  `;
 
+ // Customer left navigation: open the customer's own order history as a dedicated panel.
+ const customerDashboard=$('#dashboard');
+ if(customerDashboard&&!customerDashboard.querySelector('.customer-account-sidebar')){
+  const side=document.createElement('aside');
+  side.className='customer-account-sidebar';
+  side.setAttribute('aria-label','Հաճախորդի բաժիններ');
+  side.innerHTML='<div class="customer-account-sidebar-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</div><button type="button" class="customer-sidebar-link" data-customer-sidebar="orders"><span>▤</span><span>Պատվերների պատմություն</span></button><button type="button" class="customer-sidebar-link" data-customer-sidebar="profile"><span>♙</span><span>Անձնական էջ</span></button>';
+  customerDashboard.insertBefore(side,customerDashboard.firstChild);
+  side.querySelectorAll('[data-customer-sidebar]').forEach(button=>button.addEventListener('click',()=>{
+   const page=button.dataset.customerSidebar;
+   toggleCustomerPanel(page);
+   side.querySelectorAll('.customer-sidebar-link').forEach(item=>item.classList.toggle('active',item===button));
+  }));
+ }
+ const customerHistoryPanel=$('[data-customer-content="orders"]');
+ if(customerHistoryPanel){
+  const heading=customerHistoryPanel.querySelector('.customer-panel-head h3');
+  if(heading)heading.textContent='ՊԱՏՎԵՐՆԵՐԻ ՊԱՏՄՈՒԹՅՈՒՆ';
+  const historyList=$('#myOrders');
+  if(historyList)historyList.setAttribute('aria-label','Հաճախորդի սեփական պատվերների պատմություն');
+ }
  // Vehicle catalogue and camera handlers run after driver dashboard markup is mounted.
  const toggleCustomerPanel=name=>{
    if(name==='new')name='booking';
