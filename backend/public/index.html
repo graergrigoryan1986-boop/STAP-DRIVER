@@ -111,12 +111,20 @@
     <div class="guest-terms-consent"><span>Հաստատելով պատվերը՝ դուք ընդունում եք կայքում հրապարակված <a href="#legal" data-important-info-target="legal">օգտագործման պայմանները</a> և <a href="#privacy-policy" data-important-info-target="privacy-policy">գաղտնիության քաղաքականությունը</a>։</span><input type="hidden" name="termsAccepted" id="guestTermsAccepted" value=""><button type="button" id="guestTermsAcceptButton" class="guest-terms-accept" aria-pressed="false">ԸՆԴՈՒՆՈՒՄ ԵՄ</button></div>
     <div id="guestVehicleDocumentsNotice" class="guest-documents-modal" hidden role="dialog" aria-modal="true" aria-labelledby="guestDocumentsTitle">
      <div class="guest-documents-card">
-      <div class="guest-documents-kicker">ԱՆՎՏԱՆԳՈՒԹՅԱՆ ՊԱՐՏԱԴԻՐ ՊԱՅՄԱՆՆԵՐ</div>
-      <h3 id="guestDocumentsTitle">Մեքենայի փաստաթղթերի հաստատում</h3>
-      <p>Պատվերի կատարման համար պարտադիր է մեքենայի տեխնիկական անձնագրի պլաստիկ քարտի առկայությունը և գործող ԱՊՊԱ/ԿԱՍԿՈ ապահովագրությունը։</p>
-      <p>Վարորդն իրավունք ունի պահանջելու մեքենայի տեխնիկական անձնագիրը՝ տվյալները և փաստաթղթերի առկայությունը ստուգելու համար։</p>
-      <p>Նշված փաստաթղթերից որևէ մեկի բացակայության դեպքում վարորդն իրավունք ունի հրաժարվել պատվերի կատարումից։ Եթե պատվերը, այնուամենայնիվ, կատարվում է, դրա հետ կապված պատասխանատվությունը կրում են միայն վարորդը և/կամ պատվիրատուն։</p>
-      <label class="guest-documents-ack"><input type="checkbox" id="guestDocumentsAccepted"><span>Ծանոթացել եմ և հաստատում եմ նշված պայմանները։</span></label>
+      <div class="guest-documents-kicker">ՄԵՔԵՆԱՅԻ ՓԱՍՏԱԹՂԹԵՐ</div>
+      <h3 id="guestDocumentsTitle">Նշեք փաստաթղթերի կարգավիճակը</h3>
+      <p class="guest-documents-short-note">Տեղեկությունը կփոխանցվի վարորդին։</p>
+      <input type="hidden" name="insuranceStatus" value="">
+      <div class="guest-document-choice" role="group" aria-label="ԱՊՊԱ ԿԱՍԿՈ">
+       <strong>ԱՊՊԱ / ԿԱՍԿՈ</strong>
+       <div class="guest-document-choice-buttons"><button type="button" class="guest-document-choice-button" data-choice-name="insuranceStatus" data-choice-value="VALID" aria-pressed="false">ԳՈՐԾՈՂ</button><button type="button" class="guest-document-choice-button" data-choice-name="insuranceStatus" data-choice-value="INVALID" aria-pressed="false">ԱՆՎԱՎԵՐ</button></div>
+      </div>
+      <input type="hidden" name="technicalPassportAvailable" value="">
+      <div class="guest-document-choice" role="group" aria-label="Տեխնիկական անձնագիր">
+       <strong>Տեխնիկական անձնագիրը ինձ մոտ է</strong>
+       <div class="guest-document-choice-buttons"><button type="button" class="guest-document-choice-button" data-choice-name="technicalPassportAvailable" data-choice-value="YES" aria-pressed="false">ԱՅՈ</button><button type="button" class="guest-document-choice-button" data-choice-name="technicalPassportAvailable" data-choice-value="NO" aria-pressed="false">ՈՉ</button></div>
+      </div>
+      <label class="guest-documents-ack"><input type="checkbox" id="guestDocumentsAccepted"><span>Հաստատում եմ նշված տեղեկությունները։</span></label>
       <div class="guest-documents-actions"><button type="button" id="guestDocumentsCancel" class="guest-documents-cancel">ՉԵՂԱՐԿԵԼ</button><button type="button" id="guestDocumentsConfirm" class="guest-documents-confirm">ՀԱՍՏԱՏԵԼ ՊԱՏՎԵՐԸ</button></div>
      </div>
     </div>
