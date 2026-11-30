@@ -23,41 +23,7 @@
 
 
 
-<section class="section guest-booking-section" id="order-service" hidden>
- <div class="container">
-  <div class="guest-booking-card">
-   <div class="guest-booking-heading"><span>STAP DRIVER · ԱՄՐԱԳՐՈՒՄ</span><h2>Նոր պատվեր</h2><p>Ընտրեք ծառայությունը՝ պատվերը լրացնելու համար։ Գրանցվել պարտադիր չէ։</p></div>
-   <div id="guestServiceChooser" class="guest-service-chooser"><h3>Ընտրեք ծառայությունը</h3><div id="guestServiceChoices" class="guest-service-types"><button type="button" class="guest-service-type" data-guest-service-id="">STAP ՎԱՐՈՐԴ</button></div></div>
-   <form id="guestOrderForm" class="guest-order-form" hidden>
-    <div class="guest-form-section"><h3>Պատվիրատուի տվյալներ</h3>
-     <div class="guest-form-grid"><label>Անուն Ազգանուն<input name="name" required minlength="2" maxlength="100" placeholder="Անուն Ազգանուն"></label><label>Հեռախոսահամար<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required minlength="7" placeholder="+374 XX XXX XXX"></label></div>
-    </div>
-    <div class="guest-form-section" hidden>
-     <label>Ծառայության տեսակ<select name="serviceId" id="guestServiceSelect"><option value="">STAP ՎԱՐՈՐԴ</option></select></label>
-     <p id="guestServiceDetails" class="guest-service-details" hidden></p>
-    </div>
-    <div class="guest-form-section"><h3>Երթուղու տվյալներ</h3>
-     <div class="guest-form-grid"><label>Մեկնարկի վարչական շրջան<select name="pickupDistrict" id="guestPickupDistrict" required></select></label><label>Նշանակման վարչական շրջան<select name="destinationDistrict" id="guestDestinationDistrict" required></select></label></div>
-     <div class="guest-form-grid"><label>Մեկնարկի հասցե / մանրամասներ<input name="pickupNote" maxlength="500" placeholder="Փողոց, շենք, մուտք"></label><label>Նշանակման հասցե / մանրամասներ<input name="destinationNote" maxlength="500" placeholder="Փողոց, շենք, մուտք"></label></div>
-    </div>
-    <div class="guest-form-section"><h3>Մեքենայի և ուղևորների տվյալներ</h3>
-     <div class="guest-choice-row"><span>Փոխանցման տուփ</span><label><input type="radio" name="transmissionType" value="AUTOMATIC" checked> Ավտոմատ</label><label><input type="radio" name="transmissionType" value="MANUAL"> Մեխանիկական</label></div>
-     <div class="guest-choice-row"><span>Շարժիչի տեսակ</span><label><input type="radio" name="vehicleFuelType" value="PETROL" checked> Բենզին</label><label><input type="radio" name="vehicleFuelType" value="HYBRID"> Հիբրիդ</label><label><input type="radio" name="vehicleFuelType" value="ELECTRIC"> Էլեկտրական</label></div>
-     <label>Ուղևորների քանակ<select name="passengerCount"><option value="1">1 ուղևոր</option><option value="2">2 ուղևոր</option><option value="3">3 ուղևոր</option><option value="4">4 ուղևոր</option><option value="5">5 ուղևոր</option><option value="6">6 ուղևոր</option><option value="7">7 ուղևոր</option><option value="8">8 ուղևոր</option></select></label>
-    </div>
-    <div class="guest-form-section"><h3>Ժամանակ և նշումներ</h3>
-     <label class="guest-urgent-toggle"><input type="checkbox" name="isUrgent"> Շտապ պատվեր</label>
-     <label>Լրացուցիչ նշումներ<textarea name="note" rows="3" maxlength="1000" placeholder="Լրացուցիչ տեղեկություն պատվերի համար"></textarea></label>
-     <p id="guestFareSummary" class="guest-fare-summary">Ընտրեք երկու վարչական շրջան՝ գինը հաշվարկելու համար։</p>
-    </div>
-    <button type="submit" class="guest-submit-button">Ուղարկել պատվերը</button>
-    <p id="guestOrderMessage" class="message" role="status"></p>
-   </form>
-   <button type="button" class="guest-back-button" id="guestFormBackToServices" hidden>Վերադառնալ ծառայությունների ընտրությանը</button>
-   <button type="button" class="guest-back-button" id="guestBookingBack">Վերադառնալ գլխավոր էջ</button>
-  </div>
- </div>
-</section>
+
 
 <section class="section booking-section" id="account"><div class="container booking-layout">
 <div>
