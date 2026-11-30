@@ -218,8 +218,8 @@ document.body.appendChild(importantInfoModal);
 function hideImportantInfoModal(){importantInfoModal.hidden=true;importantInfoModal.querySelector('.stap-info-modal-content').replaceChildren();}
 function closeImportantInfoModal(){
  hideImportantInfoModal();
- // Close the in-page information view without traversing browser history.
- // history.back() here can replay stale SPA states and cause the view to flash/reopen.
+ if(document.body.classList.contains('customer-user-mode')&&typeof window.stapCustomerRestoreInfo==='function')window.stapCustomerRestoreInfo();
+ // Clear only the modal marker; never traverse stale browser history.
  if(history.state?.stapInfoModal){
   const url=new URL(location.href);url.hash='';
   const cleanState={...history.state};delete cleanState.stapInfoModal;
@@ -232,6 +232,7 @@ importantInfoModal.querySelector('.stap-info-modal-back')?.addEventListener('cli
 function showImportantInfoInPlace(targetName,host){
  const source=importantInfoSource.querySelector('#'+targetName);
  if(!source)return;
+ if(document.body.classList.contains('customer-user-mode')&&typeof window.stapCustomerPrepareInfo==='function')window.stapCustomerPrepareInfo();
  const content=importantInfoModal.querySelector('.stap-info-modal-content');
  content.replaceChildren();
  const view=source.cloneNode(true);
@@ -1159,6 +1160,7 @@ async function customerView(){
  // Vehicle catalogue and camera handlers run after driver dashboard markup is mounted.
  const customerPanelHistory=[];
  let customerCurrentPanel=null;
+ let customerInfoReturnPanel=null;
  const setCustomerPanel=(name,record=true)=>{
   if(name==='new')name='booking';
   const panels=[...document.querySelectorAll('[data-customer-content]')];
@@ -1181,8 +1183,15 @@ async function customerView(){
   window.scrollTo({top:0,left:0,behavior:'auto'});
  };
  const toggleCustomerPanel=name=>setCustomerPanel(name,true);
+ window.stapCustomerPrepareInfo=()=>{customerInfoReturnPanel=customerCurrentPanel;};
+ window.stapCustomerRestoreInfo=()=>{
+  const previous=customerInfoReturnPanel;customerInfoReturnPanel=null;
+  if(previous&&setCustomerPanel(previous,false))return;
+  showCustomerHome();
+ };
  window.stapCustomerGoBack=()=>{
   if(!document.body.classList.contains('customer-user-mode'))return;
+  if(!importantInfoModal.hidden){closeImportantInfoModal();return;}
   const previous=customerPanelHistory.length?customerPanelHistory.pop():null;
   if(previous&&setCustomerPanel(previous,false))return;
   showCustomerHome();
