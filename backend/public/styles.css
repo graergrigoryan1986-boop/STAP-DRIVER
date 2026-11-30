@@ -4693,3 +4693,19 @@ body.customer-user-mode #customerBookingWizard .customer-luxury-group select{
  .customer-sidebar-link{min-height:39px;padding:7px 8px;font-size:11px}
  #dashboard> :not(.customer-account-sidebar){width:100%;min-width:0}
 }
+
+.site-legal-footer,.customer-persistent-footer{display:none!important}
+.important-info-section:not(.is-info-active){display:none!important}
+.important-info-inline-view{display:block!important;width:100%;margin:18px 0 0!important;padding:18px!important;box-sizing:border-box;border:1px solid rgba(218,177,88,.48);border-radius:16px;background:linear-gradient(145deg,#111,#050505)}
+.important-info-inline-view>.container{width:100%;max-width:none;padding:0;margin:0}
+.important-info-inline-view .section-head{margin:0 0 12px}
+.important-info-inline-view .section-head h2{color:#f0ca78}
+.important-info-inline-view .legal-notice-list{max-height:60vh;overflow:auto}
+.stap-home-main .guest-booking-inline{display:block!important;width:100%;margin:18px 0 0;padding:0}
+.stap-home-main .guest-booking-inline>.container{width:100%;max-width:none;padding:0}
+.stap-home-main .guest-booking-inline .guest-booking-card{margin:0;width:100%;box-sizing:border-box}
+.customer-account-sidebar-divider{height:1px;background:rgba(224,184,98,.25);margin:5px 2px}
+.customer-info-destination{grid-column:2!important;min-width:0;width:100%}
+.customer-info-destination:empty{display:none}
+.customer-account-sidebar [data-info-target]{justify-content:flex-start}
+@media(max-width:700px){.customer-info-destination{grid-column:1!important}.important-info-inline-view{padding:13px!important;margin:10px 0!important}.stap-home-main .guest-booking-inline{margin-top:12px}}
