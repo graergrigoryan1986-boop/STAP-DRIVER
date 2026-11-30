@@ -180,14 +180,27 @@ importantInfoToggle?.addEventListener('click',event=>{
  if(importantInfoMenu)importantInfoMenu.hidden=!opening;
  importantInfoToggle.setAttribute('aria-expanded',String(opening));
 });
+// Keep the information as a source for the left navigation only; never render it at the page bottom.
+const importantInfoSource=document.createElement('div');
+importantInfoSource.id='importantInfoSource';
+importantInfoSource.hidden=true;
+document.body.appendChild(importantInfoSource);
+['tariffs','about','contacts','legal','privacy-policy'].forEach(id=>{const node=document.getElementById(id);if(node)importantInfoSource.appendChild(node);});
 function showImportantInfoInPlace(targetName,host){
- const target=targetName==='privacy-policy'?$('#legal'):$('#'+targetName);
- if(!target||!host)return;
- host.querySelectorAll('.important-info-inline-view').forEach(node=>{node.hidden=true;node.classList.remove('is-info-active')});
- target.classList.add('important-info-inline-view','is-info-active');target.hidden=false;host.appendChild(target);
- if(targetName==='privacy-policy'){const privacy=$('#privacy-policy-public');if(privacy)privacy.open=true;}
- if(targetName==='legal'){const acts=$('#legal-acts-details');if(acts)acts.open=true;}
- target.scrollIntoView({behavior:'smooth',block:'nearest'});
+ const sourceId=targetName==='privacy-policy'?'privacy-policy':targetName;
+ const source=importantInfoSource.querySelector('#'+sourceId);
+ if(!source||!host)return;
+ host.querySelectorAll('.important-info-inline-view').forEach(node=>node.remove());
+ const view=source.cloneNode(true);
+ view.removeAttribute('id');
+ view.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+ view.classList.remove('important-info-section');
+ view.classList.add('important-info-inline-view','is-info-active');
+ view.hidden=false;
+ host.appendChild(view);
+ if(targetName==='privacy-policy'){const privacy=view.querySelector('details');if(privacy)privacy.open=true;}
+ if(targetName==='legal'){const acts=view.querySelector('details');if(acts)acts.open=true;}
+ view.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 document.querySelectorAll('[data-important-info-target]').forEach(link=>link.addEventListener('click',event=>{
  event.preventDefault();const targetName=link.dataset.importantInfoTarget;closeImportantInfoMenu();
