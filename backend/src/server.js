@@ -61,6 +61,8 @@ app.get('/api/public/maps-config', (req,res) => {
     suggestApiKey: process.env.YANDEX_GEOSUGGEST_API_KEY || ''
   });
 });
+// Friendly role-specific entry points. /driver always opens the driver portal without relying on query parameters.
+app.get(['/driver','/driver/'],(req,res)=>res.sendFile('index.html',{root:'public'}));
 // Friendly administrator entry: /admin opens the same protected app in ADMIN mode.
 app.get(['/admin','/admin/'],(req,res)=>res.redirect(302,'/?app=ADMIN'));
 app.use(express.static('public'));
