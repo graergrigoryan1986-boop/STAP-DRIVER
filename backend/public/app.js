@@ -1511,6 +1511,22 @@ document.addEventListener('DOMContentLoaded',applySiteContent);
 
 
 const guestBookingSection=$('#order-service');
+// A fresh public visit must always start on the public home page.
+// Do not reopen the booking overlay from a stale order query/hash left by a prior visit.
+if(guestBookingSection){
+ guestBookingSection.hidden=true;
+ guestBookingSection.setAttribute('hidden','');
+ guestBookingSection.setAttribute('aria-hidden','true');
+ guestBookingSection.style.setProperty('display','none','important');
+}
+document.body.classList.remove('guest-booking-open');
+try{
+ const initialUrl=new URL(location.href);
+ let cleanInitialUrl=false;
+ if(initialUrl.searchParams.has('order')){initialUrl.searchParams.delete('order');cleanInitialUrl=true;}
+ if(initialUrl.hash==='#order-service'){initialUrl.hash='';cleanInitialUrl=true;}
+ if(cleanInitialUrl)history.replaceState({},'',initialUrl.pathname+initialUrl.search+initialUrl.hash);
+}catch(error){console.warn('Could not reset public landing URL:',error);}
 const guestServiceChooser=$('#guestServiceChooser');
 const guestServiceChoices=$('#guestServiceChoices');
 const guestOrderForm=$('#guestOrderForm');
