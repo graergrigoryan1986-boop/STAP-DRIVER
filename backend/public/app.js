@@ -1102,11 +1102,6 @@ async function customerView(){
     <button class="primary" type="submit">Պահպանել տվյալները</button>
    </form>
   </section>
-  <nav class="customer-persistent-footer" aria-label="Տեղեկատվություն և իրավական բաժիններ">
-   <button type="button" data-customer-panel="privacy"><span aria-hidden="true">◇</span>Գաղտնիության քաղաքականություն</button>
-   <button type="button" data-customer-panel="about"><span aria-hidden="true">ⓘ</span>Մեր մասին</button>
-   <button type="button" data-customer-panel="legal"><span aria-hidden="true">§</span>Իրավական ակտեր</button>
-  </nav>
  `;
 
  // The authenticated customer uses the single site-wide header above.
@@ -1114,26 +1109,9 @@ async function customerView(){
  const customerDashboard=$('#dashboard');
  customerDashboard?.querySelector('.customer-home-actions')?.remove();
 
- customerDashboard?.querySelector('.customer-persistent-footer')?.remove();
  ['rules','requirements','legal','privacy','about','services','tariffs'].forEach(name=>customerDashboard?.querySelector('[data-customer-content="'+name+'"]')?.remove());
- if(customerDashboard&&!customerDashboard.querySelector('.customer-account-sidebar')){
-  const side=document.createElement('aside');
-  side.className='customer-account-sidebar';
-  side.setAttribute('aria-label','Հաճախորդի բաժիններ');
-  side.innerHTML='<div class="customer-account-sidebar-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</div><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="orders"><span aria-hidden="true">▤</span><span>Իմ պատվերները</span></button><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="rating"><span aria-hidden="true">★</span><span>Իմ վարկանիշը</span></button><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="profile"><span aria-hidden="true">♙</span><span>Անձնական էջ</span></button><div class="customer-sidebar-divider" aria-hidden="true"></div><button type="button" class="customer-sidebar-link" data-info-target="tariffs"><span aria-hidden="true">₽</span><span>Ծառայության սակագները</span></button><button type="button" class="customer-sidebar-link" data-info-target="about"><span aria-hidden="true">✦</span><span>Մեր մասին</span></button><button type="button" class="customer-sidebar-link" data-info-target="contacts"><span aria-hidden="true">⌖</span><span>Կոնտակտ / հասցե</span></button><button type="button" class="customer-sidebar-link" data-info-target="legal"><span aria-hidden="true">§</span><span>Իրավական ակտեր</span></button><button type="button" class="customer-sidebar-link" data-info-target="privacy-policy"><span aria-hidden="true">◇</span><span>Գաղտնիության քաղաքականություն</span></button>';
-  customerDashboard.insertBefore(side,customerDashboard.firstChild);
-  const infoHost=document.createElement('div');infoHost.className='customer-info-destination';(customerDashboard.querySelector('.customer-main-content')||customerDashboard).appendChild(infoHost);
-  side.querySelectorAll('[data-customer-sidebar]').forEach(button=>button.addEventListener('click',()=>{
-   const page=button.dataset.customerSidebar;toggleCustomerPanel(page);
-   infoHost.querySelectorAll('.important-info-inline-view').forEach(node=>{node.hidden=true;node.classList.remove('is-info-active')});
-   side.querySelectorAll('.customer-sidebar-link').forEach(item=>item.classList.toggle('active',item===button));
-  }));
-  side.querySelectorAll('[data-info-target]').forEach(button=>button.addEventListener('click',()=>{
-   const targetName=button.dataset.infoTarget;document.querySelectorAll('[data-customer-content]').forEach(panel=>panel.hidden=true);
-   showImportantInfoInPlace(targetName,infoHost);
-   side.querySelectorAll('.customer-sidebar-link').forEach(item=>item.classList.toggle('active',item===button));
-  }));
- }
+ // Customer homepage has no extra 'ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ' navigation/sidebar.
+
  const customerHistoryPanel=$('[data-customer-content="orders"]');
  if(customerHistoryPanel){
   const heading=customerHistoryPanel.querySelector('.customer-panel-head h3');
