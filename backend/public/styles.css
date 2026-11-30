@@ -4879,3 +4879,26 @@ body.customer-user-mode .customer-fixed-top-header .customer-profile-identity{ju
 body.customer-user-mode #account{display:block!important}
 body.customer-user-mode #authPanel{display:none!important}
 body.customer-user-mode #appPanel{display:block!important}
+
+/* Final approved shell corrections: one header per state and compact account navigation */
+body.customer-user-mode>.topbar.guest-topbar{display:none!important}
+body.customer-user-mode #account{display:block!important}
+body.customer-user-mode #account>.container{width:100%!important;max-width:none!important;padding:0!important}
+body.customer-user-mode #appPanel{display:block!important}
+.customer-account-sidebar .customer-sidebar-divider{height:1px;background:rgba(224,184,98,.28);margin:5px 3px 7px}
+.customer-account-sidebar .customer-sidebar-link{display:flex!important;gap:10px!important;align-items:center!important}
+.customer-account-sidebar .customer-sidebar-link>span:first-child{color:#edc879!important;flex:0 0 18px!important;font-size:16px!important}
+.customer-account-sidebar .customer-sidebar-link>span:last-child{min-width:0}
+body.customer-user-mode .customer-fixed-top-header{margin-top:8px!important}
+@media(max-width:760px){
+ body.customer-user-mode #dashboard:has(.customer-account-sidebar){grid-template-columns:minmax(0,1fr)!important;row-gap:12px!important}
+ body.customer-user-mode #dashboard>.customer-account-sidebar{grid-column:1!important;grid-row:auto!important;position:relative!important;top:auto!important;width:100%!important;max-width:none!important}
+ body.customer-user-mode #dashboard>.customer-main-content{grid-column:1!important;grid-row:auto!important;width:100%!important}
+ body.customer-user-mode .customer-fixed-top-header{width:calc(100% - 20px)!important;min-height:78px!important;grid-template-columns:minmax(85px,1fr) minmax(0,auto) 34px!important;gap:6px!important;padding:7px 9px!important}
+ body.customer-user-mode .customer-fixed-top-header .customer-brand-mark .customer-brand-stap{font-size:27px!important}
+ body.customer-user-mode .customer-fixed-top-header .customer-brand-mark>b{font-size:13px!important}
+ body.customer-user-mode .customer-fixed-top-header .customer-profile-identity{font-size:12px!important;gap:7px!important}
+ body.customer-user-mode .customer-fixed-top-header .customer-profile-avatar{width:40px!important;height:40px!important}
+ body.customer-user-mode .customer-fixed-top-header .customer-logout-button{width:34px!important;height:38px!important}
+ body.customer-user-mode .customer-centered-home{min-height:430px!important;padding:35px 16px!important;border-radius:20px!important}
+}
