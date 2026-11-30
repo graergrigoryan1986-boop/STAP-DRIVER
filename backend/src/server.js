@@ -609,7 +609,7 @@ app.post('/api/orders', auth, only('CUSTOMER'), asyncRoute(async (req, res) => {
   const demand=await getUrgentDemandCoefficient(input.isUrgent);
   const approachFeeAmd=isPremiumDelivery||!hasDistrictRoute?0:3000;
   const urgentButtonChargeAmd=!isPremiumDelivery&&input.isUrgent?5000:0;
-  const demandExtraChargeAmd=isPremiumDelivery?0:calculateUrgentDemandCharge(15000,0,input.isUrgent,demand.demandCoefficientPercent);
+  const demandExtraChargeAmd=isPremiumDelivery?0:calculateUrgentDemandCharge(15000,0,isUrgent,demand.demandCoefficientPercent);
   const urgentExtraChargeAmd=urgentButtonChargeAmd+demandExtraChargeAmd;
   const fareAmd=isPremiumDelivery?5000:hasDistrictRoute?12000+approachFeeAmd+input.extraChargeAmd+servicePriceAmd+urgentExtraChargeAmd:0;
   const order=await prisma.order.create({data:{orderCode:await generateUniqueOrderCode(),customerId:req.user.id,isUrgent:input.isUrgent,approachFeeAmd,demandCoefficientPercent:demand.demandCoefficientPercent,urgentExtraChargeAmd,demandCoefficientChargeAmd:demandExtraChargeAmd,dispatchMode,serviceId:service?.id||null,serviceCapability:requiredCapability||null,serviceTitle:service?.title||null,serviceRequirements:service?.requirements||service?.description||null,servicePriceAmd,pickupAddress,destinationAddress,routeDistricts:route.routeDistricts,routeNeighborhoods:[],routeDistanceMeters:null,fareAmd,requiredLicenseCategory,transmissionType:input.transmissionType,vehicleFuelType:input.vehicleFuelType,passengerCount:input.passengerCount,note:orderNote,pickupNote:input.pickupNote||null,destinationNote:input.destinationNote||null,isTest:input.isTest}});
@@ -628,7 +628,7 @@ app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHea
   recipientName:z.string().trim().max(120).optional(),recipientPhone:z.string().trim().max(30).optional(),parcelAccepted:z.boolean().optional(),
   phoneSecondary:z.string().trim().max(30).optional().or(z.literal('')),
   passengerCount:z.number().int().min(1).max(8).default(1),vehicleFuelType:z.enum(['PETROL','ELECTRIC','HYBRID']).default('PETROL'),
-  isUrgent:z.boolean().default(false),requiredLicenseCategory:z.string().trim().min(1).max(5).default('B'),
+  isUrgent:z.boolean().default(false),scheduleType:z.enum(['NOW','SCHEDULED']).default('NOW'),scheduledAt:z.string().datetime().optional(),requiredLicenseCategory:z.string().trim().min(1).max(5).default('B'),
   transmissionType:z.enum(['AUTOMATIC','MANUAL']).default('AUTOMATIC'),
   note:z.string().max(1000).optional(),pickupNote:z.string().trim().max(500).optional().or(z.literal('')),
   destinationNote:z.string().trim().max(500).optional().or(z.literal(''))
@@ -640,6 +640,10 @@ app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHea
  const service=catalogue.find(item=>item?.id===input.serviceId&&item.active!==false);
  if(!service)return res.status(400).json({error:'Ընտրված ծառայությունն այլևս հասանելի չէ։ Թարմացրեք էջը։'});
  const isPremiumDelivery=service.id==='premium-delivery';
+ if(input.scheduleType==='SCHEDULED'&&!input.scheduledAt)return res.status(400).json({error:'Ընտրեք նախնական պատվերի օրը և ժամը։'});
+ const scheduledAt=input.scheduleType==='SCHEDULED'?new Date(input.scheduledAt):null;
+ if(scheduledAt&&(!Number.isFinite(scheduledAt.getTime())||scheduledAt.getTime()<=Date.now()))return res.status(400).json({error:'Նախնական պատվերի ժամը պետք է լինի ապագայում։'});
+ const isUrgent=input.scheduleType==='NOW'&&input.isUrgent;
  let route={baseFareAmd:0,pickupDistrict:'',destinationDistrict:'',routeDistricts:[],districtCount:0,intermediateDistricts:[]};
  if(isPremiumDelivery){
   if(!input.senderName?.trim()||!input.recipientName?.trim())return res.status(400).json({error:'Լրացրեք ուղարկողի և ստացողի անունները։'});
@@ -660,9 +664,9 @@ app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHea
   eligibleDrivers=await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,isBlocked:false,...(dispatchMode==='CATEGORY'?{driverLicenseCategories:{has:requiredLicenseCategory}}:{driverServiceCapabilities:{has:requiredCapability}})},select:{id:true}});
   if(!eligibleDrivers.length)return res.status(409).json({error:'Այս ծառայության պահանջներին համապատասխան հաստատված վարորդ այս պահին չկա։'});
  }
- const demand=isPremiumDelivery?{demandCoefficientPercent:0,pendingUrgentOrders:0}:await getUrgentDemandCoefficient(input.isUrgent);
+ const demand=isPremiumDelivery?{demandCoefficientPercent:0,pendingUrgentOrders:0}:await getUrgentDemandCoefficient(isUrgent);
  const approachFeeAmd=isPremiumDelivery?0:3000;
- const urgentButtonChargeAmd=isPremiumDelivery?(input.isUrgent?1000:0):(input.isUrgent?5000:0);
+ const urgentButtonChargeAmd=isPremiumDelivery?(input.isUrgent?1000:0):(isUrgent?5000:0);
  const demandExtraChargeAmd=isPremiumDelivery?0:calculateUrgentDemandCharge(15000,0,input.isUrgent,demand.demandCoefficientPercent);
  const urgentExtraChargeAmd=urgentButtonChargeAmd+demandExtraChargeAmd;
  const fareAmd=isPremiumDelivery?5000+urgentButtonChargeAmd:12000+approachFeeAmd+servicePriceAmd+urgentExtraChargeAmd;
@@ -676,7 +680,7 @@ app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHea
  }
  const orderNote=isPremiumDelivery?['ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ','Ուղարկող՝ '+input.senderName,'Ուղարկողի հեռախոս՝ '+input.senderPhone,'Ստացող՝ '+input.recipientName,'Ստացողի հեռախոս՝ '+input.recipientPhone,'Առաքանու սահմանափակում՝ առավելագույնը 10 կգ, բաց, տեսանելի, ստուգելի, թափանցիկ, չկոտրվող և չփչացող',input.note||''].filter(Boolean).join(' | ').slice(0,1000):input.note;
  const order=await prisma.order.create({data:{
-  orderCode:await generateUniqueOrderCode(),customerId:customer.id,isUrgent:input.isUrgent,approachFeeAmd,
+  orderCode:await generateUniqueOrderCode(),customerId:customer.id,isUrgent,scheduleType:input.scheduleType,scheduledAt,approachFeeAmd,
   demandCoefficientPercent:demand.demandCoefficientPercent||0,urgentExtraChargeAmd,demandCoefficientChargeAmd:demandExtraChargeAmd,
   phonePrimary:input.phone,phoneSecondary:input.phoneSecondary||null,dispatchMode,serviceId:service.id,
   serviceCapability:requiredCapability||null,serviceTitle:service.title,serviceRequirements:service.requirements||service.description||null,
