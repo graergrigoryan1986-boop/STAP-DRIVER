@@ -5456,3 +5456,8 @@ body.guest-booking-open{overflow:hidden}
 /* Clear pre-booking disclosure for urgent arrival time */
 .urgent-arrival-notice{display:block;margin:12px 0;padding:13px 15px;border:1px solid rgba(196,157,79,.72);border-left:4px solid #c49d4f;border-radius:10px;background:rgba(196,157,79,.10);color:inherit;font-size:14px;font-weight:700;line-height:1.55}
 .urgent-arrival-notice[hidden]{display:none!important}
+
+
+/* Authenticated users see only their private dashboard and its single booking flow. */
+body.authenticated #stapPublicHome,
+body.authenticated #order-service{display:none!important}
