@@ -1013,7 +1013,6 @@ async function customerView(){
  const [mine,serviceData]=await Promise.all([api('/api/orders/mine'),api('/api/tariffs')]);
  const publishedServices=(serviceData.tariffs||[]).filter(item=>item.active!==false);
  $('#dashboard').innerHTML=`
-  <header class="customer-welcome-strip customer-exact-header customer-fixed-top-header"><div class="customer-brand-mark"><img class="customer-brand-logo" src="/stap-driver-brand.svg" alt="STAP DRIVER"><span class="customer-brand-car" aria-hidden="true"><svg viewBox="0 0 240 58" role="img"><path d="M12 38h18l17-17c7-7 16-10 27-10h67c13 0 22 5 31 14l13 13h26c8 0 13 4 13 10v4H12z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M54 23h106M81 11l-9 12m70-12 10 12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="62" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/><circle cx="178" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/></svg></span></div><div class="customer-profile-identity"><span class="customer-profile-avatar">${esc((currentUser.name||'S').trim().charAt(0).toUpperCase())}</span><span>Բարի գալուստ,<strong>${esc(currentUser.name||'')} <i>✓</i></strong>${Number.isFinite(Number(currentUser.rating))?'<small class="customer-header-rating">★ '+Number(currentUser.rating).toFixed(1)+'</small>':''}</span></div><div class="customer-welcome-actions"><button type="button" id="customerHeaderLogout" class="customer-logout-button" aria-label="Ելք">ԵԼՔ</button></div></header>
   <section class="customer-current-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
   
   <section id="customerServicePicker" class="customer-service-picker" aria-label="Ծառայության ընտրություն"><div class="customer-service-picker-heading"><h2>Պատվիրել ծառայություն</h2><p>Սկսելու համար սեղմեք կոճակը։ Այնուհետև ընտրեք հասանելի ծառայություններից մեկը։</p></div><button type="button" id="customerStartBooking" class="primary customer-start-booking">ՊԱՏՎԻՐԵԼ ԾԱՌԱՅՈՒԹՅՈՒՆ</button><div id="customerServiceChooser" hidden><div class="customer-service-picker-heading"><h3>Ընտրեք հասանելի ծառայությունը</h3></div><div id="customerTariffChoices" class="customer-tariff-choices"></div></div></section>
@@ -1110,20 +1109,10 @@ async function customerView(){
   </nav>
  `;
 
- // Keep one shared customer layout: top identity header, left navigation and centered home hero.
+ // The authenticated customer uses the single site-wide header above.
+ // Keep the dashboard itself free of a second logo/name/logout masthead.
  const customerDashboard=$('#dashboard');
  customerDashboard?.querySelector('.customer-home-actions')?.remove();
- const customerTopHeader=customerDashboard?.querySelector('.customer-exact-header');
- if(customerDashboard&&customerTopHeader){
-  const mainContent=document.createElement('div');mainContent.className='customer-main-content';
-  [...customerDashboard.children].forEach(node=>{if(node!==customerTopHeader)mainContent.appendChild(node);});
-  customerDashboard.appendChild(mainContent);
-  const activeOrder=mainContent.querySelector('#customerCurrentOrderSection');
-  if(activeOrder)activeOrder.remove();
-  mainContent.querySelector('.customer-home-actions')?.remove();
-  const appPanel=$('#appPanel');if(appPanel){appPanel.querySelectorAll('.customer-fixed-top-header').forEach(node=>{if(node!==customerTopHeader)node.remove();});appPanel.insertBefore(customerTopHeader,customerDashboard);customerTopHeader.classList.add('customer-fixed-top-header');}
-  $('#appPanel .dash-top')?.setAttribute('hidden','hidden');
- }
 
  customerDashboard?.querySelector('.customer-persistent-footer')?.remove();
  ['rules','requirements','legal','privacy','about','services','tariffs'].forEach(name=>customerDashboard?.querySelector('[data-customer-content="'+name+'"]')?.remove());
@@ -1195,7 +1184,6 @@ async function customerView(){
   event.preventDefault();window.stapCustomerGoBack();
  }));
 
- const headerLogout=$('#customerHeaderLogout');if(headerLogout)headerLogout.onclick=()=>$('#logout')?.click();
  const headerOrders=$('.mobile-orders-link');
  const headerProfile=$('.mobile-account-link');
  if(headerOrders)headerOrders.addEventListener('click',event=>{event.preventDefault();toggleCustomerPanel('orders');});
