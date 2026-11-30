@@ -1120,6 +1120,7 @@ async function customerView(){
  // The authenticated customer uses the single site-wide header above.
  // Keep the dashboard itself free of a second logo/name/logout masthead.
  const customerDashboard=$('#dashboard');
+ customerDashboard?.querySelector('.customer-home-actions')?.remove();
  ['rules','requirements','legal','privacy','about','services','tariffs'].forEach(name=>customerDashboard?.querySelector('[data-customer-content="'+name+'"]')?.remove());
 
  const customerHistoryPanel=$('[data-customer-content="orders"]');
