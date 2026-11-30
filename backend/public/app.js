@@ -960,6 +960,7 @@ async function customerView(){
   <section class="customer-current-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
   <header class="customer-welcome-strip customer-exact-header"><div class="customer-brand-mark"><span class="customer-brand-stap">STAP</span><b>DRIVER</b><span class="customer-brand-car" aria-hidden="true"><svg viewBox="0 0 240 58" role="img"><path d="M12 38h18l17-17c7-7 16-10 27-10h67c13 0 22 5 31 14l13 13h26c8 0 13 4 13 10v4H12z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M54 23h106M81 11l-9 12m70-12 10 12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="62" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/><circle cx="178" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/></svg></span></div><div class="customer-profile-identity"><span class="customer-profile-avatar">${esc((currentUser.name||'S').trim().charAt(0).toUpperCase())}</span><span>Բարի գալուստ,<strong>${esc((currentUser.name||'').split(' ')[0])} <i>✓</i></strong>${Number.isFinite(Number(currentUser.rating))?'<small class="customer-header-rating">★ '+Number(currentUser.rating).toFixed(1)+'</small>':''}</span></div><div class="customer-welcome-actions"><button type="button" id="customerHeaderLogout" class="customer-logout-button" aria-label="Ելք">⇥</button></div></header>
   
+  <section id="customerServicePicker" class="customer-service-picker" aria-label="Ծառայության ընտրություն"><div class="customer-service-picker-heading"><span>STAP DRIVER · SERVICES</span><h2>Ընտրեք ծառայությունը</h2><p>Պատվերի ամրագրման դաշտերը կբացվեն միայն ծառայությունն ընտրելուց հետո։</p></div><div id="customerTariffChoices" class="customer-tariff-choices"></div></section>
   <section class="customer-home-actions" aria-label="Հաճախորդի հիմնական բաժիններ">
    <button type="button" data-customer-panel="rules"><strong>▤</strong><span>Ծառայության կանոնները</span></button>
    <button type="button" data-customer-panel="requirements"><strong>✓</strong><span>Պարտադիր պահանջներ</span></button>
@@ -1056,7 +1057,7 @@ async function customerView(){
   const activeOrder=mainContent.querySelector('#customerCurrentOrderSection');
   if(activeOrder)activeOrder.remove();
   mainContent.querySelector('.customer-home-actions')?.remove();
-  const appPanel=$('#appPanel');if(appPanel){appPanel.insertBefore(customerTopHeader,customerDashboard);customerTopHeader.classList.add('customer-fixed-top-header');}
+  const appPanel=$('#appPanel');if(appPanel){appPanel.querySelectorAll('.customer-fixed-top-header').forEach(node=>{if(node!==customerTopHeader)node.remove();});appPanel.insertBefore(customerTopHeader,customerDashboard);customerTopHeader.classList.add('customer-fixed-top-header');}
   $('#appPanel .dash-top')?.setAttribute('hidden','hidden');
  }
 
@@ -1123,6 +1124,8 @@ async function customerView(){
  const confirmTariff=$('#customerConfirmTariff');if(confirmTariff)confirmTariff.onclick=()=>{
   document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.style.display='none';});
   const bookingPanel=$('[data-customer-content="booking"]');
+  const selectedService=$('#orderForm [name="serviceId"]')?.value;
+  if(!selectedService){message('#appMessage','Նախ ընտրեք կոնկրետ ծառայությունը։',true);return;}
   if(bookingPanel){bookingPanel.hidden=false;bookingPanel.style.display='';}
   const bookingForm=$('#orderForm');
   if(bookingForm){const chosenService=bookingForm.querySelector('[name="serviceId"]');if(chosenService){chosenService.hidden=true;chosenService.style.display='none';}const serviceDetails=$('#customerServiceDetails');if(serviceDetails){serviceDetails.hidden=true;serviceDetails.style.display='none';}}
@@ -1130,7 +1133,7 @@ async function customerView(){
  };
  document.querySelectorAll('[data-customer-panel]').forEach(button=>button.addEventListener('click',()=>{
   const key=button.dataset.customerPanel;
-  if(key==='new'){document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=panel.dataset.customerContent!=='booking';panel.style.display=panel.dataset.customerContent==='booking'?'':'none'});document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.toggle('active',item===button));$('[data-customer-content="booking"]')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(key==='new'){document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.style.display='none'});const picker=$('#customerServicePicker');picker?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.toggle('active',item===button));return;}
   toggleCustomerPanel(key);
  }));
  document.querySelectorAll('[data-customer-close]').forEach(button=>button.addEventListener('click',()=>{
