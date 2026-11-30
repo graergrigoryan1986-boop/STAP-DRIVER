@@ -1,7 +1,6 @@
 const $ = (s) => document.querySelector(s);
 
-// Return controls use in-app navigation for authenticated customers;
-// guest booking keeps its own close behavior and falls back to the public home.
+// Return controls have deterministic destinations; a guest never triggers logout.
 document.addEventListener('click',event=>{
  const control=event.target.closest('button,a,[role="button"]');
  if(!control)return;
@@ -9,19 +8,12 @@ document.addEventListener('click',event=>{
   .replace(/[\\r\\n\\t]+/g,' ').trim().toLocaleLowerCase('hy-AM');
  const isReturnControl=control.id==='guestBookingBack'||label.includes('վերադառնալ');
  if(!isReturnControl)return;
- if((control.id==='guestBookingBack'||document.body.classList.contains('guest-booking-open'))&&typeof window.stapCloseGuestBooking==='function'){
-  event.preventDefault();event.stopImmediatePropagation();window.stapCloseGuestBooking();return;
- }
- if(document.body.classList.contains('customer-user-mode')&&typeof window.stapCustomerGoBack==='function'){
-  event.preventDefault();event.stopImmediatePropagation();window.stapCustomerGoBack();return;
- }
  event.preventDefault();event.stopImmediatePropagation();
- const bookingOverlay=document.getElementById('order-service');
- document.body.classList.remove('guest-booking-open');
- if(bookingOverlay){bookingOverlay.hidden=true;bookingOverlay.setAttribute('hidden','');bookingOverlay.setAttribute('aria-hidden','true');bookingOverlay.style.setProperty('display','none','important');}
- let hasSameSitePreviousPage=false;
- try{hasSameSitePreviousPage=!!document.referrer&&new URL(document.referrer).origin===window.location.origin&&history.length>1;}catch(_error){}
- if(hasSameSitePreviousPage)history.back();else window.location.assign('/');
+ if(document.body.classList.contains('customer-user-mode')){
+  if(control.id==='guestBookingBack'&&typeof window.stapCloseGuestBooking==='function'){window.stapCloseGuestBooking();return;}
+  if(typeof window.stapCustomerGoBack==='function'){window.stapCustomerGoBack();return;}
+ }
+ window.location.assign('/');
 },true);
 const authPanel = $('#authPanel'), appPanel = $('#appPanel'), authForm = $('#authForm');
 let mode = 'login', token = localStorage.getItem('stap_token') || '', currentUser = null;
@@ -1523,8 +1515,8 @@ document.addEventListener('DOMContentLoaded',applySiteContent);
 
 
 const guestBookingSection=$('#order-service');
-// A fresh public visit must always start on the public home page.
-// Do not reopen the booking overlay from a stale order query/hash left by a prior visit.
+// Keep the active guest booking step in the URL so refresh restores that same page.
+const initialGuestOrder=new URL(location.href).searchParams.get('order');
 if(guestBookingSection){
  guestBookingSection.hidden=true;
  guestBookingSection.setAttribute('hidden','');
@@ -1532,13 +1524,6 @@ if(guestBookingSection){
  guestBookingSection.style.setProperty('display','none','important');
 }
 document.body.classList.remove('guest-booking-open');
-try{
- const initialUrl=new URL(location.href);
- let cleanInitialUrl=false;
- if(initialUrl.searchParams.has('order')){initialUrl.searchParams.delete('order');cleanInitialUrl=true;}
- if(initialUrl.hash==='#order-service'){initialUrl.hash='';cleanInitialUrl=true;}
- if(cleanInitialUrl)history.replaceState({},'',initialUrl.pathname+initialUrl.search+initialUrl.hash);
-}catch(error){console.warn('Could not reset public landing URL:',error);}
 const guestServiceChooser=$('#guestServiceChooser');
 const guestServiceChoices=$('#guestServiceChoices');
 const guestOrderForm=$('#guestOrderForm');
@@ -1655,6 +1640,14 @@ if(guestOrderForm){
    button.innerHTML='<span class="guest-service-card-icon">'+(isDelivery?'✦':'♛')+'</span><strong>'+esc(item.title)+'</strong><small>'+esc(item.description||'Ընտրեք՝ պատվերի ձևը բացելու համար։')+'</small><b>'+(isDelivery?'5,000–6,000 ֏':'12,000 ֏ + 3,000 ֏')+'</b><span class="guest-service-card-arrow">→</span>';
    guestServiceChoices?.appendChild(button);
   });
+  if(initialGuestOrder){
+   showGuestServiceChooser();
+   if(initialGuestOrder==='services'){setGuestBookingStep('services');guestBookingHistoryStep=1;}
+   else if(guestServiceCatalogue.some(item=>item.id===initialGuestOrder&&item.active!==false)){
+    guestBookingHistoryStep=1;
+    selectGuestService(initialGuestOrder);
+   }else{setGuestBookingStep('services');guestBookingHistoryStep=1;}
+  }
  }
  function selectGuestService(id){
   const service=guestServiceCatalogue.find(item=>item.id===id&&item.active!==false);
