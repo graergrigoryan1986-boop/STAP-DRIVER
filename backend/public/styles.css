@@ -4902,3 +4902,18 @@ body.customer-user-mode .customer-fixed-top-header{margin-top:8px!important}
  body.customer-user-mode .customer-fixed-top-header .customer-logout-button{width:34px!important;height:38px!important}
  body.customer-user-mode .customer-centered-home{min-height:430px!important;padding:35px 16px!important;border-radius:20px!important}
 }
+
+/* Customer service-first flow: booking stays closed until a tariff is explicitly selected. */
+[data-customer-content="booking"][hidden],
+.customer-step-panel[hidden] { display: none !important; }
+.customer-service-picker { width: min(100%, 980px); margin: 24px auto; padding: clamp(18px, 3vw, 34px); border: 1px solid rgba(211,174,75,.48); border-radius: 24px; background: linear-gradient(145deg,#11100d,#050505 70%); box-shadow: 0 18px 48px rgba(0,0,0,.35); }
+.customer-service-picker-heading { margin-bottom: 18px; text-align: center; }
+.customer-service-picker-heading > span { color: #d6b65c; font-size: 10px; letter-spacing: .2em; font-weight: 800; }
+.customer-service-picker-heading h2 { margin: 8px 0; color: #f4e6bd; font-family: 'Playfair Display',serif; }
+.customer-service-picker-heading p { color: #b9b1a0; margin: 0; }
+.customer-tariff-choices { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 14px; }
+.customer-tariff-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 116px; padding: 18px; border: 1px solid rgba(211,174,75,.5); border-radius: 16px; background: linear-gradient(135deg,#24211a,#101010); color: #f7e7bd; text-align: left; cursor: pointer; }
+.customer-tariff-choice strong { font-size: 16px; }
+.customer-tariff-choice span { color: #e6c35f; font-weight: 800; }
+.customer-tariff-choice small { color: #c1b9a8; line-height: 1.5; }
+.customer-tariff-choice:hover,.customer-tariff-choice:focus-visible { border-color: #f0cd68; box-shadow: 0 0 0 2px rgba(240,205,104,.15); outline: none; }
