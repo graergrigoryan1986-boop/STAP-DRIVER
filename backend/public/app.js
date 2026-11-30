@@ -886,7 +886,7 @@ function bindFareCalculator(form){
  fareGuide.remove();
  if(!pickup||!destination||!extra||!fare)return;
  let timer=null,requestNo=0,lastQuote=null,lastQuoteKey='';
- const setVisibleOrderTotal=value=>{const display=form.querySelector('[data-order-visible-total] strong');if(display)display.textContent=value==null?'Գինը կհաշվարկվի':money(value)};const updateTotal=()=>{if(!lastQuote)return;const service=selectedService(),surcharge=Math.max(0,Math.round(Number(extra.value)||0))+(service?.priceAmd||0)+(urgent?.checked?2500:0)+(urgent?.checked?Number(lastQuote.demandExtraChargeAmd||0):0),total=lastQuote.baseFareAmd+surcharge;fare.value=String(total);setVisibleOrderTotal(total);const totalDisplay=form.querySelector('[data-booking-total]');if(totalDisplay)totalDisplay.textContent=money(total);if(summary)summary.textContent='Մեկնարկ՝ '+lastQuote.pickupDistrict+' · Ավարտ՝ '+lastQuote.destinationDistrict+' · Միջանկյալ՝ '+(lastQuote.intermediateDistricts.length?lastQuote.intermediateDistricts.join(', '):'չկա')+' · Հավելավճար՝ '+money(surcharge)+(urgent?.checked&&lastQuote.demandCoefficientPercent?' · Պահանջարկի գործակից՝ +'+String(lastQuote.demandCoefficientPercent).replace('.',',')+'%':'')+' · Վերջնական արժեք՝ '+money(total)};
+ const setVisibleOrderTotal=value=>{const display=form.querySelector('[data-order-visible-total] strong');if(display)display.textContent=value==null?'Գինը կհաշվարկվի':money(value)};const updateTotal=()=>{if(!lastQuote)return;const service=selectedService(),extraCharge=Math.max(0,Math.round(Number(extra.value)||0)),serviceCharge=service?.priceAmd||0,approachCharge=Number(lastQuote.approachFeeAmd||0),urgentCharge=urgent?.checked?5000:0,demandCharge=urgent?.checked?Number(lastQuote.demandExtraChargeAmd||0):0,total=Number(lastQuote.quotedFareAmd??(lastQuote.baseFareAmd+approachCharge+extraCharge+serviceCharge+urgentCharge+demandCharge));fare.value=String(total);setVisibleOrderTotal(total);const totalDisplay=form.querySelector('[data-booking-total]');if(totalDisplay)totalDisplay.textContent=money(total);if(summary)summary.textContent='Մեկնարկ՝ '+lastQuote.pickupDistrict+' · Ավարտ՝ '+lastQuote.destinationDistrict+' · Միջանկյալ՝ '+(lastQuote.intermediateDistricts.length?lastQuote.intermediateDistricts.join(', '):'չկա')+' · Մոտեցում՝ '+money(approachCharge)+' · Լրացուցիչ՝ '+money(extraCharge+serviceCharge)+(urgent?.checked?' · Շտապ հավելավճար՝ +5,000 ֏':'')+(demandCharge?' · Պահանջարկի գործակից՝ +'+String(lastQuote.demandCoefficientPercent||0).replace('.',',')+'% ('+money(demandCharge)+')':'')+' · Վերջնական արժեք՝ '+money(total)};
  const refresh=async()=>{
   const service=selectedService();
   if(service?.id==='premium-delivery'){const urgentNow=Boolean(urgent?.checked),extraAmd=Math.max(0,Math.round(Number(extra.value)||0)),urgentAmd=urgentNow?2500:0,total=5000+extraAmd+urgentAmd;lastQuote={baseFareAmd:5000,pickupDistrict:'Ուղարկողի հասցե',destinationDistrict:'Ստացողի հասցե',intermediateDistricts:[],routeDistricts:[],demandExtraChargeAmd:0,demandCoefficientPercent:0};lastQuoteKey='premium-delivery|urgent:'+urgentNow+'|extra:'+extraAmd;fare.value=String(total);const totalDisplay=form.querySelector('[data-booking-total]');if(totalDisplay)totalDisplay.textContent=money(total);setVisibleOrderTotal(total);if(summary)summary.textContent='ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ · Հիմնական արժեք՝ 5,000 ֏ · '+(urgentNow?'Շտապ հավելավճար՝ +2,500 ֏ · ':'')+'Լրացուցիչ՝ '+money(extraAmd)+' · Ընդհանուր՝ '+money(total);if(preview)preview.textContent='Առաքում ամբողջ Երևանում՝ առանց վարչական շրջանների հաշվարկի։'+(urgentNow?' Շտապ պատվերի հավելավճար՝ 2,500 ֏։':'');form.dataset.routeQuoteReady='true';return true;}
@@ -1543,7 +1543,7 @@ if(guestOrderForm){
  function renderGuestFareSummary({base=0,approach=0,urgent=0,demand=0,total=0,delivery=false,note=''}){
   const summary=$('#guestFareSummary');if(!summary)return;
   const rows=[['Հիմնական արժեք',base],['Մոտեցում',approach]];
-  if(urgent>0)rows.push([delivery?'Շտապ առաքում':'Շտապ հավելավճար',urgent]);
+  if(urgent>0)rows.push([delivery?'Շտապ առաքում':'Շտապ հավելավճար (+5,000 ֏)',urgent]);
   if(demand>0)rows.push(['Պահանջարկի հավելում',demand]);
   summary.innerHTML='<div class="guest-fare-heading"><span>ՊԱՏՎԵՐԻ ԱՐԺԵՔԸ</span><small>ԳՆԱՅԻՆ ՀԱՇՎԱՐԿ</small></div><div class="guest-fare-lines">'+rows.filter(row=>row[1]>0).map(row=>'<div class="guest-fare-line"><span>'+row[0]+'</span><b>'+money(row[1])+'</b></div>').join('')+'</div><div class="guest-fare-total"><span>ՎԵՐՋՆԱԿԱՆ ԱՐԺԵՔ</span><strong>'+money(total)+'</strong></div>'+(note?'<div class="guest-fare-note">'+note+'</div>':'');
  }
@@ -1586,6 +1586,8 @@ if(guestOrderForm){
  guestDocumentsCancel?.addEventListener('click',closeGuestDocumentsNotice);
  guestDocumentsModal?.addEventListener('click',event=>{if(event.target===guestDocumentsModal)closeGuestDocumentsNotice()});
  guestDocumentsConfirm?.addEventListener('click',()=>{
+  const insuranceStatus=guestOrderForm.elements.insuranceStatus?.value||'',passportStatus=guestOrderForm.elements.technicalPassportAvailable?.value||'';
+  if(!insuranceStatus||!passportStatus){message('#guestOrderMessage','Ընտրեք ԱՊՊԱ/ԿԱՍԿՈ-ի և տեխնիկական անձնագրի կարգավիճակները։',true);return;}
   if(!guestDocumentsAccepted?.checked){guestDocumentsAccepted?.focus();return;}
   guestDocumentsConfirmed=true;guestDocumentsConfirm.classList.add('is-confirmed');closeGuestDocumentsNotice();guestOrderForm.requestSubmit();
  });
@@ -1614,7 +1616,7 @@ if(guestOrderForm){
     isUrgent:delivery?guestDeliveryFields.querySelector('[name="isUrgent"]').checked:guestScheduleType==='URGENT',
     scheduleType:delivery?'NOW':guestScheduleType==='SCHEDULED'?'SCHEDULED':'NOW',
     scheduledAt:!delivery&&guestScheduleType==='SCHEDULED'&&guestScheduledAt?.value?new Date(guestScheduledAt.value).toISOString():undefined,
-    note:f.get('note')||'',pickupNote:f.get('pickupNote')||'',destinationNote:f.get('destinationNote')||'',
+    note:[f.get('note'),f.get('insuranceStatus')?'ԱՊՊԱ/ԿԱՍԿՈ՝ '+(f.get('insuranceStatus')==='VALID'?'Գործող':'Անվավեր'):'',f.get('technicalPassportAvailable')?'Տեխնիկական անձնագիրը պատվիրատուի մոտ է՝ '+(f.get('technicalPassportAvailable')==='YES'?'Այո':'Ոչ'):''].filter(Boolean).join(' | '),pickupNote:f.get('pickupNote')||'',destinationNote:f.get('destinationNote')||'',
     transmissionType:f.get('transmissionType')||'AUTOMATIC',vehicleFuelType:f.get('vehicleFuelType')||'PETROL',
     passengerCount:Number(f.get('passengerCount')||1),
     senderName:f.get('senderName')||'',senderPhone:f.get('senderPhone')||'',
