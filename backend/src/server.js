@@ -335,9 +335,9 @@ function getShortestDistrictSequence(start,end,features){
 function YEREVAN_FARE_BY_DISTRICTS(pickupDistrict,destinationDistrict,features){
  const routeDistricts=getShortestDistrictSequence(pickupDistrict,destinationDistrict,features);
  const intermediateDistricts=routeDistricts.slice(1,-1);
- const endpointDistrictSurchargeAmd=pickupDistrict===destinationDistrict?0:5000;
- const intermediateDistrictSurchargeAmd=intermediateDistricts.length*3000;
- return {baseFareAmd:7000+endpointDistrictSurchargeAmd+intermediateDistrictSurchargeAmd,routeDistricts,intermediateDistricts,districtCount:routeDistricts.length,endpointDistrictSurchargeAmd,intermediateDistrictSurchargeAmd};
+ const endpointDistrictSurchargeAmd=0;
+ const intermediateDistrictSurchargeAmd=0;
+ return {baseFareAmd:12000,routeDistricts,intermediateDistricts,districtCount:routeDistricts.length,endpointDistrictSurchargeAmd,intermediateDistrictSurchargeAmd};
 }
 async function calculateYerevanDistrictFare(pickupDistrict,destinationDistrict){
  const features=await getYerevanDistrictFeatures();
@@ -502,13 +502,12 @@ function districtForPoint(point,features){
 async function getUrgentDemandCoefficient(isUrgent){
  if(!isUrgent)return {pendingUrgentOrders:0,demandCoefficientPercent:0};
  const pendingUrgentOrders=await prisma.order.count({where:{isUrgent:true,status:'OPEN',scheduleType:'NOW',scheduledAt:null,isTest:false}});
- // Each still-unaccepted urgent order raises the next urgent order by one point,
- // starting at 3% and capped at 6%. Accepting an order reduces the next quote.
- return {pendingUrgentOrders,demandCoefficientPercent:Math.min(6,3+pendingUrgentOrders)};
+ // Every already-published, unaccepted urgent order adds 2.5% to the next urgent order, calculated on the fixed 15,000 AMD base (12,000 + 3,000). Acceptance removes that pending order from the coefficient.
+ return {pendingUrgentOrders,demandCoefficientPercent:pendingUrgentOrders*2.5};
 }
 function calculateUrgentDemandCharge(baseFareAmd,extraChargeAmd,isUrgent,percent){
- const coefficientBase=Math.max(0,Number(baseFareAmd||0)+Number(extraChargeAmd||0));
- return isUrgent?Math.round(coefficientBase*Math.max(0,Math.min(6,Number(percent)||0))/100):0;
+ const coefficientBase=15000;
+ return isUrgent?Math.round(coefficientBase*Math.max(0,Number(percent)||0)/100):0;
 }
 async function calculateYerevanRoute(pickupAddress,destinationAddress){
  const [pickup,destination,districtFeatures]=await Promise.all([geocodeYerevanAddress(pickupAddress),geocodeYerevanAddress(destinationAddress),getYerevanDistrictFeatures()]);
@@ -553,9 +552,10 @@ app.post('/api/routes/quote',asyncRoute(async(req,res)=>{
   const fare=await calculateYerevanDistrictFare(input.pickupDistrict,input.destinationDistrict);
   const demand=await getUrgentDemandCoefficient(input.isUrgent);
   const approachFeeAmd=3000;
-  const demandExtraChargeAmd=calculateUrgentDemandCharge(fare.baseFareAmd,input.extraChargeAmd,input.isUrgent,demand.demandCoefficientPercent);
-  const urgentExtraChargeAmd=demandExtraChargeAmd;
-  const quotedFareAmd=fare.baseFareAmd+input.extraChargeAmd+approachFeeAmd+urgentExtraChargeAmd;
+  const urgentButtonChargeAmd=input.isUrgent?5000:0;
+  const demandExtraChargeAmd=calculateUrgentDemandCharge(15000,0,input.isUrgent,demand.demandCoefficientPercent);
+  const urgentExtraChargeAmd=urgentButtonChargeAmd+demandExtraChargeAmd;
+  const quotedFareAmd=12000+approachFeeAmd+urgentExtraChargeAmd+input.extraChargeAmd;
   res.json({...fare,demandCoefficientPercent:demand.demandCoefficientPercent,pendingUrgentOrders:demand.pendingUrgentOrders||0,approachFeeAmd,demandExtraChargeAmd,urgentExtraChargeAmd,quotedFareAmd});
  } catch(error) {
   console.warn('District fare quote could not be calculated:',error.message);
@@ -593,9 +593,10 @@ app.post('/api/orders', auth, only('CUSTOMER'), asyncRoute(async (req, res) => {
   const orderNote=isPremiumDelivery?['ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ','Ուղարկող՝ '+input.senderName,'Ուղարկողի հեռախոս՝ '+input.senderPhone,'Ստացող՝ '+input.recipientName,'Ստացողի հեռախոս՝ '+input.recipientPhone,'Առաքանու սահմանափակում՝ առավելագույնը 10 կգ, բաց, տեսանելի, ստուգելի, թափանցիկ, չկոտրվող և չփչացող'].join(' | ').slice(0,1000):input.note;
   const demand=await getUrgentDemandCoefficient(input.isUrgent);
   const approachFeeAmd=isPremiumDelivery||!hasDistrictRoute?0:3000;
-  const demandExtraChargeAmd=isPremiumDelivery?0:calculateUrgentDemandCharge(route.baseFareAmd,totalExtraAmd,input.isUrgent,demand.demandCoefficientPercent);
-  const urgentExtraChargeAmd=demandExtraChargeAmd;
-  const fareAmd=isPremiumDelivery?5000:hasDistrictRoute?route.baseFareAmd+input.extraChargeAmd+servicePriceAmd+approachFeeAmd+urgentExtraChargeAmd:0;
+  const urgentButtonChargeAmd=!isPremiumDelivery&&input.isUrgent?5000:0;
+  const demandExtraChargeAmd=isPremiumDelivery?0:calculateUrgentDemandCharge(15000,0,input.isUrgent,demand.demandCoefficientPercent);
+  const urgentExtraChargeAmd=urgentButtonChargeAmd+demandExtraChargeAmd;
+  const fareAmd=isPremiumDelivery?5000:hasDistrictRoute?12000+approachFeeAmd+input.extraChargeAmd+servicePriceAmd+urgentExtraChargeAmd:0;
   const order=await prisma.order.create({data:{orderCode:await generateUniqueOrderCode(),customerId:req.user.id,isUrgent:input.isUrgent,approachFeeAmd,demandCoefficientPercent:demand.demandCoefficientPercent,urgentExtraChargeAmd,demandCoefficientChargeAmd:demandExtraChargeAmd,dispatchMode,serviceId:service?.id||null,serviceCapability:requiredCapability||null,serviceTitle:service?.title||null,serviceRequirements:service?.requirements||service?.description||null,servicePriceAmd,pickupAddress,destinationAddress,routeDistricts:route.routeDistricts,routeNeighborhoods:[],routeDistanceMeters:null,fareAmd,requiredLicenseCategory,transmissionType:input.transmissionType,vehicleFuelType:input.vehicleFuelType,passengerCount:input.passengerCount,note:orderNote,pickupNote:input.pickupNote||null,destinationNote:input.destinationNote||null,isTest:input.isTest}});
   const event={id:order.id,orderCode:order.orderCode,isTest:order.isTest,pickupAddress:order.pickupAddress,destinationAddress:order.destinationAddress,fareAmd:order.fareAmd,approachFeeAmd:order.approachFeeAmd,demandCoefficientPercent:order.demandCoefficientPercent,demandCoefficientChargeAmd:order.demandCoefficientChargeAmd,serviceTitle:order.serviceTitle,createdAt:order.createdAt};
   if(dispatchMode==='CATEGORY')await emitOrderToEligibleDrivers(eligibleDrivers,event);else await emitNetworkOrderToEligibleDrivers(event);
@@ -632,9 +633,10 @@ app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHea
  
  const demand=await getUrgentDemandCoefficient(input.isUrgent);
  const approachFeeAmd=3000;
- const demandExtraChargeAmd=calculateUrgentDemandCharge(route.baseFareAmd,servicePriceAmd+input.extraChargeAmd,input.isUrgent,demand.demandCoefficientPercent);
- const urgentExtraChargeAmd=demandExtraChargeAmd;
- const fareAmd=route.baseFareAmd+servicePriceAmd+input.extraChargeAmd+approachFeeAmd+urgentExtraChargeAmd;
+ const urgentButtonChargeAmd=input.isUrgent?5000:0;
+ const demandExtraChargeAmd=calculateUrgentDemandCharge(15000,0,input.isUrgent,demand.demandCoefficientPercent);
+ const urgentExtraChargeAmd=urgentButtonChargeAmd+demandExtraChargeAmd;
+ const fareAmd=12000+servicePriceAmd+input.extraChargeAmd+approachFeeAmd+urgentExtraChargeAmd;
  const customers=await prisma.user.findMany({where:{role:'CUSTOMER'},select:{id:true,email:true,phone:true}});
  let customer=customers.find(person=>normalizePhone(person.phone)===phone);
  if(customer&&!customer.email.endsWith('@guest.stap.invalid'))return res.status(409).json({error:'Այս հեռախոսահամարը գրանցված հաշիվ ունի։ Շարունակելու համար մուտք գործեք այդ հաշվով։'});
