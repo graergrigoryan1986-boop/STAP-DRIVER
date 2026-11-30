@@ -193,7 +193,9 @@ importantInfoModal.className='stap-info-modal';importantInfoModal.hidden=true;
 importantInfoModal.setAttribute('role','dialog');importantInfoModal.setAttribute('aria-modal','true');
 importantInfoModal.innerHTML='<div class="stap-info-modal-backdrop"></div><section class="stap-info-modal-card"><header><button type="button" class="stap-info-modal-back" aria-label="Ետ">←</button><strong class="stap-info-modal-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</strong><button type="button" class="stap-info-modal-close" aria-label="Փակել">ՓԱԿԵԼ ×</button></header><div class="stap-info-modal-content"></div></section>';
 document.body.appendChild(importantInfoModal);
-function closeImportantInfoModal(){importantInfoModal.hidden=true;importantInfoModal.querySelector('.stap-info-modal-content').replaceChildren();}
+function hideImportantInfoModal(){importantInfoModal.hidden=true;importantInfoModal.querySelector('.stap-info-modal-content').replaceChildren();}
+function closeImportantInfoModal(){const hadHistory=!!history.state?.stapInfoModal;hideImportantInfoModal();if(hadHistory)history.back();}
+window.addEventListener('popstate',()=>{if(!importantInfoModal.hidden)hideImportantInfoModal();});
 importantInfoModal.querySelector('.stap-info-modal-close')?.addEventListener('click',closeImportantInfoModal);
 importantInfoModal.querySelector('.stap-info-modal-back')?.addEventListener('click',closeImportantInfoModal);
 function showImportantInfoInPlace(targetName,host){
@@ -208,6 +210,7 @@ function showImportantInfoInPlace(targetName,host){
  importantInfoModal.querySelector('.stap-info-modal-title').textContent=view.querySelector('h2')?.textContent||'ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ';
  if(targetName==='privacy-policy'){const d=view.querySelector('details');if(d)d.open=true;}
  if(targetName==='legal'){const d=view.querySelector('details');if(d)d.open=true;}
+ if(!history.state?.stapInfoModal)history.pushState({...history.state,stapInfoModal:true},'','#stap-info');
  importantInfoModal.hidden=false;
 }
 document.querySelectorAll('[data-important-info-target]').forEach(link=>link.addEventListener('click',event=>{
@@ -221,7 +224,7 @@ importantInfoModal.addEventListener('touchstart',event=>{const t=event.touches[0
 importantInfoModal.addEventListener('touchend',event=>{const t=event.changedTouches[0];if(t.clientX-swipeStartX>80&&Math.abs(t.clientY-swipeStartY)<70)closeImportantInfoModal();},{passive:true});
 importantInfoMenu?.addEventListener('touchstart',event=>{const t=event.touches[0];swipeStartX=t.clientX;swipeStartY=t.clientY;},{passive:true});
 importantInfoMenu?.addEventListener('touchend',event=>{const t=event.changedTouches[0];if(t.clientX-swipeStartX>80&&Math.abs(t.clientY-swipeStartY)<70)setMainSectionsOpen(false);},{passive:true});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!importantInfoModal.hidden)closeImportantInfoModal();else if(importantInfoMenu&&!importantInfoMenu.hidden)setMainSectionsOpen(false);}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!importantInfoModal.hidden)closeImportantInfoModal();});
 
 const yearNode=$('#year');if(yearNode)yearNode.textContent=new Date().getFullYear();
 function message(id, text, error=false){const el=$(id);if(!el)return;el.textContent=text||'';el.classList.toggle('error',!!error)}
