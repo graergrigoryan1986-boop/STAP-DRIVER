@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=20261130-controls-1">
 <script src="/socket.io/socket.io.js" defer></script>
-<script src="/app.js?v=20261130-controls-2" defer></script>
+<script src="/app.js?v=20261130-terms-back-1" defer></script>
 <link rel="stylesheet" href="/booking-reference.css?v=20261130-reference-1">
 </head>
 <body>
@@ -108,7 +108,7 @@
     </fieldset>
     <div id="guestServiceDetails" class="guest-service-details" hidden></div>
     <div id="guestFareSummary" class="guest-fare-summary">Ընտրեք անհրաժեշտ տվյալները՝ արժեքը տեսնելու համար։</div>
-    <label class="guest-terms-consent"><input type="checkbox" name="termsAccepted" required><span>Հաստատելով պատվերը՝ դուք ընդունում եք կայքում հրապարակված <a href="#legal" data-important-info-target="legal">օգտագործման պայմանները</a> և <a href="#privacy-policy" data-important-info-target="privacy-policy">գաղտնիության քաղաքականությունը</a>։</span></label>
+    <div class="guest-terms-consent"><span>Հաստատելով պատվերը՝ դուք ընդունում եք կայքում հրապարակված <a href="#legal" data-important-info-target="legal">օգտագործման պայմանները</a> և <a href="#privacy-policy" data-important-info-target="privacy-policy">գաղտնիության քաղաքականությունը</a>։</span><input type="hidden" name="termsAccepted" id="guestTermsAccepted" value=""><button type="button" id="guestTermsAcceptButton" class="guest-terms-accept" aria-pressed="false">ԸՆԴՈՒՆՈՒՄ ԵՄ</button></div>
     <div id="guestVehicleDocumentsNotice" class="guest-documents-modal" hidden role="dialog" aria-modal="true" aria-labelledby="guestDocumentsTitle">
      <div class="guest-documents-card">
       <div class="guest-documents-kicker">ԱՆՎՏԱՆԳՈՒԹՅԱՆ ՊԱՐՏԱԴԻՐ ՊԱՅՄԱՆՆԵՐ</div>
