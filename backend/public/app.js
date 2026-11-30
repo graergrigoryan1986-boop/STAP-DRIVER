@@ -1438,6 +1438,21 @@ const guestFormBackToServices=$('#guestFormBackToServices');
 const guestServiceSelect=$('#guestServiceSelect');
 const guestStapFields=$('#guestStapFields');
 const guestDeliveryFields=$('#guestDeliveryFields');
+const guestScheduleButtons=[...document.querySelectorAll('[data-schedule-type]')];
+const guestScheduledAtWrap=$('#guestScheduledAtWrap');
+const guestScheduledAt=$('#guestScheduledAt');
+let guestScheduleType='NOW';
+function setGuestScheduleType(type){
+ guestScheduleType=type;
+ guestScheduleButtons.forEach(button=>{const selected=button.dataset.scheduleType===type;button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',selected?'true':'false')});
+ if(guestScheduledAtWrap)guestScheduledAtWrap.hidden=type!=='SCHEDULED';
+ const urgentField=guestStapFields?.querySelector('[name="isUrgent"]');
+ if(urgentField)urgentField.checked=type==='URGENT';
+ if(type==='SCHEDULED'&&guestScheduledAt){const now=new Date(Date.now()+3600000);now.setMinutes(Math.ceil(now.getMinutes()/5)*5,0,0);const local=new Date(now.getTime()-now.getTimezoneOffset()*60000);guestScheduledAt.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);if(!guestScheduledAt.value)guestScheduledAt.value=local.toISOString().slice(0,16)}
+ updateGuestQuote();
+}
+guestScheduleButtons.forEach(button=>button.addEventListener('click',()=>setGuestScheduleType(button.dataset.scheduleType)));
+if(guestScheduledAt)guestScheduledAt.addEventListener('change',updateGuestQuote);
 let guestServiceCatalogue=[];
 let guestBookingHistoryStep=0;
 let guestSelectedService=null;
@@ -1529,7 +1544,7 @@ if(guestOrderForm){
    return;
   }
   const pickup=guestOrderForm.elements.pickupDistrict.value,destination=guestOrderForm.elements.destinationDistrict.value;
-  const urgent=Boolean(guestStapFields?.querySelector('[name="isUrgent"]')?.checked);
+  const urgent=guestScheduleType==='URGENT';
   if(!pickup||!destination){summary.innerHTML='<div class="guest-fare-heading"><span>ՊԱՏՎԵՐԻ ԱՐԺԵՔԸ</span><small>ԳՆԱՅԻՆ ՀԱՇՎԱՐԿ</small></div><div class="guest-fare-prompt">Ընտրեք մեկնարկի և նշանակման վարչական շրջանները՝ վերջնական արժեքը տեսնելու համար։</div>';return;}
   summary.innerHTML='<div class="guest-fare-heading"><span>ՊԱՏՎԵՐԻ ԱՐԺԵՔԸ</span><small>ՀԱՇՎԱՐԿ</small></div><div class="guest-fare-prompt">Հաշվարկվում է գործող սակագնով…</div>';
   try{
@@ -1561,12 +1576,17 @@ if(guestOrderForm){
    return;
   }
   guestDocumentsConfirmed=false;
+  const delivery=guestSelectedService.id==='premium-delivery';
+  if(!delivery&&guestScheduleType==='SCHEDULED'&&!guestScheduledAt?.value){message('#guestOrderMessage','Ընտրեք նախնական պատվերի օրը և ժամը։',true);return;}
+  if(!delivery&&guestScheduleType==='SCHEDULED'&&new Date(guestScheduledAt.value).getTime()<=Date.now()){message('#guestOrderMessage','Նախնական պատվերի ժամը պետք է լինի ապագայում։',true);return;}
   button.disabled=true;
   try{
-   const f=new FormData(guestOrderForm),delivery=guestSelectedService.id==='premium-delivery';
+   const f=new FormData(guestOrderForm);
    const payload={
     name:f.get('name'),phone:f.get('phone'),serviceId:guestSelectedService.id,
-    isUrgent:delivery?guestDeliveryFields.querySelector('[name="isUrgent"]').checked:guestStapFields.querySelector('[name="isUrgent"]').checked,
+    isUrgent:delivery?guestDeliveryFields.querySelector('[name="isUrgent"]').checked:guestScheduleType==='URGENT',
+    scheduleType:delivery?'NOW':guestScheduleType==='SCHEDULED'?'SCHEDULED':'NOW',
+    scheduledAt:!delivery&&guestScheduleType==='SCHEDULED'&&guestScheduledAt?.value?new Date(guestScheduledAt.value).toISOString():undefined,
     note:f.get('note')||'',pickupNote:f.get('pickupNote')||'',destinationNote:f.get('destinationNote')||'',
     transmissionType:f.get('transmissionType')||'AUTOMATIC',vehicleFuelType:f.get('vehicleFuelType')||'PETROL',
     passengerCount:Number(f.get('passengerCount')||1),
