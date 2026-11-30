@@ -5423,3 +5423,15 @@ body.guest-booking-open{overflow:hidden}
 .guest-terms-accept:hover{border-color:#f2d18c;background:#302514}
 .guest-terms-accept.is-accepted{border-color:#37d47c;background:linear-gradient(110deg,#08743f,#20b86a,#08743f);color:#fff;box-shadow:0 0 18px rgba(35,205,112,.25)}
 .guest-form-back{touch-action:manipulation;position:relative;z-index:2}
+
+
+/* Distinct, accessible vehicle selection controls */
+.guest-choice-group[aria-label="Փոխանցման տուփ"] .guest-choice-button,
+.guest-choice-group[aria-label="Մեքենայի վառելիքի տեսակ"] .guest-choice-button{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ letter-spacing:.01em;
+}
+.guest-choice-group[aria-label="Փոխանցման տուփ"] .guest-choice-button.is-selected,
+.guest-choice-group[aria-label="Մեքենայի վառելիքի տեսակ"] .guest-choice-button.is-selected{
+ border-color:#dfbd78;background:linear-gradient(135deg,rgba(180,137,65,.3),rgba(104,77,35,.18));color:#f7dfb0;
+}
