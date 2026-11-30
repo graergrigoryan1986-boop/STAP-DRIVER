@@ -1452,7 +1452,6 @@ function setGuestScheduleType(type){
  updateGuestQuote();
 }
 guestScheduleButtons.forEach(button=>button.addEventListener('click',()=>setGuestScheduleType(button.dataset.scheduleType)));
-if(guestScheduledAt)guestScheduledAt.addEventListener('change',updateGuestQuote);
 let guestServiceCatalogue=[];
 let guestBookingHistoryStep=0;
 let guestSelectedService=null;
@@ -1552,7 +1551,9 @@ if(guestOrderForm){
    renderGuestFareSummary({base:12000,approach:Number(q.approachFeeAmd||0),urgent:urgent?5000:0,demand:Number(q.demandCoefficientChargeAmd||0),total:Number(q.quotedFareAmd||0)});
   }catch(error){summary.innerHTML='<div class="guest-fare-heading"><span>ՊԱՏՎԵՐԻ ԱՐԺԵՔԸ</span><small>ՀԱՇՎԱՐԿ</small></div><div class="guest-fare-prompt">Գինը հաշվարկել չհաջողվեց․ '+String(error.message||'').replace(/[<>&"]/g,'')+'</div>';}
  }
- ['pickupDistrict','destinationDistrict'].forEach(name=>guestOrderForm.elements[name]?.addEventListener('change',updateGuestQuote));
+ guestScheduleButtons.forEach(button=>button.addEventListener('click',()=>{setGuestScheduleType(button.dataset.scheduleType);updateGuestQuote()}));
+ if(guestScheduledAt)guestScheduledAt.addEventListener('change',updateGuestQuote);
+  ['pickupDistrict','destinationDistrict'].forEach(name=>guestOrderForm.elements[name]?.addEventListener('change',updateGuestQuote));
  guestStapFields?.querySelector('[name="isUrgent"]')?.addEventListener('change',updateGuestQuote);
  guestDeliveryFields?.querySelector('[name="isUrgent"]')?.addEventListener('change',updateGuestQuote);
  let guestDocumentsConfirmed=false;
