@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=20261130-auth-entry-2">
 <script src="/socket.io/socket.io.js" defer></script>
-<script src="/app.js?v=20261130-important-info-menu-1" defer></script>
+<script src="/app.js?v=20261130-auth-entry-3" defer></script>
 </head>
 <body>
 <header class="topbar"><div class="container nav stap-header-layout">
@@ -30,11 +30,10 @@
 </div>
 <div class="stap-header-actions">
 <a href="#account" class="header-compact-link" id="headerAccountLink">Մուտք / Գրանցում</a>
-<a href="#order-service" class="header-compact-link header-new-order" data-open-guest-order>ՆՈՐ ՊԱՏՎԵՐ</a>
 </div>
 </div></header>
 <main>
-<section class="section" id="services"><div class="container"><div class="services-grid"><article class="service-card"><span class="service-index">01</span><div class="service-icon">✦</div><h3>Սթափ վարորդ</h3><p>Մեր վարորդը գալիս է ձեր հասցեով և անվտանգ վարում է ձեր սեփական մեքենան։</p></article><article class="service-card premium-delivery-public-card"><span class="service-index">02</span><div class="service-icon">✧</div><h3>ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ</h3><p>Ապահով և վստահելի առաքում՝ ֆիքսված գործընկերների կողմից։</p><a href="#account">Պատվիրել առաքում →</a></article></div></div></section>
+<section class="section" id="services"><div class="container"><div class="services-grid"><article class="service-card"><span class="service-index">01</span><div class="service-icon">✦</div><h3>Սթափ վարորդ</h3><p>Մեր վարորդը գալիս է ձեր հասցեով և անվտանգ վարում է ձեր սեփական մեքենան։</p></article><article class="service-card premium-delivery-public-card"><span class="service-index">02</span><div class="service-icon">✧</div><h3>ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ</h3><p>Ապահով և վստահելի առաքում՝ ֆիքսված գործընկերների կողմից։</p><a href="#account">Պատվիրել առաքում →</a></article></div><div class="public-order-entry"><button type="button" class="header-compact-link header-new-order" data-open-guest-order>ՆՈՐ ՊԱՏՎԵՐ</button></div></div></section>
 
 
 <section class="section guest-booking-section" id="order-service" hidden>
@@ -76,10 +75,6 @@
 <section class="section booking-section" id="account"><div class="container booking-layout">
 <div>
 <section id="authPanel" class="booking-card">
-<div class="auth-profile-banner" aria-label="STAP DRIVER անձնական տարածք">
-  <div class="auth-profile-mark" aria-hidden="true">H</div>
-  <div class="auth-profile-copy"><span>ԱՆՁՆԱԿԱՆ ՏԱՐԱԾՔ</span><strong>Բարի գալուստ,<br>Hrayr</strong></div>
-</div>
 <div class="eyebrow auth-account-label">STAP DRIVER · ACCOUNT</div><h3>Անձնական հաշիվ</h3><p>Մուտք գործեք կամ գրանցվեք՝ շարունակելու համար։</p>
 <div class="switcher mode-switch"><button class="switch mode-btn active" id="loginTab" type="button">Մուտք</button><button class="switch mode-btn" id="registerTab" type="button">Գրանցում</button></div>
 <form id="authForm">
