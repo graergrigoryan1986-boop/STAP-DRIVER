@@ -1540,8 +1540,27 @@ if(guestOrderForm){
  ['pickupDistrict','destinationDistrict'].forEach(name=>guestOrderForm.elements[name]?.addEventListener('change',updateGuestQuote));
  guestStapFields?.querySelector('[name="isUrgent"]')?.addEventListener('change',updateGuestQuote);
  guestDeliveryFields?.querySelector('[name="isUrgent"]')?.addEventListener('change',updateGuestQuote);
+ let guestDocumentsConfirmed=false;
+ const guestDocumentsModal=$('#guestVehicleDocumentsNotice');
+ const guestDocumentsAccepted=$('#guestDocumentsAccepted');
+ const guestDocumentsConfirm=$('#guestDocumentsConfirm');
+ const guestDocumentsCancel=$('#guestDocumentsCancel');
+ function closeGuestDocumentsNotice(){if(guestDocumentsModal)guestDocumentsModal.hidden=true;}
+ guestDocumentsCancel?.addEventListener('click',closeGuestDocumentsNotice);
+ guestDocumentsModal?.addEventListener('click',event=>{if(event.target===guestDocumentsModal)closeGuestDocumentsNotice()});
+ guestDocumentsConfirm?.addEventListener('click',()=>{
+  if(!guestDocumentsAccepted?.checked){guestDocumentsAccepted?.focus();return;}
+  guestDocumentsConfirmed=true;closeGuestDocumentsNotice();guestOrderForm.requestSubmit();
+ });
  guestOrderForm.addEventListener('submit',async event=>{
   event.preventDefault();const button=guestOrderForm.querySelector('button[type=submit]');if(!guestSelectedService)return;
+  if(guestSelectedService.id==='stap-driver'&&!guestDocumentsConfirmed){
+   if(guestDocumentsAccepted)guestDocumentsAccepted.checked=false;
+   if(guestDocumentsModal)guestDocumentsModal.hidden=false;
+   guestDocumentsAccepted?.focus();
+   return;
+  }
+  guestDocumentsConfirmed=false;
   button.disabled=true;
   try{
    const f=new FormData(guestOrderForm),delivery=guestSelectedService.id==='premium-delivery';
