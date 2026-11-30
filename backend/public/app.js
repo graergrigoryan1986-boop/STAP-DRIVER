@@ -939,8 +939,8 @@ async function customerView(){
  const publishedServices=(serviceData.tariffs||[]).filter(item=>item.active!==false);
  $('#dashboard').innerHTML=`
   <section class="customer-current-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
-  <header class="customer-welcome-strip customer-exact-header"><div class="customer-brand-mark"><span class="customer-brand-stap">STAP</span><b>DRIVER</b><span class="customer-brand-car" aria-hidden="true"><svg viewBox="0 0 240 58" role="img"><path d="M12 38h18l17-17c7-7 16-10 27-10h67c13 0 22 5 31 14l13 13h26c8 0 13 4 13 10v4H12z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M54 23h106M81 11l-9 12m70-12 10 12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="62" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/><circle cx="178" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/></svg></span></div><div class="customer-profile-identity"><span class="customer-profile-avatar">${esc((currentUser.name||'S').trim().charAt(0).toUpperCase())}</span><span>Բարի գալուստ,<strong>${esc((currentUser.name||'').split(' ')[0])} <i>✓</i></strong></span></div><div class="customer-welcome-actions"><button type="button" id="customerHeaderLogout" class="customer-logout-button" aria-label="Ելք">⇥</button></div></header>
-  <section class="customer-booking-hero"><div><strong>Պատվիրել</strong><b>ծառայություն</b></div><span class="customer-hero-car" aria-hidden="true"></span></section>
+  <header class="customer-welcome-strip customer-exact-header"><div class="customer-brand-mark"><span class="customer-brand-stap">STAP</span><b>DRIVER</b><span class="customer-brand-car" aria-hidden="true"><svg viewBox="0 0 240 58" role="img"><path d="M12 38h18l17-17c7-7 16-10 27-10h67c13 0 22 5 31 14l13 13h26c8 0 13 4 13 10v4H12z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M54 23h106M81 11l-9 12m70-12 10 12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="62" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/><circle cx="178" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/></svg></span></div><div class="customer-profile-identity"><span class="customer-profile-avatar">${esc((currentUser.name||'S').trim().charAt(0).toUpperCase())}</span><span>Բարի գալուստ,<strong>${esc((currentUser.name||'').split(' ')[0])} <i>✓</i></strong>${Number.isFinite(Number(currentUser.rating))?'<small class="customer-header-rating">★ '+Number(currentUser.rating).toFixed(1)+'</small>':''}</span></div><div class="customer-welcome-actions"><button type="button" id="customerHeaderLogout" class="customer-logout-button" aria-label="Ելք">⇥</button></div></header>
+  <section class="stap-home-main customer-booking-hero customer-centered-home"><div class="stap-home-kicker">STAP DRIVER · EXECUTIVE MOBILITY · YEREVAN</div><h1>Պրեմիում ծառայություններ՝ վստահությամբ և հարմարավետությամբ</h1><p>Ընտրեք անհրաժեշտ ծառայությունը և անցեք ամրագրմանը։</p><button type="button" class="stap-home-order-button" data-customer-panel="new">ՊԱՏՎԻՐԵԼ ԾԱՌԱՅՈՒԹՅՈՒՆ <span aria-hidden="true">→</span></button></section>
   <section class="customer-home-actions" aria-label="Հաճախորդի հիմնական բաժիններ">
    <button type="button" data-customer-panel="new"><strong>＋</strong><span>Նոր պատվեր</span></button>
    <button type="button" data-customer-panel="rules"><strong>▤</strong><span>Ծառայության կանոնները</span></button>
@@ -1031,9 +1031,21 @@ async function customerView(){
   </nav>
  `;
 
- // Customer left navigation: open the customer's own order history as a dedicated panel.
+ // Keep one shared customer layout: top identity header, left navigation and centered home hero.
  const customerDashboard=$('#dashboard');
  customerDashboard?.querySelector('.customer-home-actions')?.remove();
+ const customerTopHeader=customerDashboard?.querySelector('.customer-exact-header');
+ if(customerDashboard&&customerTopHeader){
+  const mainContent=document.createElement('div');mainContent.className='customer-main-content';
+  [...customerDashboard.children].forEach(node=>{if(node!==customerTopHeader)mainContent.appendChild(node);});
+  customerDashboard.appendChild(mainContent);
+  const activeOrder=mainContent.querySelector('#customerCurrentOrderSection');
+  const centeredHero=mainContent.querySelector('.customer-centered-home');
+  if(activeOrder&&centeredHero)centeredHero.insertAdjacentElement('afterend',activeOrder);
+  const appPanel=$('#appPanel');if(appPanel){appPanel.insertBefore(customerTopHeader,customerDashboard);customerTopHeader.classList.add('customer-fixed-top-header');}
+  $('#appPanel .dash-top')?.setAttribute('hidden','hidden');
+ }
+
  customerDashboard?.querySelector('.customer-persistent-footer')?.remove();
  ['rules','requirements','legal','privacy','about','services','tariffs'].forEach(name=>customerDashboard?.querySelector('[data-customer-content="'+name+'"]')?.remove());
  if(customerDashboard&&!customerDashboard.querySelector('.customer-account-sidebar')){
@@ -1042,7 +1054,7 @@ async function customerView(){
   side.setAttribute('aria-label','Հաճախորդի բաժիններ');
   side.innerHTML='<div class="customer-account-sidebar-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</div><button type="button" class="customer-sidebar-link" data-customer-sidebar="orders"><span>▤</span><span>Պատվերների պատմություն</span></button><button type="button" class="customer-sidebar-link" data-customer-sidebar="profile"><span>♙</span><span>Անձնական էջ</span></button><div class="customer-account-sidebar-divider"></div><button type="button" class="customer-sidebar-link" data-info-target="tariffs">Ծառայության սակագները</button><button type="button" class="customer-sidebar-link" data-info-target="about">Մեր մասին</button><button type="button" class="customer-sidebar-link" data-info-target="contacts">Կոնտակտ / հասցե</button><button type="button" class="customer-sidebar-link" data-info-target="legal">Իրավական ակտեր</button><button type="button" class="customer-sidebar-link" data-info-target="privacy-policy">Գաղտնիության քաղաքականություն</button>';
   customerDashboard.insertBefore(side,customerDashboard.firstChild);
-  const infoHost=document.createElement('div');infoHost.className='customer-info-destination';customerDashboard.appendChild(infoHost);
+  const infoHost=document.createElement('div');infoHost.className='customer-info-destination';(customerDashboard.querySelector('.customer-main-content')||customerDashboard).appendChild(infoHost);
   side.querySelectorAll('[data-customer-sidebar]').forEach(button=>button.addEventListener('click',()=>{
    const page=button.dataset.customerSidebar;toggleCustomerPanel(page);
    infoHost.querySelectorAll('.important-info-inline-view').forEach(node=>{node.hidden=true;node.classList.remove('is-info-active')});
