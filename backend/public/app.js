@@ -1474,10 +1474,16 @@ function showGuestServiceChooser(){
 function closeGuestBooking(){
  if(!guestBookingSection)return;
  guestBookingSection.hidden=true;
+ guestBookingSection.setAttribute('hidden','');
  document.body.classList.remove('guest-booking-open');
  guestBookingHistoryStep=0;
  const url=new URL(location.href);url.searchParams.delete('order');
- history.replaceState({},'',url.pathname+url.search+url.hash);
+ try{history.replaceState({},'',url.pathname+url.search+url.hash);}catch(error){console.warn('Could not clean booking URL:',error);}
+ const home=document.body.classList.contains('customer-user-mode')
+  ?(document.querySelector('#dashboard .customer-centered-home')||document.querySelector('#dashboard'))
+  :document.querySelector('#stapPublicHome');
+ window.scrollTo({top:0,behavior:'instant'});
+ if(home)home.scrollIntoView({block:'start',behavior:'instant'});
 }
 function openGuestBooking(event){if(event)event.preventDefault();showGuestServiceChooser();}
 document.querySelectorAll('[data-open-guest-order]').forEach(link=>link.addEventListener('click',openGuestBooking));
