@@ -1010,6 +1010,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 else{setupStapYandexAddressPickers();stapYandexObserver.observe(document.body,{childList:true,subtree:true});}
 
 async function customerView(){
+ const rememberedCustomerPanel=window.__stapCustomerPanelState?.userId===currentUser?.id&&['orders','rating','profile'].includes(window.__stapCustomerPanelState?.name)?window.__stapCustomerPanelState.name:null;
  const [mine,serviceData]=await Promise.all([api('/api/orders/mine'),api('/api/tariffs')]);
  const publishedServices=(serviceData.tariffs||[]).filter(item=>item.active!==false);
  $('#dashboard').innerHTML=`
@@ -1143,6 +1144,7 @@ async function customerView(){
   panels.forEach(panel=>{panel.hidden=true;panel.classList.remove('customer-modal-panel');panel.style.display='none';});
   target.hidden=false;target.classList.add('customer-modal-panel');target.style.display='';
   customerCurrentPanel=name;
+  if(['orders','rating','profile'].includes(name))window.__stapCustomerPanelState={userId:currentUser?.id,name};
   document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.toggle('active',item.dataset.customerPanel===name));
   return true;
  };
@@ -1150,6 +1152,7 @@ async function customerView(){
   document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.classList.remove('customer-modal-panel');panel.style.display='none';});
   document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.remove('active'));
   customerCurrentPanel=null;
+  window.__stapCustomerPanelState=null;
   const picker=$('#customerServicePicker');if(picker){picker.hidden=false;picker.style.removeProperty('display');}
   const start=$('#customerStartBooking');if(start){start.hidden=false;start.style.removeProperty('display');}
   const chooser=$('#customerServiceChooser');if(chooser){chooser.hidden=true;chooser.style.removeProperty('display');}
@@ -1202,6 +1205,7 @@ async function customerView(){
   if(key==='new'){document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.style.display='none'});const picker=$('#customerServicePicker');picker?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.toggle('active',item===button));return;}
   toggleCustomerPanel(key);
  }));
+ if(rememberedCustomerPanel)setCustomerPanel(rememberedCustomerPanel,false);
 
  const customerVisibleOrders=(mine.orders||[]);
  renderOrders($('#myOrders'),customerVisibleOrders,'mine');
