@@ -168,17 +168,14 @@ if (lockedAppRole === 'CUSTOMER' && $('#role')) $('#role').value = 'CUSTOMER';
 if (lockedAppRole) { const roleField = $('#role'); if (roleField) { roleField.value = lockedAppRole; roleField.closest('label')?.classList.add('hidden'); } }
 const publicAuthActions=$('#publicAuthActions');
 function setPublicAuthVisible(visible){publicAuthActions?.classList.toggle('hidden',!visible);document.querySelectorAll('.public-auth-cta').forEach(el=>el.classList.toggle('hidden',!visible));}
-const importantInfoToggle=$('#importantInfoToggle');
-const importantInfoMenu=$('#importantInfoMenu');
-function closeImportantInfoMenu(){
- if(importantInfoMenu)importantInfoMenu.hidden=true;
- importantInfoToggle?.setAttribute('aria-expanded','false');
-}
-importantInfoToggle?.addEventListener('click',event=>{
+const mainSectionsToggle=$('#mainSectionsToggle');
+const importantInfoMenu=$('#mainSectionsMenu');
+mainSectionsToggle?.addEventListener('click',event=>{
  event.preventDefault();
  const opening=!!importantInfoMenu?.hidden;
  if(importantInfoMenu)importantInfoMenu.hidden=!opening;
- importantInfoToggle.setAttribute('aria-expanded',String(opening));
+ mainSectionsToggle.setAttribute('aria-expanded',String(opening));
+ mainSectionsToggle.querySelector('b')?.replaceChildren(document.createTextNode(opening?'－':'＋'));
 });
 // Keep the information as a source for the left navigation only; never render it at the page bottom.
 const importantInfoSource=document.createElement('div');
@@ -208,14 +205,14 @@ function showImportantInfoInPlace(targetName,host){
  importantInfoModal.hidden=false;
 }
 document.querySelectorAll('[data-important-info-target]').forEach(link=>link.addEventListener('click',event=>{
- event.preventDefault();const targetName=link.dataset.importantInfoTarget;closeImportantInfoMenu();
+ event.preventDefault();const targetName=link.dataset.importantInfoTarget;
  if(targetName==='services'){$('#services')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
  showImportantInfoInPlace(targetName,null);
 }));
 document.addEventListener('click',event=>{
  if(importantInfoMenu&&!importantInfoMenu.hidden&&!event.target.closest('.important-info-wrap'))closeImportantInfoMenu();
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeImportantInfoMenu();closeImportantInfoModal();}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeImportantInfoModal();}});
 
 const yearNode=$('#year');if(yearNode)yearNode.textContent=new Date().getFullYear();
 function message(id, text, error=false){const el=$(id);if(!el)return;el.textContent=text||'';el.classList.toggle('error',!!error)}
