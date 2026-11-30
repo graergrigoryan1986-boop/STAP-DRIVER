@@ -5435,3 +5435,10 @@ body.guest-booking-open{overflow:hidden}
 .guest-choice-group[aria-label="Մեքենայի վառելիքի տեսակ"] .guest-choice-button.is-selected{
  border-color:#dfbd78;background:linear-gradient(135deg,rgba(180,137,65,.3),rgba(104,77,35,.18));color:#f7dfb0;
 }
+
+
+/* Customer session identity stays in the existing top header without changing the guest homepage. */
+.header-customer-greeting{display:inline-flex;align-items:center;justify-content:flex-end;max-width:min(42vw,360px);color:#f1d58e;font-size:13px;font-weight:800;line-height:1.25;text-align:right;white-space:normal}
+.header-customer-logout{background:linear-gradient(120deg,#f1d59a,#c49a58)!important;color:#17130d!important;border-color:#d8b777!important;font-weight:900!important}
+@media(max-width:700px){.header-customer-greeting{max-width:42vw;font-size:10px}.header-customer-logout{min-height:34px!important;padding:7px 9px!important;font-size:10px!important}}
+@media(max-width:380px){.header-customer-greeting{font-size:9px;max-width:38vw}}
