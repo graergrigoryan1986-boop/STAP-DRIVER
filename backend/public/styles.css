@@ -4970,3 +4970,8 @@ body.customer-user-mode .customer-fixed-top-header{margin-top:8px!important}
  #stapPublicHome .stap-home-order-button{min-height:60px;padding:0 17px;font-size:11px}
  #stapPublicHome .stap-home-hero-foot{font-size:8px;letter-spacing:.08em;margin-top:26px}
 }
+
+/* The public landing screen is for signed-out visitors only. */
+body.customer-user-mode #stapPublicHome,
+body.driver-user-mode #stapPublicHome,
+body.admin-user-mode #stapPublicHome{display:none!important}
