@@ -1427,7 +1427,7 @@ if(guestOrderForm){
      const primary=guestServiceChoices?.querySelector('[data-guest-service-id=""]');
      if(primary){primary.dataset.guestServiceId=item.id;primary.textContent=title;}
     }else if(guestServiceChoices){
-     const button=document.createElement('button');button.type='button';button.className='guest-service-type';button.dataset.guestServiceId=item.id;button.textContent=title;guestServiceChoices.appendChild(button);
+     const button=document.createElement('button');button.type='button';button.className='guest-service-type guest-service-coming-soon';button.dataset.guestServiceId=item.id;button.textContent=title+' · ՇՈՒՏՈՎ';button.disabled=true;button.setAttribute('aria-label',title+' — պատվերի ձևը կավելացվի առանձին փուլում');guestServiceChoices.appendChild(button);
     }
    });
   }).catch(error=>console.warn('Guest service catalogue:',error.message));
