@@ -4975,3 +4975,30 @@ body.customer-user-mode .customer-fixed-top-header{margin-top:8px!important}
 body.customer-user-mode #stapPublicHome,
 body.driver-user-mode #stapPublicHome,
 body.admin-user-mode #stapPublicHome{display:none!important}
+
+
+/* Keep the signed-in customer's brand and name at the very top of the screen. */
+body.customer-user-mode .customer-fixed-top-header{
+  position:fixed!important;
+  top:env(safe-area-inset-top,0px)!important;
+  left:12px!important;
+  right:12px!important;
+  width:auto!important;
+  max-width:1200px!important;
+  margin:0 auto!important;
+  z-index:1000!important;
+  min-height:76px!important;
+  padding:8px 14px!important;
+  border-radius:0 0 14px 14px!important;
+  background:rgba(8,9,11,.98)!important;
+  backdrop-filter:blur(14px);
+  box-shadow:0 8px 26px rgba(0,0,0,.42)!important;
+}
+body.customer-user-mode #appPanel{padding-top:98px!important}
+body.customer-user-mode .customer-brand-mark{display:flex!important;align-items:center!important;min-width:0}
+body.customer-user-mode .customer-brand-logo{display:block!important;width:clamp(112px,22vw,180px)!important;height:auto!important;max-height:54px!important;object-fit:contain!important}
+@media(max-width:600px){
+ body.customer-user-mode .customer-fixed-top-header{left:0!important;right:0!important;min-height:70px!important;padding:7px 10px!important}
+ body.customer-user-mode #appPanel{padding-top:88px!important}
+ body.customer-user-mode .customer-brand-logo{width:112px!important;max-height:45px!important}
+}
