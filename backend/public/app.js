@@ -1442,7 +1442,6 @@ let guestServiceCatalogue=[];
 let guestBookingHistoryStep=0;
 let guestSelectedService=null;
 function setGuestBookingStep(step){
- guestBookingHistoryStep=step;
  if(guestServiceChooser){guestServiceChooser.hidden=step!=='services';guestServiceChooser.style.display=step==='services'?'':'none';}
  if(guestOrderForm){guestOrderForm.hidden=step!=='form';guestOrderForm.style.display=step==='form'?'':'none';}
  if(guestFormBackToServices){guestFormBackToServices.hidden=step!=='form';}
