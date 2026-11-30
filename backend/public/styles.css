@@ -4778,3 +4778,11 @@ body.customer-user-mode .customer-main-content .customer-current-order-section{o
  body.customer-user-mode .customer-fixed-top-header .customer-profile-avatar{width:36px!important;height:36px!important;flex-basis:36px!important}
  body.customer-user-mode .customer-fixed-top-header .customer-profile-identity strong{font-size:12px!important}
 }
+
+body.customer-user-mode .customer-fixed-top-header{position:relative!important}
+body.customer-user-mode .customer-fixed-top-header .customer-brand-mark{display:block!important;width:max-content!important;position:static!important}
+body.customer-user-mode .customer-fixed-top-header .customer-brand-mark .customer-brand-stap,
+body.customer-user-mode .customer-fixed-top-header .customer-brand-mark>b{display:block!important;grid-column:auto!important;grid-row:auto!important}
+body.customer-user-mode .customer-fixed-top-header .customer-brand-car{position:absolute!important;left:50%!important;bottom:12px!important;transform:translateX(-50%)!important;grid-column:auto!important;grid-row:auto!important;margin:0!important;align-self:auto!important}
+@media(max-width:760px){body.customer-user-mode .customer-fixed-top-header .customer-brand-car{display:block!important;width:78px!important;bottom:8px!important}}
+@media(max-width:390px){body.customer-user-mode .customer-fixed-top-header .customer-brand-car{display:none!important}}
