@@ -216,7 +216,16 @@ importantInfoModal.setAttribute('role','dialog');importantInfoModal.setAttribute
 importantInfoModal.innerHTML='<div class="stap-info-modal-backdrop"></div><section class="stap-info-modal-card"><header><button type="button" class="stap-info-modal-back" aria-label="Ետ">←</button><strong class="stap-info-modal-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</strong><button type="button" class="stap-info-modal-close" aria-label="Փակել">ՓԱԿԵԼ ×</button></header><div class="stap-info-modal-content"></div></section>';
 document.body.appendChild(importantInfoModal);
 function hideImportantInfoModal(){importantInfoModal.hidden=true;importantInfoModal.querySelector('.stap-info-modal-content').replaceChildren();}
-function closeImportantInfoModal(){const hadHistory=!!history.state?.stapInfoModal;hideImportantInfoModal();if(hadHistory)history.back();}
+function closeImportantInfoModal(){
+ hideImportantInfoModal();
+ // Close the in-page information view without traversing browser history.
+ // history.back() here can replay stale SPA states and cause the view to flash/reopen.
+ if(history.state?.stapInfoModal){
+  const url=new URL(location.href);url.hash='';
+  const cleanState={...history.state};delete cleanState.stapInfoModal;
+  history.replaceState(cleanState,'',url.pathname+url.search);
+ }
+}
 window.addEventListener('popstate',()=>{if(!importantInfoModal.hidden)hideImportantInfoModal();});
 importantInfoModal.querySelector('.stap-info-modal-close')?.addEventListener('click',closeImportantInfoModal);
 importantInfoModal.querySelector('.stap-info-modal-back')?.addEventListener('click',closeImportantInfoModal);
