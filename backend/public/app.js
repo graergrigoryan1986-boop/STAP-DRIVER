@@ -1487,6 +1487,9 @@ function setGuestBookingStep(step){
 function showGuestServiceChooser(){
  if(!guestBookingSection)return;
  guestBookingSection.hidden=false;
+ guestBookingSection.removeAttribute('hidden');
+ guestBookingSection.style.setProperty('display','block','important');
+ guestBookingSection.setAttribute('aria-hidden','false');
  document.body.classList.add('guest-booking-open');
  setGuestBookingStep('services');
  guestBookingSection.scrollTop=0;
@@ -1497,6 +1500,8 @@ function closeGuestBooking(){
  if(!guestBookingSection)return;
  guestBookingSection.hidden=true;
  guestBookingSection.setAttribute('hidden','');
+ guestBookingSection.setAttribute('aria-hidden','true');
+ guestBookingSection.style.setProperty('display','none','important');
  document.body.classList.remove('guest-booking-open');
  guestBookingHistoryStep=0;
  const url=new URL(location.href);url.searchParams.delete('order');
@@ -1505,16 +1510,17 @@ function closeGuestBooking(){
   ?(document.querySelector('#dashboard .customer-centered-home')||document.querySelector('#dashboard'))
   :document.querySelector('#stapPublicHome');
  window.scrollTo({top:0,behavior:'instant'});
- if(home)home.scrollIntoView({block:'start',behavior:'instant'});
+ if(home){home.scrollIntoView({block:'start',behavior:'instant'});home.focus?.({preventScroll:true});}
 }
 function openGuestBooking(event){if(event)event.preventDefault();showGuestServiceChooser();}
 document.querySelectorAll('[data-open-guest-order]').forEach(link=>link.addEventListener('click',openGuestBooking));
 $('#homeOrderButton')?.addEventListener('click',openGuestBooking);
-$('#guestBookingBack')?.addEventListener('click',closeGuestBooking);
+const guestBookingBackButton=$('#guestBookingBack');
+guestBookingBackButton?.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();closeGuestBooking();},true);
 window.addEventListener('popstate',event=>{
  if(!guestBookingSection||guestBookingSection.hidden)return;
  if(guestBookingHistoryStep===2){setGuestBookingStep('services');guestBookingHistoryStep=1;return;}
- guestBookingHistoryStep=0;guestBookingSection.hidden=true;document.body.classList.remove('guest-booking-open');
+ closeGuestBooking();
 });
 function returnToGuestServices(){
  if(!guestBookingSection)return;
@@ -1598,7 +1604,7 @@ if(guestOrderForm){
  guestDeliveryFields?.querySelector('[name="isUrgent"]')?.addEventListener('change',updateGuestQuote);
  let guestDocumentsConfirmed=false;
  const guestDocumentsModal=$('#guestVehicleDocumentsNotice');
- const guestDocumentsAccepted=$('#guestDocumentsAccepted');
+
  const guestDocumentsConfirm=$('#guestDocumentsConfirm');
  const guestDocumentsCancel=$('#guestDocumentsCancel');
  const guestTermsAccepted=$('#guestTermsAccepted');
@@ -1616,7 +1622,7 @@ if(guestOrderForm){
  guestDocumentsConfirm?.addEventListener('click',()=>{
   const insuranceStatus=guestOrderForm.elements.insuranceStatus?.value||'',passportStatus=guestOrderForm.elements.technicalPassportAvailable?.value||'';
   if(!insuranceStatus||!passportStatus){message('#guestOrderMessage','Ընտրեք ԱՊՊԱ/ԿԱՍԿՈ-ի և տեխնիկական անձնագրի կարգավիճակները։',true);return;}
-  if(!guestDocumentsAccepted?.checked){guestDocumentsAccepted?.focus();return;}
+
   guestDocumentsConfirmed=true;guestDocumentsConfirm.classList.add('is-confirmed');closeGuestDocumentsNotice();guestOrderForm.requestSubmit();
  });
  guestOrderForm.addEventListener('submit',async event=>{
@@ -1626,9 +1632,9 @@ if(guestOrderForm){
    guestTermsAcceptButton?.focus();return;
   }
   if(guestSelectedService.id==='stap-driver'&&!guestDocumentsConfirmed){
-   if(guestDocumentsAccepted)guestDocumentsAccepted.checked=false;
+
    if(guestDocumentsModal)guestDocumentsModal.hidden=false;
-   guestDocumentsAccepted?.focus();
+
    return;
   }
   guestDocumentsConfirmed=false;
