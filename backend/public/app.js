@@ -180,27 +180,19 @@ importantInfoToggle?.addEventListener('click',event=>{
  if(importantInfoMenu)importantInfoMenu.hidden=!opening;
  importantInfoToggle.setAttribute('aria-expanded',String(opening));
 });
-document.querySelectorAll('[data-important-info-target]').forEach(link=>link.addEventListener('click',event=>{
- event.preventDefault();
- const targetName=link.dataset.importantInfoTarget;
- closeImportantInfoMenu();
- document.querySelectorAll('.important-info-section').forEach(section=>section.classList.remove('is-info-active'));
- if(targetName==='services'){
-  $('#services')?.scrollIntoView({behavior:'smooth',block:'start'});
-  return;
- }
+function showImportantInfoInPlace(targetName,host){
  const target=targetName==='privacy-policy'?$('#legal'):$('#'+targetName);
- if(!target)return;
- target.classList.add('is-info-active');
- if(targetName==='privacy-policy'){
-  const privacy=$('#privacy-policy');
-  if(privacy)privacy.open=true;
- }
- if(targetName==='legal'){
-  const acts=$('#legal-acts-details');
-  if(acts)acts.open=true;
- }
- target.scrollIntoView({behavior:'smooth',block:'start'});
+ if(!target||!host)return;
+ host.querySelectorAll('.important-info-inline-view').forEach(node=>{node.hidden=true;node.classList.remove('is-info-active')});
+ target.classList.add('important-info-inline-view','is-info-active');target.hidden=false;host.appendChild(target);
+ if(targetName==='privacy-policy'){const privacy=$('#privacy-policy-public');if(privacy)privacy.open=true;}
+ if(targetName==='legal'){const acts=$('#legal-acts-details');if(acts)acts.open=true;}
+ target.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+document.querySelectorAll('[data-important-info-target]').forEach(link=>link.addEventListener('click',event=>{
+ event.preventDefault();const targetName=link.dataset.importantInfoTarget;closeImportantInfoMenu();
+ if(targetName==='services'){$('#services')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ const host=$('#dashboard .customer-info-destination')||$('.stap-home-main');showImportantInfoInPlace(targetName,host);
 }));
 document.addEventListener('click',event=>{
  if(importantInfoMenu&&!importantInfoMenu.hidden&&!event.target.closest('.important-info-wrap'))closeImportantInfoMenu();
@@ -1045,11 +1037,17 @@ async function customerView(){
   const side=document.createElement('aside');
   side.className='customer-account-sidebar';
   side.setAttribute('aria-label','Հաճախորդի բաժիններ');
-  side.innerHTML='<div class="customer-account-sidebar-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</div><button type="button" class="customer-sidebar-link" data-customer-sidebar="orders"><span>▤</span><span>Պատվերների պատմություն</span></button><button type="button" class="customer-sidebar-link" data-customer-sidebar="profile"><span>♙</span><span>Անձնական էջ</span></button>';
+  side.innerHTML='<div class="customer-account-sidebar-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</div><button type="button" class="customer-sidebar-link" data-customer-sidebar="orders"><span>▤</span><span>Պատվերների պատմություն</span></button><button type="button" class="customer-sidebar-link" data-customer-sidebar="profile"><span>♙</span><span>Անձնական էջ</span></button><div class="customer-account-sidebar-divider"></div><button type="button" class="customer-sidebar-link" data-info-target="tariffs">Ծառայության սակագները</button><button type="button" class="customer-sidebar-link" data-info-target="about">Մեր մասին</button><button type="button" class="customer-sidebar-link" data-info-target="contacts">Կոնտակտ / հասցե</button><button type="button" class="customer-sidebar-link" data-info-target="legal">Իրավական ակտեր</button><button type="button" class="customer-sidebar-link" data-info-target="privacy-policy">Գաղտնիության քաղաքականություն</button>';
   customerDashboard.insertBefore(side,customerDashboard.firstChild);
+  const infoHost=document.createElement('div');infoHost.className='customer-info-destination';customerDashboard.appendChild(infoHost);
   side.querySelectorAll('[data-customer-sidebar]').forEach(button=>button.addEventListener('click',()=>{
-   const page=button.dataset.customerSidebar;
-   toggleCustomerPanel(page);
+   const page=button.dataset.customerSidebar;toggleCustomerPanel(page);
+   infoHost.querySelectorAll('.important-info-inline-view').forEach(node=>{node.hidden=true;node.classList.remove('is-info-active')});
+   side.querySelectorAll('.customer-sidebar-link').forEach(item=>item.classList.toggle('active',item===button));
+  }));
+  side.querySelectorAll('[data-info-target]').forEach(button=>button.addEventListener('click',()=>{
+   const targetName=button.dataset.infoTarget;document.querySelectorAll('[data-customer-content]').forEach(panel=>panel.hidden=true);
+   showImportantInfoInPlace(targetName,infoHost);
    side.querySelectorAll('.customer-sidebar-link').forEach(item=>item.classList.toggle('active',item===button));
   }));
  }
@@ -1390,11 +1388,13 @@ const guestOrderForm=$('#guestOrderForm');
 const guestFormBackToServices=$('#guestFormBackToServices');
 function showGuestServiceChooser(){
  if(!guestBookingSection)return;
+ const homeMain=$('.stap-home-main');
+ if(homeMain&&guestBookingSection.parentElement!==homeMain){guestBookingSection.classList.remove('section');guestBookingSection.classList.add('guest-booking-inline');homeMain.appendChild(guestBookingSection);}
  guestBookingSection.hidden=false;
  if(guestServiceChooser)guestServiceChooser.hidden=false;
  if(guestOrderForm)guestOrderForm.hidden=true;
  if(guestFormBackToServices)guestFormBackToServices.hidden=true;
- guestBookingSection.scrollIntoView({behavior:'smooth',block:'start'});
+ guestBookingSection.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function openGuestBooking(event){if(event)event.preventDefault();showGuestServiceChooser();}
 document.querySelectorAll('[data-open-guest-order]').forEach(link=>link.addEventListener('click',openGuestBooking));
