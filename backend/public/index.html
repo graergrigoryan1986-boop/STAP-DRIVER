@@ -8,15 +8,30 @@
 <title>STAP DRIVER — Executive Mobility</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=20261130-sequential-order-flow-3">
+<link rel="stylesheet" href="/styles.css?v=20261130-important-info-menu-1">
 <script src="/socket.io/socket.io.js" defer></script>
-<script src="/app.js?v=20261130-sequential-order-flow-3" defer></script>
+<script src="/app.js?v=20261130-important-info-menu-1" defer></script>
 </head>
 <body>
-<header class="topbar"><div class="container nav">
+<header class="topbar"><div class="container nav stap-header-layout">
+<div class="stap-brand-stack">
 <a class="brand" href="/" aria-label="STAP DRIVER"><img class="brand-logo" src="/stap-driver-brand.svg" alt="STAP DRIVER Premium Mobility Yerevan"></a>
-<div class="mobile-header-actions" aria-label="Անձնական բաժիններ"><a href="#account" class="mobile-header-action mobile-orders-link">Պատվերներ</a><a href="#account" class="mobile-header-action mobile-account-link">Անձնական էջ</a></div>
-<nav class="navlinks" aria-label="Հիմնական բաժիններ"><a class="nav-link" href="#account">Մուտք / Գրանցում</a><a class="nav-link" href="#order-service" data-open-guest-order>ՆՈՐ ՊԱՏՎԵՐ</a><a class="nav-link" href="#services">Ծառայություններ</a><a class="nav-link" href="#tariffs">Սակագներ</a><a class="nav-link" href="#about">Մեր մասին</a><a class="nav-link" href="#contacts">Կոնտակտներ</a><a class="nav-link" href="#privacy-policy">Գաղտնիություն</a><a class="nav-link" href="#legal">Իրավական ակտեր</a></nav>
+<div class="important-info-wrap">
+<button type="button" class="important-info-toggle" id="importantInfoToggle" aria-expanded="false" aria-controls="importantInfoMenu">Կարևոր տեղեկություններ <span aria-hidden="true">⌄</span></button>
+<nav class="important-info-menu" id="importantInfoMenu" aria-label="Կարևոր տեղեկություններ" hidden>
+<a href="#contacts" data-important-info-target="contacts">Կոնտակտներ</a>
+<a href="#about" data-important-info-target="about">Մեր մասին</a>
+<a href="#privacy-policy" data-important-info-target="privacy-policy">Գաղտնիության քաղաքականություն</a>
+<a href="#legal" data-important-info-target="legal">Իրավական ակտեր</a>
+<a href="#services" data-important-info-target="services">Ծառայություններ</a>
+<a href="#tariffs" data-important-info-target="tariffs">Սակագներ</a>
+</nav>
+</div>
+</div>
+<div class="stap-header-actions">
+<a href="#account" class="header-compact-link" id="headerAccountLink">Մուտք / Գրանցում</a>
+<a href="#order-service" class="header-compact-link header-new-order" data-open-guest-order>ՆՈՐ ՊԱՏՎԵՐ</a>
+</div>
 </div></header>
 <main>
 <section class="section" id="services"><div class="container"><div class="services-grid"><article class="service-card"><span class="service-index">01</span><div class="service-icon">✦</div><h3>Սթափ վարորդ</h3><p>Մեր վարորդը գալիս է ձեր հասցեով և անվտանգ վարում է ձեր սեփական մեքենան։</p></article><article class="service-card premium-delivery-public-card"><span class="service-index">02</span><div class="service-icon">✧</div><h3>ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ</h3><p>Ապահով և վստահելի առաքում՝ ֆիքսված գործընկերների կողմից։</p><a href="#account">Պատվիրել առաքում →</a></article></div></div></section>
@@ -89,10 +104,10 @@
 </div></div></section>
 
 
-<section class="section" id="tariffs"><div class="container"><div class="section-head"><h2>Սակագներ</h2><p>Գործող ծառայությունների սակագները ցուցադրվում են պատվերի ձևակերպման ընթացքում՝ ծառայությունն ընտրելուց հետո։</p><a href="#order-service" data-open-guest-order>Դիտել ծառայությունները և պատվիրել →</a></div></div></section>
-<section class="section" id="about"><div class="container"><div class="section-head"><h2>Մեր մասին</h2><p>STAP DRIVER-ը սթափ վարորդի ծառայության հարթակ է։</p></div></div></section>
-<section class="section" id="contacts"><div class="container"><div class="section-head"><h2>Կոնտակտներ</h2></div><div class="contact-details"><p id="contactPhone"></p><p id="contactEmail"></p><p id="contactAddress">Երևան, Հայաստան</p></div></div></section>
-<section class="section legal-section" id="legal"><div class="container"><div class="section-head"><h2>Իրավական ակտեր</h2><p>STAP DRIVER — ծառայություններից օգտվելու ընդհանուր պայմաններ և օգտագործողի համաձայնություն</p><p><strong>Ուժի մեջ մտնելու ամսաթիվ՝ 1 դեկտեմբերի 2026 թ.</strong></p></div><details class="legal-policy-details legal-acts-details" id="legal-acts-details"><summary><span>ԿԱՐԴԱԼ ԻՐԱՎԱԿԱՆ ԱԿՏԵՐԸ</span><small>Սեղմեք՝ ամբողջական պայմաններն ու իրավական դրույթները բացելու համար</small></summary><div class="legal-notice-list">
+<section class="section important-info-section" id="tariffs"><div class="container"><div class="section-head"><h2>Սակագներ</h2><p>Գործող ծառայությունների սակագները ցուցադրվում են պատվերի ձևակերպման ընթացքում՝ ծառայությունն ընտրելուց հետո։</p><a href="#order-service" data-open-guest-order>Դիտել ծառայությունները և պատվիրել →</a></div></div></section>
+<section class="section important-info-section" id="about"><div class="container"><div class="section-head"><h2>Մեր մասին</h2><p>STAP DRIVER-ը սթափ վարորդի ծառայության հարթակ է։</p></div></div></section>
+<section class="section important-info-section" id="contacts"><div class="container"><div class="section-head"><h2>Կոնտակտներ</h2></div><div class="contact-details"><p id="contactPhone"></p><p id="contactEmail"></p><p id="contactAddress">Երևան, Հայաստան</p></div></div></section>
+<section class="section legal-section important-info-section" id="legal"><div class="container"><div class="section-head"><h2>Իրավական ակտեր</h2><p>STAP DRIVER — ծառայություններից օգտվելու ընդհանուր պայմաններ և օգտագործողի համաձայնություն</p><p><strong>Ուժի մեջ մտնելու ամսաթիվ՝ 1 դեկտեմբերի 2026 թ.</strong></p></div><details class="legal-policy-details legal-acts-details" id="legal-acts-details"><summary><span>ԿԱՐԴԱԼ ԻՐԱՎԱԿԱՆ ԱԿՏԵՐԸ</span><small>Սեղմեք՝ ամբողջական պայմաններն ու իրավական դրույթները բացելու համար</small></summary><div class="legal-notice-list">
 <article><h3>1. Ընդհանուր դրույթներ</h3><p>Սույն փաստաթուղթը սահմանում է STAP DRIVER կայքի և հավելվածի (այսուհետ՝ «Հարթակ») օգտագործման պայմանները։ Հարթակ մուտք գործելով, հաշիվ ստեղծելով, պատվեր ձևակերպելով կամ ծառայություններից օգտվելով՝ օգտատերը հաստատում է, որ ծանոթացել է սույն պայմաններին, հասկացել է դրանք և համաձայնում է պահպանել։ Եթե օգտատերը համաձայն չէ որևէ դրույթի հետ, պետք է դադարեցնի Հարթակի օգտագործումը։</p><p>Հարթակի գործունեության հասցեն՝ ՀՀ, Երևան, Բագրատունյաց փողոց 4։ Սույն պայմանները կիրառվում են Հայաստանի Հանրապետության գործող օրենսդրության շրջանակում։</p></article>
 <article><h3>2. Հարթակի իրավական կարգավիճակը և ծառայության բնույթը</h3><p>STAP DRIVER-ը տեխնոլոգիական և տեղեկատվական միջնորդ հարթակ է, որի միջոցով օգտատերերը կարող են ներկայացնել ծառայության պատվերներ, իսկ համապատասխան ծառայություն մատուցողները՝ ստանալ, դիտարկել և ընդունել դրանք։ Հարթակը կարող է ապահովել պատվերների փոխանցման, հաղորդակցության, վճարումների հաշվառման, կարգավիճակների ցուցադրման և այլ կազմակերպչական գործիքներ։</p><p>Եթե կոնկրետ պատվերի էջում կամ առանձին պայմանագրում այլ բան հստակ նշված չէ, ծառայությունը փաստացի մատուցվում է այն վարորդի, առաքիչի, մեխանիկի կամ այլ գործընկերոջ կողմից, որն ընդունել է պատվերը։ Հարթակի միջոցով պատվեր ձևակերպելը ինքնին չի նշանակում, որ Հարթակի օպերատորը անձամբ է իրականացնում այդ ծառայությունը։</p></article>
 <article><h3>3. Հարթակի և ադմինիստրացիայի պատասխանատվության սահմանները</h3><p>Օրենքով թույլատրված առավելագույն չափով Հարթակի օպերատորը և ադմինիստրացիան պատասխանատվություն չեն կրում օգտատիրոջ և անկախ ծառայություն մատուցողի միջև ծագող այն պարտավորությունների, պայմանավորվածությունների կամ վեճերի համար, որոնց կողմ չեն հանդիսանում։ Հարթակը չի երաշխավորում երրորդ անձանց գործողությունների, ծառայության արդյունքի, ժամանակին ներկայանալու, ծառայության անընդհատության կամ օգտատիրոջ ակնկալիքներին համապատասխանության բացարձակ անսխալականությունը։</p><p>Հարթակի օպերատորը և ադմինիստրացիան պատասխանատվություն չեն կրում այն վնասների կամ կորուստների համար, որոնք առաջացել են օգտատիրոջ կամ ծառայություն մատուցողի սխալ, թերի կամ ուշացած տվյալների, ոչ պատշաճ վարքագծի, օրենքի խախտման, երրորդ անձանց գործողությունների, կապի կամ էլեկտրամատակարարման խափանումների, սարքի կամ ծրագրային ապահովման անսարքության կամ Հարթակի վերահսկողությունից դուրս այլ հանգամանքների հետևանքով։</p><p>Հարթակը կարող է ժամանակավորապես սահմանափակել կամ դադարեցնել հասանելիությունը տեխնիկական սպասարկման, անվտանգության միջադեպի, իրավական պահանջի կամ անհաղթահարելի ուժի հանգամանքների դեպքում։ Հարթակը պատասխանատվությունից չի ազատվում այն մասով, որով պատասխանատվությունը չի կարող սահմանափակվել կամ բացառվել ՀՀ պարտադիր իրավական նորմերով։ Սույն պայմանները չեն վերացնում սպառողի՝ օրենքով երաշխավորված իրավունքները և չեն ազատում օպերատորին օրենքով չբացառվող պատասխանատվությունից։</p></article>
