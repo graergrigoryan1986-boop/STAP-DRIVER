@@ -1437,7 +1437,7 @@ function showGuestServiceChooser(){
 function openGuestBooking(event){if(event)event.preventDefault();showGuestServiceChooser();}
 document.querySelectorAll('[data-open-guest-order]').forEach(link=>link.addEventListener('click',openGuestBooking));
 $('#guestBookingBack')?.addEventListener('click',()=>{
- if(guestBookingSection){guestBookingSection.hidden=true;document.body.classList.remove('guest-booking-open');document.querySelector('#services')?.scrollIntoView({behavior:'smooth',block:'start');}
+ if(guestBookingSection){guestBookingSection.hidden=true;document.body.classList.remove('guest-booking-open');document.querySelector('#services')?.scrollIntoView({behavior:'smooth',block:'start'});}
 });
 guestFormBackToServices?.addEventListener('click',()=>{
  if(guestServiceChooser)guestServiceChooser.hidden=false;
