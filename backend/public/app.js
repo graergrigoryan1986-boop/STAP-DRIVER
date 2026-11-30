@@ -625,12 +625,16 @@ async function appendRoleLegalDocuments(role){
 }
 
 async function driverView(){
- const [open,mine,wallet,ratingTrendData]=await Promise.all([
+ const [openData,mineData,walletData,ratingTrendData]=await Promise.all([
   api('/api/orders/open').catch(error=>({orders:[],error:error.message||'Պատվերների բեռնումը ձախողվեց'})),
-  api('/api/orders/mine'),
-  api('/api/drivers/wallet').catch(()=>({transactions:[]})),
+  api('/api/orders/mine').catch(error=>({orders:[],error:error.message||'Պատմության և ընթացիկ պատվերների բեռնումը ձախողվեց'})),
+  api('/api/drivers/wallet').catch(error=>({transactions:[],error:error.message||'Հաշվեկշռի տվյալների բեռնումը ձախողվեց'})),
   api('/api/ratings/me/trend').catch(()=>({trend:null}))
  ]);
+ // Ոչ պարտադիր տվյալների մեկ հարցման սխալը չպետք է կանգնեցնի վարորդի ամբողջ վահանակը։
+ const open={...openData,orders:Array.isArray(openData?.orders)?openData.orders:[]};
+ const mine={...mineData,orders:Array.isArray(mineData?.orders)?mineData.orders:[]};
+ const wallet={...walletData,transactions:Array.isArray(walletData?.transactions)?walletData.transactions:[]};
  if(knownDriverOpenOrderIds===null)knownDriverOpenOrderIds=new Set((open.orders||[]).map(order=>order.id));
  const u=currentUser;
  const periodicRequired=Boolean(u.periodicVehicleVerificationRequired||open.periodicVerificationRequired);
@@ -809,6 +813,15 @@ document.querySelectorAll('[data-driver-close]').forEach(button=>button.addEvent
  const sortOpenOrders=orders=>[...(orders||[])].sort((a,b)=>{const urgent=o=>o.scheduleType==='NOW'&&o.isUrgent?0:o.scheduleType==='NOW'?1:2;const urgency=urgent(a)-urgent(b);if(urgency)return urgency;const time=o=>o.scheduleType==='NOW'?0:(o.scheduledAt?Date.parse(o.scheduledAt):Number.MAX_SAFE_INTEGER);return time(a)-time(b)});
  renderOrders($('#openOrders'),sortOpenOrders(open.orders),'open');if($('#openOrderCount'))$('#openOrderCount').textContent=open.orders.length;if(open.error)$('#openOrders').innerHTML='<div class="driver-orders-empty driver-orders-error"><strong>Պատվերները դեռ հասանելի չեն</strong><small>'+esc(open.error)+'</small></div>';$('#refreshOpenOrders')?.addEventListener('click',async()=>{const button=$('#refreshOpenOrders');button.disabled=true;try{const latest=await api('/api/orders/open');renderOrders($('#openOrders'),sortOpenOrders(latest.orders),'open');$('#openOrderCount').textContent=latest.orders.length}catch(error){$('#openOrders').innerHTML='<div class="driver-orders-empty driver-orders-error"><strong>Չհաջողվեց թարմացնել ցանկը</strong><small>'+esc(error.message)+'</small></div>'}finally{button.disabled=false}}); 
  const orderRoot=$('#driverOrderHistoryList');
+ if(mine.error){
+  const notice=document.createElement('p');notice.className='driver-orders-error';notice.setAttribute('role','status');notice.textContent='Պատվերների պատմությունը ժամանակավորապես հասանելի չէ․ '+mine.error;
+  $('.driver-current-orders')?.prepend(notice);
+  if(orderRoot)orderRoot.innerHTML='<p class="driver-orders-error">'+esc(mine.error)+'</p>';
+ }
+ if(wallet.error){
+  const notice=document.createElement('p');notice.className='driver-orders-error';notice.setAttribute('role','status');notice.textContent='Հաշվեկշռի տվյալները չհաջողվեց բեռնել․ '+wallet.error;
+  $('#driverBalanceHistoryPanel')?.prepend(notice);
+ }
  const readyOrders=mine.orders.filter(o=>['ARRIVED','IN_PROGRESS'].includes(o.status)).sort((a,b)=>({ARRIVED:0,IN_PROGRESS:1}[a.status]-({ARRIVED:0,IN_PROGRESS:1}[b.status])));renderOrders($('#driverReadyOrder'),readyOrders,'mine');
  const acceptedOrders=mine.orders.filter(o=>o.status==='ACCEPTED').sort((a,b)=>{const schedule=o=>o.scheduleType==='NOW'?0:(o.scheduledAt?Date.parse(o.scheduledAt):Number.MAX_SAFE_INTEGER);return schedule(a)-schedule(b)});renderOrders($('#driverAcceptedOrders'),acceptedOrders,'mine');
  const activeGpsOrders=mine.orders.filter(o=>['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(o.status));
