@@ -256,7 +256,20 @@ app.post('/api/auth/login', asyncRoute(async (req, res) => {
 
 app.get('/api/site-content',asyncRoute(async(_req,res)=>{const r=await prisma.siteContent.findUnique({where:{id:'main'}});res.json({content:r?.content||{}})}));
 app.put('/api/admin/site-content',auth,only('ADMIN'),asyncRoute(async(req,res)=>{const input=z.object({content:z.record(z.string(),z.string())}).parse(req.body);const existing=await prisma.siteContent.findUnique({where:{id:'main'}});const content={...(existing?.content&&typeof existing.content==='object'?existing.content:{}),...Object.fromEntries(Object.entries(input.content).map(([k,v])=>[k,v.slice(0,12000)]))};const r=await prisma.siteContent.upsert({where:{id:'main'},create:{id:'main',content},update:{content}});io.emit('site-content:updated',{updatedAt:r.updatedAt});res.json({success:true,content:r.content,updatedAt:r.updatedAt,message:'Կայքի բովանդակությունը պահպանվեց և հրապարակվեց։'})}));
-app.get('/api/tariffs',asyncRoute(async(_req,res)=>{const row=await prisma.siteContent.findUnique({where:{id:'main'}});const content={...(row?.content&&typeof row.content==='object'?row.content:{})};if(Array.isArray(content.tariffs)&&content.tariffs.length){content.tariffs=[];await prisma.siteContent.upsert({where:{id:'main'},create:{id:'main',content},update:{content}});}res.json({tariffs:[]});}));
+app.get('/api/tariffs',asyncRoute(async(_req,res)=>{
+ const row=await prisma.siteContent.findUnique({where:{id:'main'}});
+ const content={...(row?.content&&typeof row.content==='object'?row.content:{})};
+ let tariffs=Array.isArray(content.tariffs)?content.tariffs.filter(item=>item&&item.active!==false):[];
+ if(!tariffs.length){
+  tariffs=[
+   {id:'stap-driver',title:'ՍԹԱՓ ՎԱՐՈՐԴ',description:'Ձեր մեքենայով անվտանգ ուղևորություն Երևանում։',requirements:'Ամբողջ Երևանում՝ 12,000 ֏ հիմնական արժեք + 3,000 ֏ մոտեցման վճար։ Շտապ պատվեր՝ հավելյալ 5,000 ֏։ Ցանցում չընդունված յուրաքանչյուր շտապ պատվերը հաջորդ շտապ պատվերին ավելացնում է հիմնական 15,000 ֏ արժեքի 2.5%-ը։',extraInfo:'Ավտոմատ կամ մեխանիկական փոխանցման տուփ · Բենզին, հիբրիդ կամ էլեկտրական',dispatchMode:'NETWORK',requiredLicenseCategory:'',requiredCapability:'',priceAmd:0,image:'',active:true},
+   {id:'premium-delivery',title:'ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ',description:'Անհատական առաքում՝ ուղարկողի և ստացողի տվյալներով։',requirements:'Սովորական առաքում՝ 5,000 ֏։ Շտապ առաքում՝ 6,000 ֏։ Առաքանին՝ առավելագույնը 10 կգ, բաց, տեսանելի, ստուգելի, թափանցիկ, չկոտրվող և չփչացող։',extraInfo:'Պարտադիր են ուղարկողի և ստացողի անուններն ու հեռախոսահամարները, վերցնելու և հասցնելու ամբողջական հասցեները։',dispatchMode:'NETWORK',requiredLicenseCategory:'',requiredCapability:'',priceAmd:0,image:'',active:true}
+  ];
+  content.tariffs=tariffs;
+  await prisma.siteContent.upsert({where:{id:'main'},create:{id:'main',content},update:{content}});
+ }
+ res.json({tariffs});
+}));
  app.put('/api/admin/tariffs',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
  const input=z.object({tariffs:z.array(z.object({id:z.string().trim().min(1).max(80),title:z.string().trim().min(2).max(120),description:z.string().trim().max(2000),requirements:z.string().trim().max(2000).optional().default(''),extraInfo:z.string().trim().max(1500).optional().default(''),dispatchMode:z.enum(['NETWORK','CATEGORY','CAPABILITY']).optional().default('NETWORK'),requiredLicenseCategory:z.string().trim().max(5).optional().default(''),requiredCapability:z.union([z.enum(['ACCESSIBILITY_ASSIST','WHEELCHAIR_ASSIST','ELDERLY_ASSIST','CHILD_ASSIST','LUGGAGE_ASSIST']),z.literal('')]).optional().default(''),priceAmd:z.number().int().min(0).max(100000000),image:z.string().max(5_000_000).optional().default(''),active:z.boolean().default(true)}).refine(item=>item.dispatchMode!=='CATEGORY'||Boolean(item.requiredLicenseCategory),{message:'Ընտրեք պարտադիր վարորդական կարգը։'}).refine(item=>item.dispatchMode!=='CAPABILITY'||Boolean(item.requiredCapability),{message:'Ընտրեք վարորդի պարտադիր հմտությունը։'})).max(100)}).parse(req.body);
  const row=await prisma.siteContent.findUnique({where:{id:'main'}});
@@ -608,57 +621,82 @@ app.post('/api/orders', auth, only('CUSTOMER'), asyncRoute(async (req, res) => {
 app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHeaders:'draft-8',legacyHeaders:false}),asyncRoute(async(req,res)=>{
  const input=z.object({
   name:z.string().trim().min(2).max(100),phone:z.string().trim().min(7).max(30),
-  pickupDistrict:z.string().trim().min(2).max(80),destinationDistrict:z.string().trim().min(2).max(80),serviceId:z.string().trim().min(1).max(80).optional(),
-  phoneSecondary:z.string().trim().max(30).optional().or(z.literal('')),passengerCount:z.number().int().min(1).max(8).default(1),vehicleFuelType:z.enum(['PETROL','ELECTRIC','HYBRID']).default('PETROL'),
-  extraChargeAmd:z.number().int().min(0).max(1000000).default(0),isUrgent:z.boolean().default(false),
-  requiredLicenseCategory:z.string().trim().min(1).max(5).default('B'),
+  serviceId:z.string().trim().min(1).max(80),
+  pickupDistrict:z.string().trim().min(2).max(80).optional(),destinationDistrict:z.string().trim().min(2).max(80).optional(),
+  pickupAddress:z.string().trim().max(300).optional(),destinationAddress:z.string().trim().max(300).optional(),
+  senderName:z.string().trim().max(120).optional(),senderPhone:z.string().trim().max(30).optional(),
+  recipientName:z.string().trim().max(120).optional(),recipientPhone:z.string().trim().max(30).optional(),parcelAccepted:z.boolean().optional(),
+  phoneSecondary:z.string().trim().max(30).optional().or(z.literal('')),
+  passengerCount:z.number().int().min(1).max(8).default(1),vehicleFuelType:z.enum(['PETROL','ELECTRIC','HYBRID']).default('PETROL'),
+  isUrgent:z.boolean().default(false),requiredLicenseCategory:z.string().trim().min(1).max(5).default('B'),
   transmissionType:z.enum(['AUTOMATIC','MANUAL']).default('AUTOMATIC'),
   note:z.string().max(1000).optional(),pickupNote:z.string().trim().max(500).optional().or(z.literal('')),
   destinationNote:z.string().trim().max(500).optional().or(z.literal(''))
  }).parse(req.body);
  const phone=normalizePhone(input.phone);
  if(phone.replace(/\D/g,'').length<7)return res.status(400).json({error:'Մուտքագրեք ճիշտ հեռախոսահամար։'});
- const route=await calculateYerevanDistrictFare(input.pickupDistrict,input.destinationDistrict);
  const contentRow=await prisma.siteContent.findUnique({where:{id:'main'}});
  const catalogue=Array.isArray(contentRow?.content?.tariffs)?contentRow.content.tariffs:[];
- const service=input.serviceId?catalogue.find(item=>item?.id===input.serviceId&&item.active!==false):null;
- if(input.serviceId&&!service)return res.status(400).json({error:'Ընտրված ծառայությունն այլևս հասանելի չէ։ Թարմացրեք էջը։'});
- const servicePriceAmd=Number.isInteger(service?.priceAmd)?service.priceAmd:0;
- const dispatchMode=['CATEGORY','CAPABILITY'].includes(service?.dispatchMode)?service.dispatchMode:'NETWORK';
- const requiredLicenseCategory=dispatchMode==='CATEGORY'?(service?.requiredLicenseCategory||'B'):input.requiredLicenseCategory;
- const requiredCapability=dispatchMode==='CAPABILITY'?(service?.requiredCapability||''):'';
+ const service=catalogue.find(item=>item?.id===input.serviceId&&item.active!==false);
+ if(!service)return res.status(400).json({error:'Ընտրված ծառայությունն այլևս հասանելի չէ։ Թարմացրեք էջը։'});
+ const isPremiumDelivery=service.id==='premium-delivery';
+ let route={baseFareAmd:0,pickupDistrict:'',destinationDistrict:'',routeDistricts:[],districtCount:0,intermediateDistricts:[]};
+ if(isPremiumDelivery){
+  if(!input.senderName?.trim()||!input.recipientName?.trim())return res.status(400).json({error:'Լրացրեք ուղարկողի և ստացողի անունները։'});
+  for(const [label,value] of [['ուղարկողի',input.senderPhone],['ստացողի',input.recipientPhone]])if(!value||normalizePhone(value).replace(/\D/g,'').length<7)return res.status(400).json({error:'Մուտքագրեք '+label+' ճիշտ հեռախոսահամարը։'});
+  if(!input.pickupAddress?.trim()||!input.destinationAddress?.trim())return res.status(400).json({error:'Լրացրեք առաքանու վերցնելու և հասցնելու ամբողջական հասցեները։'});
+  if(!input.parcelAccepted)return res.status(400).json({error:'Հաստատեք առաքանու ընդունելի պայմանները։'});
+  if(input.isUrgent===undefined)input.isUrgent=false;
+ }else{
+  if(!input.pickupDistrict||!input.destinationDistrict)return res.status(400).json({error:'Ընտրեք մեկնարկի և նշանակման վարչական շրջանները։'});
+  route=await calculateYerevanDistrictFare(input.pickupDistrict,input.destinationDistrict);
+ }
+ const servicePriceAmd=Number.isInteger(service.priceAmd)?service.priceAmd:0;
+ const dispatchMode=['CATEGORY','CAPABILITY'].includes(service.dispatchMode)?service.dispatchMode:'NETWORK';
+ const requiredLicenseCategory=dispatchMode==='CATEGORY'?(service.requiredLicenseCategory||'B'):input.requiredLicenseCategory;
+ const requiredCapability=dispatchMode==='CAPABILITY'?(service.requiredCapability||''):'';
  let eligibleDrivers=[];
  if(dispatchMode!=='NETWORK'){
   eligibleDrivers=await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,isBlocked:false,...(dispatchMode==='CATEGORY'?{driverLicenseCategories:{has:requiredLicenseCategory}}:{driverServiceCapabilities:{has:requiredCapability}})},select:{id:true}});
   if(!eligibleDrivers.length)return res.status(409).json({error:'Այս ծառայության պահանջներին համապատասխան հաստատված վարորդ այս պահին չկա։'});
  }
- 
- const demand=await getUrgentDemandCoefficient(input.isUrgent);
- const approachFeeAmd=3000;
- const urgentButtonChargeAmd=input.isUrgent?5000:0;
- const demandExtraChargeAmd=calculateUrgentDemandCharge(15000,0,input.isUrgent,demand.demandCoefficientPercent);
+ const demand=isPremiumDelivery?{demandCoefficientPercent:0,pendingUrgentOrders:0}:await getUrgentDemandCoefficient(input.isUrgent);
+ const approachFeeAmd=isPremiumDelivery?0:3000;
+ const urgentButtonChargeAmd=isPremiumDelivery?(input.isUrgent?1000:0):(input.isUrgent?5000:0);
+ const demandExtraChargeAmd=isPremiumDelivery?0:calculateUrgentDemandCharge(15000,0,input.isUrgent,demand.demandCoefficientPercent);
  const urgentExtraChargeAmd=urgentButtonChargeAmd+demandExtraChargeAmd;
- const fareAmd=12000+servicePriceAmd+input.extraChargeAmd+approachFeeAmd+urgentExtraChargeAmd;
- const customers=await prisma.user.findMany({where:{role:'CUSTOMER'},select:{id:true,email:true,phone:true}});
- let customer=customers.find(person=>normalizePhone(person.phone)===phone);
- if(customer&&!customer.email.endsWith('@guest.stap.invalid'))return res.status(409).json({error:'Այս հեռախոսահամարը գրանցված հաշիվ ունի։ Շարունակելու համար մուտք գործեք այդ հաշվով։'});
+ const fareAmd=isPremiumDelivery?5000+urgentButtonChargeAmd:12000+approachFeeAmd+servicePriceAmd+urgentExtraChargeAmd;
+ const customers=await prisma.user.findMany({where:{role:'CUSTOMER'},select:{id:true,email:true,phone:true,createdAt:true}});
+ let customer=customers.find(person=>normalizePhone(person.phone)===phone&&!person.email.endsWith('@guest.stap.invalid'));
+ if(!customer)customer=customers.find(person=>normalizePhone(person.phone)===phone)||null;
  if(!customer){
   const email=guestEmailForPhone(phone);
   customer=await prisma.user.findUnique({where:{email}});
   if(!customer)customer=await prisma.user.create({data:{name:input.name,email,phone:input.phone,passwordHash:await bcrypt.hash(randomBytes(32).toString('hex'),12),role:'CUSTOMER'}});
  }
+ const orderNote=isPremiumDelivery?['ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ','Ուղարկող՝ '+input.senderName,'Ուղարկողի հեռախոս՝ '+input.senderPhone,'Ստացող՝ '+input.recipientName,'Ստացողի հեռախոս՝ '+input.recipientPhone,'Առաքանու սահմանափակում՝ առավելագույնը 10 կգ, բաց, տեսանելի, ստուգելի, թափանցիկ, չկոտրվող և չփչացող',input.note||''].filter(Boolean).join(' | ').slice(0,1000):input.note;
  const order=await prisma.order.create({data:{
-  orderCode:await generateUniqueOrderCode(),customerId:customer.id,isUrgent:input.isUrgent,approachFeeAmd,demandCoefficientPercent:demand.demandCoefficientPercent,urgentExtraChargeAmd,demandCoefficientChargeAmd:demandExtraChargeAmd,phonePrimary:input.phone,dispatchMode,serviceId:service?.id||null,serviceCapability:requiredCapability||null,serviceTitle:service?.title||null,serviceRequirements:service?.requirements||service?.description||null,servicePriceAmd,requiredLicenseCategory,
-  pickupAddress:route.pickupDistrict+' վարչական շրջան',destinationAddress:route.destinationDistrict+' վարչական շրջան',
-  routeDistricts:route.routeDistricts,routeNeighborhoods:[],fareAmd,requiredLicenseCategory:input.requiredLicenseCategory,
-  phoneSecondary:input.phoneSecondary||null,passengerCount:input.passengerCount,transmissionType:input.transmissionType,vehicleFuelType:input.vehicleFuelType,note:input.note,pickupNote:input.pickupNote||null,destinationNote:input.destinationNote||null
+  orderCode:await generateUniqueOrderCode(),customerId:customer.id,isUrgent:input.isUrgent,approachFeeAmd,
+  demandCoefficientPercent:demand.demandCoefficientPercent||0,urgentExtraChargeAmd,demandCoefficientChargeAmd:demandExtraChargeAmd,
+  phonePrimary:input.phone,phoneSecondary:input.phoneSecondary||null,dispatchMode,serviceId:service.id,
+  serviceCapability:requiredCapability||null,serviceTitle:service.title,serviceRequirements:service.requirements||service.description||null,
+  servicePriceAmd,requiredLicenseCategory, pickupAddress:isPremiumDelivery?input.pickupAddress.trim():route.pickupDistrict+' վարչական շրջան',
+  destinationAddress:isPremiumDelivery?input.destinationAddress.trim():route.destinationDistrict+' վարչական շրջան',
+  routeDistricts:route.routeDistricts||[],routeNeighborhoods:[],fareAmd,passengerCount:input.passengerCount,
+  transmissionType:input.transmissionType,vehicleFuelType:input.vehicleFuelType,note:orderNote,
+  pickupNote:input.pickupNote||null,destinationNote:input.destinationNote||null
  }});
- const guestEvent={id:order.id,isTest:false,pickupAddress:order.pickupAddress,destinationAddress:order.destinationAddress,fareAmd:order.fareAmd,isUrgent:order.isUrgent,approachFeeAmd:order.approachFeeAmd,demandCoefficientPercent:order.demandCoefficientPercent,demandCoefficientChargeAmd:order.demandCoefficientChargeAmd,serviceTitle:order.serviceTitle,createdAt:order.createdAt};
-  if(dispatchMode!=='NETWORK')await emitOrderToEligibleDrivers(eligibleDrivers,guestEvent);else await emitNetworkOrderToEligibleDrivers(guestEvent);
+ const guestEvent={id:order.id,orderCode:order.orderCode,isTest:false,pickupAddress:order.pickupAddress,destinationAddress:order.destinationAddress,
+  fareAmd:order.fareAmd,isUrgent:order.isUrgent,approachFeeAmd:order.approachFeeAmd,
+  demandCoefficientPercent:order.demandCoefficientPercent,demandCoefficientChargeAmd:order.demandCoefficientChargeAmd,
+  serviceTitle:order.serviceTitle,createdAt:order.createdAt};
+ if(dispatchMode!=='NETWORK')await emitOrderToEligibleDrivers(eligibleDrivers,guestEvent);else await emitNetworkOrderToEligibleDrivers(guestEvent);
  const admins=await prisma.user.findMany({where:{role:'ADMIN'},select:{id:true}});
- const title='Նոր պատվեր՝ առանց գրանցման',notificationMessage='Հաճախորդ՝ '+input.name+' · '+input.phone+' · '+order.pickupAddress+' → '+order.destinationAddress;
+ const title='Նոր պատվեր՝ առանց գրանցման';
+ const notificationMessage='Հաճախորդ՝ '+input.name+' · '+input.phone+' · '+order.pickupAddress+' → '+order.destinationAddress+' · '+order.fareAmd+' ֏';
  if(admins.length){await prisma.notification.createMany({data:admins.map(admin=>({userId:admin.id,title,message:notificationMessage,type:'NEW_GUEST_ORDER'}))});for(const admin of admins)io.to('user:'+admin.id).emit('notification:new',{title,message:notificationMessage,type:'NEW_GUEST_ORDER',orderId:order.id,createdAt:new Date()});}
- res.status(201).json({success:true,order:{id:order.id,orderCode:order.orderCode,fareAmd:order.fareAmd},routeDistricts:route.routeDistricts,demandCoefficientPercent:demand.demandCoefficientPercent,message:'Պատվերն ուղարկվեց վարորդներին և ադմինին։ Հեռախոսահամարի պատվերներն ու գնահատականները պահվում են մեկ հաճախորդային պատմության մեջ։'});
+ res.status(201).json({success:true,order:{id:order.id,orderCode:order.orderCode,fareAmd:order.fareAmd},routeDistricts:route.routeDistricts||[],demandCoefficientPercent:demand.demandCoefficientPercent||0,
+  message:'Պատվերն ուղարկվեց վարորդներին և ադմինին։ Նույն հեռախոսահամարով բոլոր պատվերներն ու գնահատականները պահպանվում են մեկ հաճախորդային պատմության մեջ։'});
 }));
 
 app.get('/api/admin/orders', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
