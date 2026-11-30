@@ -1424,9 +1424,9 @@ function showGuestServiceChooser(){
  const homeMain=$('.stap-home-main');
  if(homeMain&&guestBookingSection.parentElement!==homeMain){guestBookingSection.classList.remove('section');guestBookingSection.classList.add('guest-booking-inline');homeMain.appendChild(guestBookingSection);}
  guestBookingSection.hidden=false;
- if(guestServiceChooser)guestServiceChooser.hidden=false;
- if(guestOrderForm)guestOrderForm.hidden=true;
- if(guestFormBackToServices)guestFormBackToServices.hidden=true;
+ if(guestServiceChooser){guestServiceChooser.hidden=false;guestServiceChooser.style.display='';}
+ if(guestOrderForm){guestOrderForm.hidden=true;guestOrderForm.style.display='none';}
+ if(guestFormBackToServices){guestFormBackToServices.hidden=true;guestFormBackToServices.style.display='none';}
  guestBookingSection.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function openGuestBooking(event){if(event)event.preventDefault();showGuestServiceChooser();}
@@ -1435,12 +1435,16 @@ $('#guestBookingBack')?.addEventListener('click',()=>{
  if(guestBookingSection){guestBookingSection.hidden=true;document.body.classList.remove('guest-booking-open');document.querySelector('#services')?.scrollIntoView({behavior:'smooth',block:'start'});}
 });
 guestFormBackToServices?.addEventListener('click',()=>{
- if(guestServiceChooser)guestServiceChooser.hidden=false;
- if(guestOrderForm)guestOrderForm.hidden=true;
- guestFormBackToServices.hidden=true;
+ if(guestServiceChooser){guestServiceChooser.hidden=false;guestServiceChooser.style.display='';}
+ if(guestOrderForm){guestOrderForm.hidden=true;guestOrderForm.style.display='none';}
+ guestFormBackToServices.hidden=true;guestFormBackToServices.style.display='none';
  guestServiceChooser?.scrollIntoView({behavior:'smooth',block:'start'});
 });
 if(guestOrderForm){
+ // Never expose booking fields before a concrete service is selected.
+ guestOrderForm.hidden=true;guestOrderForm.style.display='none';
+ if(guestServiceChooser){guestServiceChooser.hidden=false;guestServiceChooser.style.display='';}
+ if(guestFormBackToServices){guestFormBackToServices.hidden=true;guestFormBackToServices.style.display='none';}
  const districtOptions='<option value="">Ընտրեք շրջանը</option>'+YEREVAN_DISTRICTS.map(d=>'<option value="'+esc(d)+'">'+esc(d)+'</option>').join('');
  ['pickupDistrict','destinationDistrict'].forEach(name=>{const field=guestOrderForm.elements[name];if(field)field.innerHTML=districtOptions});
  const guestServiceSelect=guestOrderForm.elements.serviceId,guestServiceDetails=$('#guestServiceDetails');
@@ -1459,9 +1463,9 @@ if(guestOrderForm){
  function selectGuestService(id){
   if(guestServiceSelect)guestServiceSelect.value=id||'';
   updateGuestService();
-  if(guestServiceChooser)guestServiceChooser.hidden=true;
-  guestOrderForm.hidden=false;
-  if(guestFormBackToServices)guestFormBackToServices.hidden=false;
+  if(guestServiceChooser){guestServiceChooser.hidden=true;guestServiceChooser.style.display='none';}
+  guestOrderForm.hidden=false;guestOrderForm.style.display='';
+  if(guestFormBackToServices){guestFormBackToServices.hidden=false;guestFormBackToServices.style.display='';}
   guestOrderForm.scrollIntoView({behavior:'smooth',block:'start'});
  }
  guestServiceChoices?.addEventListener('click',event=>{
