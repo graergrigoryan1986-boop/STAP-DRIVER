@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=20261130-guest-booking-4">
 <script src="/socket.io/socket.io.js" defer></script>
-<script src="/app.js?v=20261130-guest-booking-5" defer></script>
+<script src="/app.js?v=20261130-guest-booking-6" defer></script>
 <link rel="stylesheet" href="/booking-reference.css?v=20261130-reference-1">
 </head>
 <body>
@@ -79,8 +79,8 @@
      <div class="guest-order-fields">
       <label>Մեկնարկի վարչական շրջան<select name="pickupDistrict" required><option value="">Ընտրեք շրջանը</option></select></label>
       <label>Նշանակման վարչական շրջան<select name="destinationDistrict" required><option value="">Ընտրեք շրջանը</option></select></label>
-      <label>Փոխանցման տուփ<select name="transmissionType"><option value="AUTOMATIC">Ավտոմատ</option><option value="MANUAL">Մեխանիկական</option></select></label>
-      <label>Մեքենայի վառելիք<select name="vehicleFuelType"><option value="PETROL">Բենզին</option><option value="HYBRID">Հիբրիդ</option><option value="ELECTRIC">Էլեկտրական</option></select></label>
+      <div class="guest-choice-group" role="group" aria-label="Փոխանցման տուփ"><span class="guest-choice-label">Փոխանցման տուփ</span><input type="hidden" name="transmissionType" value="AUTOMATIC"><div class="guest-choice-buttons"><button type="button" class="guest-choice-button is-selected" data-choice-name="transmissionType" data-choice-value="AUTOMATIC" aria-pressed="true">Ավտոմատ</button><button type="button" class="guest-choice-button" data-choice-name="transmissionType" data-choice-value="MANUAL" aria-pressed="false">Մեխանիկական</button></div></div>
+      <div class="guest-choice-group" role="group" aria-label="Մեքենայի վառելիքի տեսակ"><span class="guest-choice-label">Մեքենայի վառելիք / տեսակ</span><input type="hidden" name="vehicleFuelType" value="PETROL"><div class="guest-choice-buttons"><button type="button" class="guest-choice-button is-selected" data-choice-name="vehicleFuelType" data-choice-value="PETROL" aria-pressed="true">Բենզին</button><button type="button" class="guest-choice-button" data-choice-name="vehicleFuelType" data-choice-value="HYBRID" aria-pressed="false">Հիբրիդ</button><button type="button" class="guest-choice-button" data-choice-name="vehicleFuelType" data-choice-value="ELECTRIC" aria-pressed="false">Էլեկտրական</button></div></div>
       <label>Ուղևորների քանակ<input name="passengerCount" type="number" min="1" max="8" value="1"></label>
      </div>
      <label class="guest-urgent-option"><input name="isUrgent" type="checkbox"> <span><b>ՇՏԱՊ</b><small>Ավելացվում է 5,000 ֏</small></span></label>
