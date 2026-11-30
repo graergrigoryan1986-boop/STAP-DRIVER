@@ -1506,11 +1506,20 @@ function closeGuestBooking(){
  guestBookingHistoryStep=0;
  const url=new URL(location.href);url.searchParams.delete('order');
  try{history.replaceState({},'',url.pathname+url.search+url.hash);}catch(error){console.warn('Could not clean booking URL:',error);}
- const home=document.body.classList.contains('customer-user-mode')
+ const isCustomer=document.body.classList.contains('customer-user-mode');
+ const home=isCustomer
   ?(document.querySelector('#dashboard .customer-centered-home')||document.querySelector('#dashboard'))
   :document.querySelector('#stapPublicHome');
- window.scrollTo({top:0,behavior:'instant'});
- if(home){home.scrollIntoView({block:'start',behavior:'instant'});home.focus?.({preventScroll:true});}
+ if(home){
+  home.hidden=false;
+  home.removeAttribute('hidden');
+  home.setAttribute('aria-hidden','false');
+  home.style.removeProperty('display');
+  home.scrollTop=0;
+  window.scrollTo({top:0,left:0,behavior:'auto'});
+  home.scrollIntoView({block:'start',inline:'nearest',behavior:'auto'});
+  requestAnimationFrame(()=>{window.scrollTo({top:0,left:0,behavior:'auto'});home.scrollIntoView({block:'start',inline:'nearest',behavior:'auto'});});
+ }
 }
 function openGuestBooking(event){if(event)event.preventDefault();showGuestServiceChooser();}
 document.querySelectorAll('[data-open-guest-order]').forEach(link=>link.addEventListener('click',openGuestBooking));
