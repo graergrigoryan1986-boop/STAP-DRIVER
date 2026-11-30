@@ -5002,3 +5002,25 @@ body.customer-user-mode .customer-brand-logo{display:block!important;width:clamp
  body.customer-user-mode #appPanel{padding-top:88px!important}
  body.customer-user-mode .customer-brand-logo{width:112px!important;max-height:45px!important}
 }
+
+
+/* Public landing cleanup: single centered hero, no redundant lower account/booking panel. */
+body:not(.authenticated):not(.account-open) #account{display:none!important}
+body:not(.authenticated) .stap-home-layout{display:block!important;width:min(1180px,calc(100% - 36px))!important;margin:0 auto!important}
+body:not(.authenticated) .stap-home-sidebar{display:none!important}
+body:not(.authenticated) .stap-home-main{width:100%!important;min-height:calc(100vh - 108px)!important;margin:0 auto!important}
+.guest-topbar .stap-header-layout{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:clamp(8px,2vw,24px)!important;align-items:center!important}
+.guest-topbar .stap-brand-stack{min-width:0!important;flex:0 1 auto!important}
+.guest-topbar .stap-brand-stack .brand-logo{display:block!important;width:clamp(118px,19vw,190px)!important;max-width:100%!important;max-height:48px!important}
+.guest-topbar .guest-header-car{width:clamp(70px,10vw,112px)!important;max-width:100%!important}
+.guest-topbar .stap-header-actions{min-width:0!important;justify-self:end!important;display:flex!important;flex-wrap:nowrap!important;gap:8px!important}
+.guest-topbar .header-compact-link{white-space:nowrap!important;padding:0 clamp(8px,1.2vw,16px)!important;min-height:40px!important}
+@media(max-width:600px){
+ .guest-topbar .stap-header-layout{width:calc(100% - 20px)!important;min-height:74px!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:5px!important}
+ .guest-topbar .stap-brand-stack .brand-logo{width:clamp(88px,26vw,120px)!important;max-height:32px!important}
+ .guest-topbar .guest-header-car{width:clamp(44px,13vw,65px)!important;height:24px!important}
+ .guest-topbar .stap-header-actions{gap:4px!important}
+ .guest-topbar .header-compact-link{min-height:34px!important;padding:0 7px!important;font-size:10px!important}
+ body:not(.authenticated) .stap-home-layout{width:calc(100% - 20px)!important}
+ body:not(.authenticated) .stap-home-main{min-height:calc(100vh - 74px)!important;padding:30px 14px!important}
+}
