@@ -5721,3 +5721,28 @@ body.customer-user-mode .topbar.guest-topbar .brand-logo{max-height:48px!importa
 #dashboard .customer-dashboard-main{width:100%!important;min-width:0!important}
 .customer-bottom-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 @media(max-width:760px){.customer-bottom-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+
+/* Dedicated DRIVER portal: hide the public landing page and expose authentication. */
+body.driver-portal-mode .topbar,
+body.driver-portal-mode #stapPublicHome,
+body.driver-portal-mode .stap-home-shell,
+body.driver-portal-mode #order-service,
+body.driver-portal-mode .important-info-section,
+body.driver-portal-mode .contact-band,
+body.driver-portal-mode .footer,
+body.driver-portal-mode main>section:not(#account){display:none!important}
+body.driver-portal-mode #account{
+ display:block!important;
+ min-height:100vh;
+ padding:28px 0 36px;
+ background:#090a0c;
+}
+body.driver-portal-mode #account .booking-layout{
+ display:block!important;
+ width:min(520px,calc(100% - 30px))!important;
+ max-width:520px!important;
+ margin:0 auto!important;
+}
+body.driver-portal-mode #authPanel{display:block!important}
+body.driver-portal-mode #appPanel{display:block}
