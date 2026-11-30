@@ -4540,3 +4540,9 @@ body.authenticated .important-info-section.is-info-active{display:block!importan
  .important-info-toggle{font-size:9px;padding:4px 6px}
  .header-compact-link{font-size:8px;padding:5px 6px}
 }
+
+/* Public homepage: account opens only after the visitor taps Login / Register. */
+#account{display:none!important}
+body.account-open #account{display:block!important}
+.public-order-entry{display:flex;justify-content:center;margin:22px auto 0}
+.public-order-entry .header-new-order{min-width:150px;cursor:pointer}
