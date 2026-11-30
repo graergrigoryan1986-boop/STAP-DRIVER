@@ -5582,3 +5582,19 @@ body.authenticated.customer-user-mode #headerRegisterLink[hidden]{display:none!i
  body.authenticated.customer-user-mode .header-customer-greeting{max-width:calc(100vw - 180px)!important;font-size:9px!important}
  body.authenticated.customer-user-mode .header-customer-logout{min-width:48px!important;padding:6px!important}
 }
+
+
+/* Hard gate: the public booking overlay must never appear on the homepage unless the user opens it. */
+body:not(.guest-booking-open) #order-service,
+#order-service[hidden],
+#guestOrderForm[hidden],
+#dashboard [data-customer-content="booking"][hidden]{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+body.guest-booking-open #order-service:not([hidden]){
+ display:block!important;
+ visibility:visible!important;
+ pointer-events:auto!important;
+}
