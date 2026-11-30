@@ -4917,3 +4917,56 @@ body.customer-user-mode .customer-fixed-top-header{margin-top:8px!important}
 .customer-tariff-choice span { color: #e6c35f; font-weight: 800; }
 .customer-tariff-choice small { color: #c1b9a8; line-height: 1.5; }
 .customer-tariff-choice:hover,.customer-tariff-choice:focus-visible { border-color: #f0cd68; box-shadow: 0 0 0 2px rgba(240,205,104,.15); outline: none; }
+
+
+/* STAP DRIVER public landing page — premium black / ivory / gold */
+#stapPublicHome{display:block!important;min-height:calc(100vh - 108px);padding:22px 0 38px!important;background:radial-gradient(ellipse at 72% 48%,rgba(176,133,48,.12),transparent 42%),linear-gradient(115deg,#080808 0%,#101010 55%,#080808 100%)!important}
+#stapPublicHome .stap-home-layout{width:min(1440px,calc(100% - 48px));margin:0 auto;display:grid;grid-template-columns:285px minmax(0,1fr);gap:24px;min-height:calc(100vh - 168px);align-items:stretch}
+#stapPublicHome .stap-home-sidebar{position:relative;align-self:stretch;padding:28px 20px;border:1px solid rgba(213,174,91,.36);border-radius:18px;background:linear-gradient(155deg,rgba(27,25,20,.98),rgba(8,8,8,.98));box-shadow:0 18px 50px rgba(0,0,0,.32)}
+#stapPublicHome .stap-home-sidebar-head{padding:0 4px 22px;border-bottom:1px solid rgba(214,177,95,.22)}
+#stapPublicHome .stap-home-sidebar-kicker{color:#c9a45b;font-size:9px;letter-spacing:.24em;font-weight:900}
+#stapPublicHome .stap-home-sidebar h2{margin:9px 0 0;color:#f3e6c9;font:700 19px/1.3 'Manrope',sans-serif;letter-spacing:.045em}
+#stapPublicHome .stap-home-gold-line{display:block;width:54px;height:2px;margin-top:13px;background:linear-gradient(90deg,#f0d28b,#9d7430)}
+#stapPublicHome .stap-home-nav{display:flex;flex-direction:column;gap:21px;padding-top:20px}
+#stapPublicHome .stap-home-nav-group{display:flex;flex-direction:column;gap:5px}
+#stapPublicHome .stap-home-nav-group>strong{padding:0 7px 7px;color:#b99a5b;font-size:9px;letter-spacing:.15em;font-weight:900}
+#stapPublicHome .stap-home-nav a{display:flex;align-items:center;gap:11px;min-height:39px;padding:8px 10px;border:1px solid transparent;border-radius:9px;color:#e9e1d1;text-decoration:none;font-size:12px;font-weight:700;transition:background .2s,border-color .2s,color .2s}
+#stapPublicHome .stap-home-nav a span{width:17px;color:#d6b66d;text-align:center;font-size:15px}
+#stapPublicHome .stap-home-nav a:hover,#stapPublicHome .stap-home-nav a:focus-visible{outline:none;border-color:rgba(221,183,103,.38);background:rgba(215,176,91,.1);color:#f7d991}
+#stapPublicHome .stap-home-main{position:relative;isolation:isolate;overflow:hidden;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:58px 34px;border:1px solid rgba(216,180,99,.48);border-radius:20px;background:radial-gradient(ellipse at 50% 42%,rgba(183,140,59,.17),transparent 38%),linear-gradient(135deg,rgba(23,21,17,.96),rgba(5,5,5,.98) 68%);box-shadow:inset 0 0 80px rgba(190,148,64,.045),0 22px 60px rgba(0,0,0,.42)}
+#stapPublicHome .stap-home-main:before,#stapPublicHome .stap-home-main:after{content:"";position:absolute;z-index:-1;width:280px;height:280px;border:1px solid rgba(215,177,92,.12);border-radius:50%;pointer-events:none}
+#stapPublicHome .stap-home-main:before{top:-170px;left:-145px}
+#stapPublicHome .stap-home-main:after{right:-150px;bottom:-180px;width:390px;height:390px}
+#stapPublicHome .stap-home-hero-emblem{display:flex;align-items:baseline;gap:8px;margin-bottom:20px;color:#e6c77f;letter-spacing:.12em}
+#stapPublicHome .stap-home-hero-emblem span{font:800 35px/1 'Manrope',sans-serif}
+#stapPublicHome .stap-home-hero-emblem i{font:700 13px/1 'Manrope',sans-serif;font-style:normal}
+#stapPublicHome .stap-home-hero-emblem b{font-size:17px;margin-left:5px}
+#stapPublicHome .stap-home-eyebrow{color:#c8a45c;font-size:10px;font-weight:900;letter-spacing:.28em}
+#stapPublicHome .stap-home-main h1{margin:20px 0 13px;color:#f5eddf;font:600 clamp(36px,5vw,66px)/1.14 'Playfair Display',Georgia,serif;letter-spacing:-.025em}
+#stapPublicHome .stap-home-main h1 em{color:#e1c17a;font-style:normal}
+#stapPublicHome .stap-home-main p{max-width:580px;margin:0 0 34px;color:#c6bdac;font-size:15px;line-height:1.8}
+#stapPublicHome .stap-home-order-button{display:flex;align-items:center;justify-content:space-between;gap:25px;width:min(100%,430px);min-height:68px;padding:0 24px;border:1px solid #f2d58d;border-radius:10px;background:linear-gradient(110deg,#f4d996 0%,#d4ad5e 52%,#b88b3d 100%);box-shadow:0 12px 34px rgba(189,145,58,.2),inset 0 1px rgba(255,255,255,.45);color:#15110a;font:900 13px/1 'Manrope',sans-serif;letter-spacing:.08em;cursor:pointer;transition:transform .2s,box-shadow .2s}
+#stapPublicHome .stap-home-order-button b{font-size:25px;font-weight:500}
+#stapPublicHome .stap-home-order-button:hover{transform:translateY(-2px);box-shadow:0 17px 42px rgba(189,145,58,.3)}
+#stapPublicHome .stap-home-order-button:focus-visible{outline:3px solid #fff0c8;outline-offset:4px}
+#stapPublicHome .stap-home-hero-foot{display:flex;align-items:center;gap:10px;margin-top:35px;color:#a99a7c;font-size:9px;font-weight:800;letter-spacing:.14em}
+#stapPublicHome .stap-home-hero-foot span{width:25px;height:1px;background:#c7a25a}
+@media(max-width:760px){
+ #stapPublicHome{min-height:calc(100vh - 78px);padding:10px 0 22px!important}
+ #stapPublicHome .stap-home-layout{width:calc(100% - 20px);grid-template-columns:minmax(0,1fr);gap:10px;min-height:0}
+ #stapPublicHome .stap-home-sidebar{padding:15px 13px;border-radius:13px}
+ #stapPublicHome .stap-home-sidebar-head{padding:0 3px 10px}
+ #stapPublicHome .stap-home-sidebar h2{font-size:15px}
+ #stapPublicHome .stap-home-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding-top:12px}
+ #stapPublicHome .stap-home-nav-group{gap:3px;min-width:0}
+ #stapPublicHome .stap-home-nav-group>strong{font-size:8px;padding:0 4px 4px}
+ #stapPublicHome .stap-home-nav a{min-height:34px;padding:6px 5px;gap:6px;font-size:10px;line-height:1.25}
+ #stapPublicHome .stap-home-nav a span{width:13px;font-size:13px;flex:0 0 13px}
+ #stapPublicHome .stap-home-main{min-height:430px;padding:34px 17px;border-radius:15px}
+ #stapPublicHome .stap-home-hero-emblem{margin-bottom:16px}
+ #stapPublicHome .stap-home-hero-emblem span{font-size:29px}
+ #stapPublicHome .stap-home-main h1{font-size:clamp(32px,8vw,46px)}
+ #stapPublicHome .stap-home-main p{font-size:13px;margin-bottom:25px}
+ #stapPublicHome .stap-home-order-button{min-height:60px;padding:0 17px;font-size:11px}
+ #stapPublicHome .stap-home-hero-foot{font-size:8px;letter-spacing:.08em;margin-top:26px}
+}
