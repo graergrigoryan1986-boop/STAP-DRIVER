@@ -1501,6 +1501,16 @@ if(guestOrderForm){
   updateGuestQuote();
   document.querySelector('.guest-order-page-content')?.scrollTo({top:0,behavior:'smooth'});
  }
+ guestOrderForm.addEventListener('click',event=>{
+  const choice=event.target.closest('[data-choice-name][data-choice-value]');
+  if(!choice)return;
+  const field=guestOrderForm.elements[choice.dataset.choiceName];
+  if(!field)return;
+  field.value=choice.dataset.choiceValue;
+  guestOrderForm.querySelectorAll('[data-choice-name="'+choice.dataset.choiceName+'"]').forEach(button=>{
+   const selected=button===choice;button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',selected?'true':'false');
+  });
+ });
  guestServiceChoices?.addEventListener('click',event=>{
   const button=event.target.closest('[data-guest-service-id]');if(button)selectGuestService(button.dataset.guestServiceId);
  });
