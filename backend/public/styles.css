@@ -5024,3 +5024,39 @@ body:not(.authenticated) .stap-home-main{width:100%!important;min-height:calc(10
  body:not(.authenticated) .stap-home-layout{width:calc(100% - 20px)!important}
  body:not(.authenticated) .stap-home-main{min-height:calc(100vh - 74px)!important;padding:30px 14px!important}
 }
+
+
+/* Restore the public Important Sections navigation; content opens only in its modal. */
+body:not(.authenticated) .stap-home-layout{
+ display:grid!important;
+ grid-template-columns:260px minmax(0,1fr)!important;
+ gap:18px!important;
+ align-items:stretch!important;
+ width:min(1400px,calc(100% - 36px))!important;
+ margin:0 auto!important;
+}
+body:not(.authenticated) .stap-home-sidebar{
+ display:block!important;
+ position:relative!important;
+ top:auto!important;
+ align-self:start!important;
+}
+body:not(.authenticated) .stap-home-main{
+ min-width:0!important;
+ min-height:calc(100vh - 108px)!important;
+}
+body:not(.authenticated) #account{display:none!important}
+@media(max-width:760px){
+ body:not(.authenticated) .stap-home-layout{
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:10px!important;
+  width:calc(100% - 20px)!important;
+ }
+ body:not(.authenticated) .stap-home-sidebar{
+  display:block!important;
+  width:100%!important;
+ }
+ body:not(.authenticated) .stap-home-main{
+  min-height:430px!important;
+ }
+}
