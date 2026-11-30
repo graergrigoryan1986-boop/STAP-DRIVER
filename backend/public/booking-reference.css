@@ -36,3 +36,8 @@
  .guest-choice-row label{font-size:12px!important}
  .guest-submit-button{min-height:58px!important;border-radius:14px!important}
 }
+
+/* Temporarily keep Premium Delivery out of the STAP Driver booking/tariff phase. */
+.premium-delivery-public-card{display:none!important}
+#tariffs .section-head p{color:#e8c77f}
+#tariffs .section-head p::after{content:' ՍԹԱՓ ՎԱՐՈՐԴ՝ 12,000 ֏ + 3,000 ֏ մոտեցում։ Շտապ պատվեր՝ լրացուցիչ 5,000 ֏։';display:block;margin-top:12px;font-weight:800}
