@@ -5461,3 +5461,71 @@ body.guest-booking-open{overflow:hidden}
 /* Authenticated users see only their private dashboard and its single booking flow. */
 body.authenticated #stapPublicHome,
 body.authenticated #order-service{display:none!important}
+
+
+/* Authenticated customer: one clean shared header, no duplicate dashboard masthead */
+body.authenticated .guest-topbar .stap-header-layout{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:16px!important;
+  width:min(1190px,calc(100% - 44px))!important;
+  min-height:72px!important;
+  height:72px!important;
+  padding:8px 0!important;
+  position:relative!important;
+}
+body.authenticated .guest-topbar .stap-brand-stack{
+  flex:0 0 auto!important;
+  min-width:0!important;
+  justify-self:auto!important;
+}
+body.authenticated .guest-topbar .stap-brand-stack .brand-logo{
+  display:block!important;
+  width:clamp(118px,19vw,170px)!important;
+  max-height:42px!important;
+}
+body.authenticated .guest-topbar .guest-header-car{display:none!important}
+body.authenticated .guest-topbar .stap-header-actions{
+  display:flex!important;
+  flex:0 1 auto!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:12px!important;
+  min-width:0!important;
+  margin-left:auto!important;
+}
+body.authenticated .header-customer-greeting{
+  max-width:min(48vw,520px)!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  text-align:right!important;
+  line-height:1.2!important;
+}
+body.authenticated .customer-user-mode .customer-fixed-top-header{display:none!important}
+body.authenticated.customer-user-mode #customerServicePicker,
+body.authenticated.customer-user-mode [data-customer-content="booking"]{display:none!important}
+@media(max-width:560px){
+  body.authenticated .guest-topbar .stap-header-layout{
+    width:calc(100% - 24px)!important;
+    min-height:62px!important;
+    height:62px!important;
+    gap:8px!important;
+  }
+  body.authenticated .guest-topbar .stap-brand-stack .brand-logo{
+    width:clamp(92px,30vw,124px)!important;
+    max-height:34px!important;
+  }
+  body.authenticated .guest-topbar .stap-header-actions{gap:7px!important}
+  body.authenticated .header-customer-greeting{
+    max-width:42vw!important;
+    font-size:10px!important;
+  }
+  body.authenticated .header-customer-logout{
+    min-height:34px!important;
+    padding:7px 10px!important;
+    white-space:nowrap!important;
+  }
+}
