@@ -1,4 +1,24 @@
 const $ = (s) => document.querySelector(s);
+
+// Every explicit in-app Back/Return control navigates to the public home page.
+document.addEventListener('click',event=>{
+ const control=event.target.closest('button,a,[role="button"]');
+ if(!control)return;
+ const label=((control.getAttribute('aria-label')||'')+' '+(control.textContent||'')).replaceAll('\n',' ').replaceAll('\t',' ').trim().toLocaleLowerCase('hy-AM');
+ const isBackControl=
+  control.id==='guestBookingBack'||
+  control.id==='guestFormBackToServices'||
+  control.classList.contains('stap-info-modal-back')||
+  label.includes('վերադառնալ')||
+  label.includes('բոլոր ծառայությունները')||
+  label.startsWith('←')||
+  label==='ետ'||
+  label==='back';
+ if(!isBackControl)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ window.location.assign('/');
+},true);
 const authPanel = $('#authPanel'), appPanel = $('#appPanel'), authForm = $('#authForm');
 let mode = 'login', token = localStorage.getItem('stap_token') || '', currentUser = null;
 let openAdminUnifiedProfile = null;
