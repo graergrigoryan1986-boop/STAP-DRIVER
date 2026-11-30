@@ -5452,3 +5452,7 @@ body.guest-booking-open{overflow:hidden}
 .guest-document-choice-button{min-height:42px;padding:10px 12px;border:1px solid rgba(225,184,103,.55);border-radius:8px;background:#141517;color:#f2eadb;font:inherit;font-size:12px;font-weight:850;letter-spacing:.04em;cursor:pointer}
 .guest-document-choice-button.is-selected{background:linear-gradient(110deg,#b88a3d,#f0d18f);border-color:#f0d18f;color:#17120a;box-shadow:0 0 0 1px rgba(240,209,143,.2)}
 @media(max-width:420px){.guest-document-choice{padding:10px}.guest-document-choice-button{min-height:40px;padding:8px;font-size:11px}}
+
+/* Clear pre-booking disclosure for urgent arrival time */
+.urgent-arrival-notice{display:block;margin:12px 0;padding:13px 15px;border:1px solid rgba(196,157,79,.72);border-left:4px solid #c49d4f;border-radius:10px;background:rgba(196,157,79,.10);color:inherit;font-size:14px;font-weight:700;line-height:1.55}
+.urgent-arrival-notice[hidden]{display:none!important}
