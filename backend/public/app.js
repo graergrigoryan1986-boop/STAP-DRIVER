@@ -1566,7 +1566,7 @@ if(guestOrderForm){
  guestDocumentsModal?.addEventListener('click',event=>{if(event.target===guestDocumentsModal)closeGuestDocumentsNotice()});
  guestDocumentsConfirm?.addEventListener('click',()=>{
   if(!guestDocumentsAccepted?.checked){guestDocumentsAccepted?.focus();return;}
-  guestDocumentsConfirmed=true;closeGuestDocumentsNotice();guestOrderForm.requestSubmit();
+  guestDocumentsConfirmed=true;guestDocumentsConfirm.classList.add('is-confirmed');closeGuestDocumentsNotice();guestOrderForm.requestSubmit();
  });
  guestOrderForm.addEventListener('submit',async event=>{
   event.preventDefault();const button=guestOrderForm.querySelector('button[type=submit]');if(!guestSelectedService)return;
@@ -1580,6 +1580,7 @@ if(guestOrderForm){
   const delivery=guestSelectedService.id==='premium-delivery';
   if(!delivery&&guestScheduleType==='SCHEDULED'&&!guestScheduledAt?.value){message('#guestOrderMessage','Ընտրեք նախնական պատվերի օրը և ժամը։',true);return;}
   if(!delivery&&guestScheduleType==='SCHEDULED'&&new Date(guestScheduledAt.value).getTime()<=Date.now()){message('#guestOrderMessage','Նախնական պատվերի ժամը պետք է լինի ապագայում։',true);return;}
+  button.classList.add('is-confirmed');
   button.disabled=true;
   try{
    const f=new FormData(guestOrderForm);
