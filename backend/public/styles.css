@@ -5335,3 +5335,15 @@ body.guest-booking-open{overflow:hidden}
 .guest-terms-consent a{color:#e5c27d;text-decoration:underline;text-underline-offset:3px;font-weight:800}
 .guest-terms-consent a:hover{color:#ffe0a0}
 @media(max-width:700px){.guest-fare-heading{padding:14px 15px}.guest-fare-lines{padding:6px 15px}.guest-fare-line{font-size:14px}.guest-fare-total{padding:17px 15px}.guest-fare-total strong{font-size:29px}.guest-terms-consent{font-size:11px;padding:13px}}
+
+/* Animated, eye-catching diagonal corner gradients for the final fare panel */
+.guest-fare-summary{position:relative;isolation:isolate;isolation:isolate;border-color:rgba(238,194,105,.82);background:linear-gradient(135deg,#211a10 0%,#171716 42%,#241a0d 100%)}
+.guest-fare-summary:before{content:"";position:absolute;z-index:0;inset:-65% -45%;pointer-events:none;background:linear-gradient(112deg,transparent 34%,rgba(255,218,137,.035) 40%,rgba(255,211,115,.2) 46%,rgba(255,246,205,.34) 49%,rgba(222,174,85,.17) 52%,transparent 59%);transform:translateX(-42%) rotate(0deg);animation:guestFareDiagonalSweep 5.5s ease-in-out infinite}
+.guest-fare-summary:after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at 0% 0%,rgba(255,190,75,.3),transparent 34%),radial-gradient(ellipse at 100% 100%,rgba(65,183,255,.2),transparent 33%),radial-gradient(ellipse at 100% 0%,rgba(211,92,255,.15),transparent 29%);opacity:.9;animation:guestFareCornerPulse 3.8s ease-in-out infinite alternate}
+.guest-fare-summary>.guest-fare-heading,.guest-fare-summary>.guest-fare-lines,.guest-fare-summary>.guest-fare-total,.guest-fare-summary>.guest-fare-prompt,.guest-fare-summary>.guest-fare-note{position:relative;z-index:1}
+.guest-fare-heading{background:linear-gradient(105deg,rgba(224,177,83,.19),rgba(72,143,190,.09),rgba(177,91,196,.08));border-bottom-color:rgba(242,199,116,.38)}
+.guest-fare-total{background:linear-gradient(105deg,rgba(194,142,51,.28),rgba(48,131,172,.16),rgba(159,88,180,.15));border-top-color:rgba(242,199,116,.48)}
+.guest-fare-total strong{text-shadow:0 0 12px rgba(255,214,129,.48),0 0 28px rgba(85,174,221,.18)}
+@keyframes guestFareDiagonalSweep{0%,12%{transform:translateX(-48%)}78%,100%{transform:translateX(48%)}}
+@keyframes guestFareCornerPulse{from{opacity:.52;filter:saturate(.9)}to{opacity:1;filter:saturate(1.45)}}
+@media(prefers-reduced-motion:reduce){.guest-fare-summary:before,.guest-fare-summary:after{animation:none}}
