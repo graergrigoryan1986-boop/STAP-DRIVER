@@ -1394,7 +1394,7 @@ if(guestOrderForm){
   const pickup=guestOrderForm.elements.pickupDistrict.value,destination=guestOrderForm.elements.destinationDistrict.value,isUrgent=guestOrderForm.elements.isUrgent.checked,serviceOption=guestServiceSelect?.selectedOptions?.[0],serviceExtra=Number(serviceOption?.dataset.price||0),summary=$('#guestFareSummary');
   if(!pickup||!destination){summary.textContent='Ընտրեք երկու վարչական շրջան՝ գինը հաշվարկելու համար։';return}
   summary.textContent='Հաշվարկվում է գործող սակագնով և պահանջարկի գործակցով…';
-  try{const q=await api('/api/routes/quote',{method:'POST',body:JSON.stringify({pickupDistrict:pickup,destinationDistrict:destination,isUrgent,extraChargeAmd:serviceExtra})});summary.textContent='Երթուղի՝ '+q.routeDistricts.join(' → ')+' · Հիմնական արժեք՝ '+money(q.baseFareAmd)+(serviceExtra?' · Ծառայության արժեք՝ '+money(serviceExtra):'')+(isUrgent?' · Շտապ հավելավճար՝ '+money(q.urgentExtraChargeAmd)+' · Պահանջարկի գործակից՝ +'+String(q.demandCoefficientPercent||0)+'%':'')+' · Վերջնական արժեք՝ '+money(q.quotedFareAmd)}
+  try{const q=await api('/api/routes/quote',{method:'POST',body:JSON.stringify({pickupDistrict:pickup,destinationDistrict:destination,isUrgent,extraChargeAmd:serviceExtra})});summary.textContent='Երևանի ցանկացած վարչական շրջան · Հիմնական արժեք՝ '+money(12000)+' · Մոտեցման վճար՝ '+money(q.approachFeeAmd)+(isUrgent?' · Շտապ կոճակ՝ '+money(5000)+' · Ցանցում չընդունված շտապ պատվերներ՝ '+String(q.pendingUrgentOrders||0)+' · Լրացուցիչ գործակից՝ +'+String(q.demandCoefficientPercent||0)+'% ('+money(q.demandCoefficientChargeAmd)+')':'')+' · Վերջնական արժեք՝ '+money(q.quotedFareAmd)}
   catch(error){summary.textContent='Գինը հաշվարկել չհաջողվեց․ '+error.message}
  };
  const updateGuestService=()=>{
