@@ -184,7 +184,7 @@ if (lockedAppRole === 'CUSTOMER' && $('#role')) $('#role').value = 'CUSTOMER';
 if (lockedAppRole) { const roleField = $('#role'); if (roleField) { roleField.value = lockedAppRole; roleField.closest('label')?.classList.add('hidden'); } }
 const publicAuthActions=$('#publicAuthActions');
 function setPublicAuthVisible(visible){publicAuthActions?.classList.toggle('hidden',!visible);document.querySelectorAll('.public-auth-cta').forEach(el=>el.classList.toggle('hidden',!visible));}
-function syncCustomerHeader(){const greeting=$('#headerCustomerGreeting'),logout=$('#headerCustomerLogout'),account=$('#headerAccountLink'),register=$('#headerRegisterLink');const isCustomer=!!currentUser&&currentUser.role==='CUSTOMER';if(greeting){greeting.textContent=isCustomer?'Բարի գալուստ, '+currentUser.name:'';greeting.hidden=!isCustomer;}if(logout)logout.hidden=!isCustomer;if(account)account.hidden=isCustomer;if(register)register.hidden=isCustomer;}
+function syncCustomerHeader(){const greeting=$('#headerCustomerGreeting'),rating=$('#headerCustomerRating'),logout=$('#headerCustomerLogout'),account=$('#headerAccountLink'),register=$('#headerRegisterLink');const isCustomer=!!currentUser&&currentUser.role==='CUSTOMER';if(greeting){greeting.textContent=isCustomer?'Բարի գալուստ, '+currentUser.name:'';greeting.hidden=!isCustomer;}if(rating){const score=Number(currentUser?.rating);rating.textContent='★ '+(Number.isFinite(score)?score.toFixed(1):'5.0');rating.hidden=!isCustomer;}if(logout)logout.hidden=!isCustomer;if(account)account.hidden=isCustomer;if(register)register.hidden=isCustomer;}
 const mainSectionsToggle=$('#mainSectionsToggle');
 const importantInfoMenu=$('#mainSectionsMenu');
 const mainSectionsClose=$('#mainSectionsClose');
@@ -1014,6 +1014,7 @@ async function customerView(){
  const [mine,serviceData]=await Promise.all([api('/api/orders/mine'),api('/api/tariffs')]);
  const publishedServices=(serviceData.tariffs||[]).filter(item=>item.active!==false);
  $('#dashboard').innerHTML=`
+  <section class="customer-order-section customer-available-orders-top" id="customerAvailableOrderSection"><div class="customer-panel-head"><h3>ԱՌԿԱ ՊԱՏՎԵՐՆԵՐ</h3><span class="customer-live-indicator">● ԹԱՐՄԱՑՎՈՒՄ Է</span></div><div id="customerAvailableOrders" class="stack"></div></section>
   <div class="customer-dashboard-layout">
    <aside class="customer-important-sidebar customer-main-sections-sidebar" aria-label="Գլխավոր բաժիններ">
     <div class="customer-important-heading"><span>STAP DRIVER</span><strong>ԳԼԽԱՎՈՐ ԲԱԺԻՆՆԵՐ</strong><i></i></div>
@@ -1024,7 +1025,6 @@ async function customerView(){
     </nav>
    </aside>
    <div class="customer-dashboard-main">
-   <section class="customer-current-order-section customer-order-section" id="customerAvailableOrderSection"><div class="customer-panel-head"><h3>ԱՌԿԱ ՊԱՏՎԵՐՆԵՐ</h3><span class="customer-live-indicator">● ԹԱՐՄԱՑՎՈՒՄ Է</span></div><div id="customerAvailableOrders" class="stack"></div></section>
    <section class="customer-current-order-section customer-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑՔԻ ՄԵՋ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
   
   <section id="customerServicePicker" class="customer-service-picker" aria-label="Ծառայության ընտրություն"><div class="customer-service-picker-heading"><h2>Պատվիրել ծառայություն</h2><p>Սկսելու համար սեղմեք կոճակը։ Այնուհետև ընտրեք հասանելի ծառայություններից մեկը։</p></div><button type="button" id="customerStartBooking" class="primary customer-start-booking">ՊԱՏՎԻՐԵԼ ԾԱՌԱՅՈՒԹՅՈՒՆ</button><div id="customerServiceChooser" hidden><div class="customer-service-picker-heading"><h3>Ընտրեք հասանելի ծառայությունը</h3></div><div id="customerTariffChoices" class="customer-tariff-choices"></div></div></section>
@@ -1122,6 +1122,8 @@ async function customerView(){
  // Keep the dashboard itself free of a second logo/name/logout masthead.
  const customerDashboard=$('#dashboard');
  customerDashboard?.querySelector('.customer-home-actions')?.remove();
+ customerDashboard?.querySelector('#customerBottomNav')?.remove();
+ customerDashboard?.insertAdjacentHTML('beforeend','<nav class="customer-bottom-nav" id="customerBottomNav" aria-label="Հաճախորդի հիմնական նավիգացիա"><button type="button" data-customer-bottom="orders"><b>▤</b><span>Իմ պատվերները</span></button><button type="button" data-customer-bottom="profile"><b>♙</b><span>Անձնական էջ</span></button><button type="button" data-customer-bottom="sections" aria-expanded="false"><b>☷</b><span>Բաժիններ</span></button></nav>');
  ['rules','requirements','legal','privacy','about','services','tariffs'].forEach(name=>customerDashboard?.querySelector('[data-customer-content="'+name+'"]')?.remove());
 
  const customerHistoryPanel=$('[data-customer-content="orders"]');
@@ -1205,6 +1207,10 @@ async function customerView(){
   if(key==='new'){document.querySelectorAll('[data-customer-content]').forEach(panel=>{panel.hidden=true;panel.style.display='none'});const picker=$('#customerServicePicker');picker?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelectorAll('[data-customer-panel]').forEach(item=>item.classList.toggle('active',item===button));return;}
   toggleCustomerPanel(key);
  }));
+ const customerBottomNav=$('#customerBottomNav');
+ customerBottomNav?.querySelector('[data-customer-bottom="orders"]')?.addEventListener('click',()=>toggleCustomerPanel('orders'));
+ customerBottomNav?.querySelector('[data-customer-bottom="profile"]')?.addEventListener('click',()=>toggleCustomerPanel('profile'));
+ customerBottomNav?.querySelector('[data-customer-bottom="sections"]')?.addEventListener('click',()=>{const sidebar=customerDashboard?.querySelector('.customer-main-sections-sidebar');if(!sidebar)return;const open=!sidebar.classList.contains('is-open');sidebar.classList.toggle('is-open',open);customerBottomNav.querySelector('[data-customer-bottom="sections"]')?.setAttribute('aria-expanded',String(open));sidebar.scrollIntoView({behavior:'smooth',block:'start'});});
  if(rememberedCustomerPanel)setCustomerPanel(rememberedCustomerPanel,false);
 
  const customerVisibleOrders=(mine.orders||[]);
