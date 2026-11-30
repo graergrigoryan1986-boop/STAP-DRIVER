@@ -5127,3 +5127,46 @@ body.customer-user-mode #appPanel{
  #stapPublicHome .stap-home-nav:not([hidden]){display:grid!important}
  #stapPublicHome .stap-main-sections-toggle{min-height:44px!important;padding:10px 11px!important;font-size:11px!important}
 }
+
+
+/* Main sections stay under the brand mark and close only by explicit controls or a right swipe. */
+#stapPublicHome .stap-home-sidebar-head{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+}
+#stapPublicHome .stap-main-sections-toggle{
+ align-self:flex-start!important;
+ max-width:260px!important;
+}
+#stapPublicHome .stap-main-sections-close{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ width:100%!important;
+ min-height:38px!important;
+ margin:0 0 10px!important;
+ padding:8px 11px!important;
+ border:1px solid rgba(211,174,98,.38)!important;
+ border-radius:8px!important;
+ background:rgba(211,174,98,.08)!important;
+ color:#e8cc91!important;
+ font:800 10px/1.2 'Manrope',sans-serif!important;
+ letter-spacing:.12em!important;
+ cursor:pointer!important;
+}
+#stapPublicHome .stap-main-sections-close span{font-size:20px!important;line-height:1!important}
+.stap-info-modal-card>header{justify-content:flex-start!important}
+.stap-info-modal-title{flex:1!important}
+.stap-info-modal-back{
+ border:1px solid #c9a34f!important;
+ border-radius:8px!important;
+ background:#14110a!important;
+ color:#f0d28a!important;
+ min-width:42px!important;
+ min-height:38px!important;
+ font-size:22px!important;
+ font-weight:800!important;
+ cursor:pointer!important;
+}
+.stap-info-modal-close{white-space:nowrap!important}
