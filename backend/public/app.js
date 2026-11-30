@@ -1105,7 +1105,7 @@ async function customerView(){
   const side=document.createElement('aside');
   side.className='customer-account-sidebar';
   side.setAttribute('aria-label','Հաճախորդի բաժիններ');
-  side.innerHTML='<div class="customer-account-sidebar-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</div><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="orders"><span aria-hidden="true">▤</span><span>Իմ պատվերները</span></button><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="rating"><span aria-hidden="true">★</span><span>Վարկանիշ</span></button><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="profile"><span aria-hidden="true">♙</span><span>Անձնական էջ</span></button><div class="customer-sidebar-divider" aria-hidden="true"></div><button type="button" class="customer-sidebar-link" data-info-target="tariffs"><span aria-hidden="true">₽</span><span>Ծառայության սակագները</span></button><button type="button" class="customer-sidebar-link" data-info-target="about"><span aria-hidden="true">✦</span><span>Մեր մասին</span></button><button type="button" class="customer-sidebar-link" data-info-target="contacts"><span aria-hidden="true">⌖</span><span>Կոնտակտ / հասցե</span></button><button type="button" class="customer-sidebar-link" data-info-target="legal"><span aria-hidden="true">§</span><span>Իրավական ակտեր</span></button><button type="button" class="customer-sidebar-link" data-info-target="privacy-policy"><span aria-hidden="true">◇</span><span>Գաղտնիության քաղաքականություն</span></button>';
+  side.innerHTML='<div class="customer-account-sidebar-title">ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</div><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="orders"><span aria-hidden="true">▤</span><span>Իմ պատվերները</span></button><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="rating"><span aria-hidden="true">★</span><span>Իմ վարկանիշը</span></button><button type="button" class="customer-sidebar-link customer-sidebar-account-link" data-customer-sidebar="profile"><span aria-hidden="true">♙</span><span>Անձնական էջ</span></button><div class="customer-sidebar-divider" aria-hidden="true"></div><button type="button" class="customer-sidebar-link" data-info-target="tariffs"><span aria-hidden="true">₽</span><span>Ծառայության սակագները</span></button><button type="button" class="customer-sidebar-link" data-info-target="about"><span aria-hidden="true">✦</span><span>Մեր մասին</span></button><button type="button" class="customer-sidebar-link" data-info-target="contacts"><span aria-hidden="true">⌖</span><span>Կոնտակտ / հասցե</span></button><button type="button" class="customer-sidebar-link" data-info-target="legal"><span aria-hidden="true">§</span><span>Իրավական ակտեր</span></button><button type="button" class="customer-sidebar-link" data-info-target="privacy-policy"><span aria-hidden="true">◇</span><span>Գաղտնիության քաղաքականություն</span></button>';
   customerDashboard.insertBefore(side,customerDashboard.firstChild);
   const infoHost=document.createElement('div');infoHost.className='customer-info-destination';(customerDashboard.querySelector('.customer-main-content')||customerDashboard).appendChild(infoHost);
   side.querySelectorAll('[data-customer-sidebar]').forEach(button=>button.addEventListener('click',()=>{
@@ -1506,16 +1506,31 @@ function closeGuestBooking(){
  guestBookingHistoryStep=0;
  const url=new URL(location.href);url.searchParams.delete('order');
  try{history.replaceState({},'',url.pathname+url.search+url.hash);}catch(error){console.warn('Could not clean booking URL:',error);}
- const isCustomer=document.body.classList.contains('customer-user-mode');
- const home=isCustomer
-  ?(document.querySelector('#dashboard .customer-centered-home')||document.querySelector('#dashboard'))
-  :document.querySelector('#stapPublicHome');
+ const isCustomer=!!currentUser&&currentUser.role==='CUSTOMER';
+ if(isCustomer){
+  // Return to the authenticated customer home, never to the public guest home.
+  const appPanel=$('#appPanel'),dashboard=$('#dashboard'),authPanel=$('#authPanel');
+  appPanel?.classList.remove('hidden');
+  if(appPanel){appPanel.hidden=false;appPanel.removeAttribute('hidden');appPanel.style.removeProperty('display');}
+  authPanel?.classList.add('hidden');
+  if(dashboard){dashboard.hidden=false;dashboard.removeAttribute('hidden');dashboard.style.removeProperty('display');}
+  document.body.classList.add('authenticated','customer-user-mode');
+  document.body.classList.remove('account-open');
+  syncCustomerHeader();
+  const customerHeader=$('#appPanel .customer-fixed-top-header')||$('#appPanel .customer-exact-header');
+  if(customerHeader){customerHeader.hidden=false;customerHeader.removeAttribute('hidden');}
+  const sidebar=dashboard?.querySelector('.customer-account-sidebar');
+  const main=dashboard?.querySelector('.customer-main-content');
+  if(sidebar){sidebar.hidden=false;sidebar.removeAttribute('hidden');}
+  if(main){main.hidden=false;main.removeAttribute('hidden');}
+  window.scrollTo({top:0,left:0,behavior:'auto'});
+  requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'auto'}));
+  return;
+ }
+ const home=document.querySelector('#stapPublicHome');
  if(home){
-  home.hidden=false;
-  home.removeAttribute('hidden');
-  home.setAttribute('aria-hidden','false');
+  home.hidden=false;home.removeAttribute('hidden');home.setAttribute('aria-hidden','false');
   home.style.removeProperty('display');
-  home.scrollTop=0;
   window.scrollTo({top:0,left:0,behavior:'auto'});
   home.scrollIntoView({block:'start',inline:'nearest',behavior:'auto'});
   requestAnimationFrame(()=>{window.scrollTo({top:0,left:0,behavior:'auto'});home.scrollIntoView({block:'start',inline:'nearest',behavior:'auto'});});
