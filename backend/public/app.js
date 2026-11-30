@@ -1016,14 +1016,6 @@ async function customerView(){
  $('#dashboard').innerHTML=`
   <section class="customer-order-section customer-available-orders-top" id="customerAvailableOrderSection"><div class="customer-panel-head"><h3>ԱՌԿԱ ՊԱՏՎԵՐՆԵՐ</h3><span class="customer-live-indicator">● ԹԱՐՄԱՑՎՈՒՄ Է</span></div><div id="customerAvailableOrders" class="stack"></div></section>
   <div class="customer-dashboard-layout">
-   <aside class="customer-important-sidebar customer-main-sections-sidebar" aria-label="Գլխավոր բաժիններ">
-    <div class="customer-important-heading"><span>STAP DRIVER</span><strong>ԳԼԽԱՎՈՐ ԲԱԺԻՆՆԵՐ</strong><i></i></div>
-    <nav class="customer-important-nav">
-     <button type="button" data-customer-panel="orders"><span class="customer-nav-icon">▤</span><span><strong>Իմ պատվերները</strong><small>Պատմություն և կարգավիճակներ</small></span></button>
-     <button type="button" data-customer-panel="rating"><span class="customer-nav-icon">★</span><span><strong>Իմ վարկանիշը</strong><small>Ձեր հաճախորդային գնահատականը</small></span></button>
-     <button type="button" data-customer-panel="profile"><span class="customer-nav-icon">♙</span><span><strong>Անձնական տվյալներ</strong><small>Պրոֆիլի կառավարում</small></span></button>
-    </nav>
-   </aside>
    <div class="customer-dashboard-main">
    <section class="customer-current-order-section customer-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑՔԻ ՄԵՋ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
   
@@ -1123,7 +1115,7 @@ async function customerView(){
  const customerDashboard=$('#dashboard');
  customerDashboard?.querySelector('.customer-home-actions')?.remove();
  customerDashboard?.querySelector('#customerBottomNav')?.remove();
- customerDashboard?.insertAdjacentHTML('beforeend','<nav class="customer-bottom-nav" id="customerBottomNav" aria-label="Հաճախորդի հիմնական նավիգացիա"><button type="button" data-customer-bottom="orders"><b>▤</b><span>Իմ պատվերները</span></button><button type="button" data-customer-bottom="profile"><b>♙</b><span>Անձնական էջ</span></button><button type="button" data-customer-bottom="sections" aria-expanded="false"><b>☷</b><span>Բաժիններ</span></button></nav>');
+ customerDashboard?.insertAdjacentHTML('beforeend','<nav class="customer-bottom-nav" id="customerBottomNav" aria-label="Հաճախորդի նավիգացիա"><button type="button" data-customer-bottom="orders"><b>▤</b><span>Իմ պատվերները</span></button><button type="button" data-customer-bottom="profile"><b>♙</b><span>Անձնական էջ</span></button></nav>');
  ['rules','requirements','legal','privacy','about','services','tariffs'].forEach(name=>customerDashboard?.querySelector('[data-customer-content="'+name+'"]')?.remove());
 
  const customerHistoryPanel=$('[data-customer-content="orders"]');
@@ -1210,7 +1202,7 @@ async function customerView(){
  const customerBottomNav=$('#customerBottomNav');
  customerBottomNav?.querySelector('[data-customer-bottom="orders"]')?.addEventListener('click',()=>toggleCustomerPanel('orders'));
  customerBottomNav?.querySelector('[data-customer-bottom="profile"]')?.addEventListener('click',()=>toggleCustomerPanel('profile'));
- customerBottomNav?.querySelector('[data-customer-bottom="sections"]')?.addEventListener('click',()=>{const sidebar=customerDashboard?.querySelector('.customer-main-sections-sidebar');if(!sidebar)return;const open=!sidebar.classList.contains('is-open');sidebar.classList.toggle('is-open',open);customerBottomNav.querySelector('[data-customer-bottom="sections"]')?.setAttribute('aria-expanded',String(open));sidebar.scrollIntoView({behavior:'smooth',block:'start'});});
+
  if(rememberedCustomerPanel)setCustomerPanel(rememberedCustomerPanel,false);
 
  const customerVisibleOrders=(mine.orders||[]);
