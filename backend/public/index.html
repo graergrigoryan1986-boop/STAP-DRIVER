@@ -8,9 +8,9 @@
 <title>STAP DRIVER — Executive Mobility</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=20261130-responsive-admin-2">
+<link rel="stylesheet" href="/styles.css?v=20261130-guest-booking-3">
 <script src="/socket.io/socket.io.js" defer></script>
-<script src="/app.js?v=20261130-responsive-admin-2" defer></script>
+<script src="/app.js?v=20261130-guest-booking-3" defer></script>
 <link rel="stylesheet" href="/booking-reference.css?v=20261130-reference-1">
 </head>
 <body>
@@ -57,6 +57,59 @@
 
 
 
+
+<section id="order-service" class="guest-order-overlay" hidden aria-label="Պատվիրել ծառայություն">
+ <div class="guest-order-page">
+  <header class="guest-order-page-head"><button type="button" id="guestBookingBack" class="guest-page-back">← ՎԵՐԱԴԱՌՆԱԼ</button><div><span>STAP DRIVER</span><small>ԾԱՌԱՅՈՒԹՅԱՆ ԱՄՐԱԳՐՈՒՄ</small></div></header>
+  <div class="guest-order-page-content">
+   <section id="guestServiceChooser" class="guest-service-chooser">
+    <div class="guest-order-kicker">ԸՆՏՐԵՔ ԾԱՌԱՅՈՒԹՅՈՒՆԸ</div><h2>Պատվիրել ծառայություն</h2><p class="guest-order-intro">Ընտրեք ծառայությունը՝ ամրագրման ձևը բացելու համար։ Գրանցում պարտադիր չէ։</p>
+    <div id="guestServiceChoices" class="guest-service-choices"></div>
+   </section>
+   <form id="guestOrderForm" class="guest-order-form" hidden>
+    <button type="button" id="guestFormBackToServices" class="guest-form-back">← Բոլոր ծառայությունները</button>
+    <div class="guest-order-kicker">ԱՆՀԱՏԱԿԱՆ ՊԱՏՎԵՐ</div><h2 id="guestSelectedServiceTitle">Ամրագրում</h2>
+    <div class="guest-order-fields">
+     <label>Ձեր անունը<input name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Անուն Ազգանուն"></label>
+     <label>Ձեր հեռախոսահամարը<input name="phone" type="tel" required minlength="7" maxlength="30" autocomplete="tel" placeholder="+374 ..."></label>
+    </div>
+    <select name="serviceId" id="guestServiceSelect" required hidden aria-hidden="true"><option value="">Ընտրեք ծառայությունը</option></select>
+    <fieldset id="guestStapFields" class="guest-order-fieldset">
+     <h3>ՍԹԱՓ ՎԱՐՈՐԴ</h3>
+     <div class="guest-order-fields">
+      <label>Մեկնարկի վարչական շրջան<select name="pickupDistrict" required><option value="">Ընտրեք շրջանը</option></select></label>
+      <label>Նշանակման վարչական շրջան<select name="destinationDistrict" required><option value="">Ընտրեք շրջանը</option></select></label>
+      <label>Փոխանցման տուփ<select name="transmissionType"><option value="AUTOMATIC">Ավտոմատ</option><option value="MANUAL">Մեխանիկական</option></select></label>
+      <label>Մեքենայի վառելիք<select name="vehicleFuelType"><option value="PETROL">Բենզին</option><option value="HYBRID">Հիբրիդ</option><option value="ELECTRIC">Էլեկտրական</option></select></label>
+      <label>Ուղևորների քանակ<input name="passengerCount" type="number" min="1" max="8" value="1"></label>
+     </div>
+     <label class="guest-urgent-option"><input name="isUrgent" type="checkbox"> <span><b>ՇՏԱՊ</b><small>Ավելացվում է 5,000 ֏</small></span></label>
+     <div class="guest-order-fields"><label>Մեկնարկի լրացուցիչ մանրամասներ<input name="pickupNote" maxlength="500" placeholder="Փողոց, շենք, մուտք (ըստ ցանկության)"></label><label>Նշանակման լրացուցիչ մանրամասներ<input name="destinationNote" maxlength="500" placeholder="Փողոց, շենք, մուտք (ըստ ցանկության)"></label></div>
+     <label>Լրացուցիչ նշում<textarea name="note" maxlength="1000" rows="3" placeholder="Լրացուցիչ տեղեկություն (ըստ ցանկության)"></textarea></label>
+    </fieldset>
+    <fieldset id="guestDeliveryFields" class="guest-order-fieldset" hidden disabled>
+     <h3>ՊՐԵՄԻՈՒՄ ԱՌԱՔՈՒՄ</h3>
+     <div class="guest-order-fields">
+      <label>Ուղարկողի անունը<input name="senderName" maxlength="120" required placeholder="Անուն Ազգանուն"></label>
+      <label>Ուղարկողի հեռախոսը<input name="senderPhone" type="tel" maxlength="30" required placeholder="+374 ..."></label>
+      <label>Ստացողի անունը<input name="recipientName" maxlength="120" required placeholder="Անուն Ազգանուն"></label>
+      <label>Ստացողի հեռախոսը<input name="recipientPhone" type="tel" maxlength="30" required placeholder="+374 ..."></label>
+      <label>Վերցնելու ամբողջական հասցեն<input name="pickupAddress" maxlength="300" required placeholder="Փողոց, շենք, բնակարան"></label>
+      <label>Առաքման ամբողջական հասցեն<input name="destinationAddress" maxlength="300" required placeholder="Փողոց, շենք, բնակարան"></label>
+     </div>
+     <label class="guest-parcel-accept"><input name="parcelAccepted" type="checkbox" required> Հաստատում եմ, որ առաքանին առավելագույնը 10 կգ է, բաց, տեսանելի, ստուգելի, թափանցիկ, չկոտրվող և չփչացող։</label>
+     <label class="guest-urgent-option"><input name="isUrgent" type="checkbox" disabled> <span><b>ՇՏԱՊ ԱՌԱՔՈՒՄ</b><small>Առաքման արժեքը՝ 6,000 ֏</small></span></label>
+    </fieldset>
+    <div id="guestServiceDetails" class="guest-service-details" hidden></div>
+    <div id="guestFareSummary" class="guest-fare-summary">Ընտրեք անհրաժեշտ տվյալները՝ արժեքը տեսնելու համար։</div>
+    <button type="submit" class="guest-order-submit">ՀԱՍՏԱՏԵԼ ՊԱՏՎԵՐԸ <span>→</span></button>
+    <p id="guestOrderMessage" class="message" role="status"></p>
+    <small class="guest-order-footnote">Պատվերը հասանելի է նաև առանց գրանցման։ Պատվերների պատմությունը և գնահատականները կապվում են հեռախոսահամարի հետ։</small>
+    </fieldset>
+   </form>
+  </div>
+ </div>
+</section>
 
 <section class="section booking-section" id="account"><div class="container booking-layout">
 <div>
