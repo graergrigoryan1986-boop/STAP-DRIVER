@@ -4549,3 +4549,73 @@ body.authenticated .important-info-section.is-info-active{display:block!importan
 body.account-open #account{display:block!important}
 .public-order-entry{display:flex;justify-content:center;margin:22px auto 0}
 .public-order-entry .header-new-order{min-width:150px;cursor:pointer}
+
+
+/* Final correction: keep exactly one visible booking form and prevent hidden guest form duplication */
+.guest-booking-section[hidden],
+.guest-order-form[hidden],
+#guestServiceChooser[hidden],
+#guestFormBackToServices[hidden],
+#guestBookingBack[hidden]{display:none!important}
+
+/* Customer STAP booking: full usable width, stable single-column rows on phones */
+body.customer-user-mode #account .booking-layout{
+ display:block!important;width:100%!important;max-width:1180px!important;
+ margin:0 auto!important;grid-template-columns:minmax(0,1fr)!important;
+}
+body.customer-user-mode #account .booking-layout>div,
+body.customer-user-mode #account #appPanel,
+body.customer-user-mode #account #dashboard,
+body.customer-user-mode #customerBookingWizard{
+ width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;
+}
+body.customer-user-mode #customerBookingWizard{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+}
+body.customer-user-mode #customerBookingWizard>.customer-luxury-group{
+ display:block!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-passenger-contact-group{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:9px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-passenger-contact-group>*{
+ width:100%!important;max-width:none!important;min-width:0!important;grid-column:auto!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-passenger-picker{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:7px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-passenger-picker legend{
+ width:100%!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-passenger-options{
+ width:100%!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-passenger-contact-group>label{
+ display:block!important;width:100%!important;margin:0!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-passenger-contact-group>label input{
+ display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-address-field{
+ width:100%!important;min-width:0!important;box-sizing:border-box!important;
+ grid-template-columns:minmax(0,1fr) 42px!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-address-field>input{
+ min-width:0!important;width:100%!important;box-sizing:border-box!important;
+}
+body.customer-user-mode #customerBookingWizard .customer-luxury-group label,
+body.customer-user-mode #customerBookingWizard .customer-luxury-group input,
+body.customer-user-mode #customerBookingWizard .customer-luxury-group textarea,
+body.customer-user-mode #customerBookingWizard .customer-luxury-group select{
+ min-width:0!important;box-sizing:border-box!important;
+}
+@media(max-width:700px){
+ body.customer-user-mode #account .container.booking-layout{width:100%!important;padding-left:10px!important;padding-right:10px!important}
+ body.customer-user-mode #account #appPanel{padding:10px!important}
+ body.customer-user-mode #customerBookingWizard{width:100%!important;max-width:none!important}
+ body.customer-user-mode #customerBookingWizard>.customer-luxury-group{padding:10px 9px!important}
+ body.customer-user-mode #customerBookingWizard .customer-passenger-contact-group{display:flex!important;flex-direction:column!important}
+ body.customer-user-mode #customerBookingWizard .customer-passenger-options{grid-template-columns:repeat(8,minmax(0,1fr))!important}
+}
