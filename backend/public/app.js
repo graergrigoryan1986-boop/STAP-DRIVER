@@ -176,7 +176,7 @@ function connectRealtime(){
 }
 
 const appParams = new URLSearchParams(location.search);
-const appMode = (appParams.get('app') || appParams.get('portal'))?.toUpperCase();
+const appMode = (location.pathname.replace(/\/+$/, '') === '/driver' ? 'DRIVER' : (appParams.get('app') || appParams.get('portal')))?.toUpperCase();
 const lockedAppRole = ['CUSTOMER','DRIVER','ADMIN'].includes(appMode) ? appMode : 'CUSTOMER';
 if (lockedAppRole === 'DRIVER') document.body.classList.add('driver-portal-mode');
 if (lockedAppRole === 'ADMIN') { $('#registerTab')?.classList.add('hidden'); $('#registerTab')?.setAttribute('disabled','disabled'); }
