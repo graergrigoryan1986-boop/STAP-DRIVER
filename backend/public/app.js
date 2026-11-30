@@ -9,6 +9,9 @@ document.addEventListener('click',event=>{
   .replace(/[\\r\\n\\t]+/g,' ').trim().toLocaleLowerCase('hy-AM');
  const isReturnControl=control.id==='guestBookingBack'||label.includes('վերադառնալ');
  if(!isReturnControl)return;
+ if((control.id==='guestBookingBack'||document.body.classList.contains('guest-booking-open'))&&typeof window.stapCloseGuestBooking==='function'){
+  event.preventDefault();event.stopImmediatePropagation();window.stapCloseGuestBooking();return;
+ }
  if(document.body.classList.contains('customer-user-mode')&&typeof window.stapCustomerGoBack==='function'){
   event.preventDefault();event.stopImmediatePropagation();window.stapCustomerGoBack();return;
  }
@@ -226,7 +229,7 @@ function closeImportantInfoModal(){
   history.replaceState(cleanState,'',url.pathname+url.search);
  }
 }
-window.addEventListener('popstate',()=>{if(!importantInfoModal.hidden)hideImportantInfoModal();});
+window.addEventListener('popstate',()=>{if(!importantInfoModal.hidden)closeImportantInfoModal();});
 importantInfoModal.querySelector('.stap-info-modal-close')?.addEventListener('click',closeImportantInfoModal);
 importantInfoModal.querySelector('.stap-info-modal-back')?.addEventListener('click',closeImportantInfoModal);
 function showImportantInfoInPlace(targetName,host){
@@ -1619,6 +1622,7 @@ function closeGuestBooking(){
   requestAnimationFrame(()=>{window.scrollTo({top:0,left:0,behavior:'auto'});home.scrollIntoView({block:'start',inline:'nearest',behavior:'auto'});});
  }
 }
+window.stapCloseGuestBooking=closeGuestBooking;
 function openGuestBooking(event){if(event)event.preventDefault();showGuestServiceChooser();}
 document.querySelectorAll('[data-open-guest-order]').forEach(link=>link.addEventListener('click',openGuestBooking));
 $('#homeOrderButton')?.addEventListener('click',openGuestBooking);
