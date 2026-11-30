@@ -1015,8 +1015,8 @@ async function customerView(){
  const publishedServices=(serviceData.tariffs||[]).filter(item=>item.active!==false);
  $('#dashboard').innerHTML=`
   <div class="customer-dashboard-layout">
-   <aside class="customer-important-sidebar" aria-label="Կարևոր բաժիններ">
-    <div class="customer-important-heading"><span>STAP DRIVER</span><strong>ԿԱՐԵՎՈՐ ԲԱԺԻՆՆԵՐ</strong><i></i></div>
+   <aside class="customer-important-sidebar customer-main-sections-sidebar" aria-label="Գլխավոր բաժիններ">
+    <div class="customer-important-heading"><span>STAP DRIVER</span><strong>ԳԼԽԱՎՈՐ ԲԱԺԻՆՆԵՐ</strong><i></i></div>
     <nav class="customer-important-nav">
      <button type="button" data-customer-panel="orders"><span class="customer-nav-icon">▤</span><span><strong>Իմ պատվերները</strong><small>Պատմություն և կարգավիճակներ</small></span></button>
      <button type="button" data-customer-panel="rating"><span class="customer-nav-icon">★</span><span><strong>Իմ վարկանիշը</strong><small>Ձեր հաճախորդային գնահատականը</small></span></button>
