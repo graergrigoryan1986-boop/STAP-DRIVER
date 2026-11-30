@@ -1616,7 +1616,7 @@ if(guestOrderForm){
     isUrgent:delivery?guestDeliveryFields.querySelector('[name="isUrgent"]').checked:guestScheduleType==='URGENT',
     scheduleType:delivery?'NOW':guestScheduleType==='SCHEDULED'?'SCHEDULED':'NOW',
     scheduledAt:!delivery&&guestScheduleType==='SCHEDULED'&&guestScheduledAt?.value?new Date(guestScheduledAt.value).toISOString():undefined,
-    note:[f.get('note'),f.get('insuranceStatus')?'ԱՊՊԱ/ԿԱՍԿՈ՝ '+(f.get('insuranceStatus')==='VALID'?'Գործող':'Անվավեր'):'',f.get('technicalPassportAvailable')?'Տեխնիկական անձնագիրը պատվիրատուի մոտ է՝ '+(f.get('technicalPassportAvailable')==='YES'?'Այո':'Ոչ'):''].filter(Boolean).join(' | '),pickupNote:f.get('pickupNote')||'',destinationNote:f.get('destinationNote')||'',
+    note:[f.get('note'),f.get('insuranceStatus')?'ԱՊՊԱ/ԿԱՍԿՈ՝ '+(f.get('insuranceStatus')==='VALID'?'Գործող':'Անվավեր'):'',f.get('technicalPassportAvailable')?'Տեխնիկական անձնագիրը պատվիրատուի մոտ է՝ '+(f.get('technicalPassportAvailable')==='YES'?'Այո':'Ոչ'):''].filter(Boolean).join(' | ').slice(0,1000),pickupNote:f.get('pickupNote')||'',destinationNote:f.get('destinationNote')||'',
     transmissionType:f.get('transmissionType')||'AUTOMATIC',vehicleFuelType:f.get('vehicleFuelType')||'PETROL',
     passengerCount:Number(f.get('passengerCount')||1),
     senderName:f.get('senderName')||'',senderPhone:f.get('senderPhone')||'',
