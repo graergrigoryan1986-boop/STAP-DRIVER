@@ -5598,3 +5598,12 @@ body.guest-booking-open #order-service:not([hidden]){
  visibility:visible!important;
  pointer-events:auto!important;
 }
+
+
+/* Guest pages must never expose the authenticated customer's logout control. */
+#headerCustomerLogout[hidden],
+body:not(.customer-user-mode) #headerCustomerLogout{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
