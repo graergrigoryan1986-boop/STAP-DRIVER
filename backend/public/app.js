@@ -1514,21 +1514,28 @@ if(guestOrderForm){
  guestServiceChoices?.addEventListener('click',event=>{
   const button=event.target.closest('[data-guest-service-id]');if(button)selectGuestService(button.dataset.guestServiceId);
  });
+ function renderGuestFareSummary({base=0,approach=0,urgent=0,demand=0,total=0,delivery=false,note=''}){
+  const summary=$('#guestFareSummary');if(!summary)return;
+  const rows=[['Հիմնական արժեք',base],['Մոտեցում',approach]];
+  if(urgent>0)rows.push([delivery?'Շտապ առաքում':'Շտապ հավելավճար',urgent]);
+  if(demand>0)rows.push(['Պահանջարկի հավելում',demand]);
+  summary.innerHTML='<div class="guest-fare-heading"><span>ՊԱՏՎԵՐԻ ԱՐԺԵՔԸ</span><small>ԳՆԱՅԻՆ ՀԱՇՎԱՐԿ</small></div><div class="guest-fare-lines">'+rows.filter(row=>row[1]>0).map(row=>'<div class="guest-fare-line"><span>'+row[0]+'</span><b>'+money(row[1])+'</b></div>').join('')+'</div><div class="guest-fare-total"><span>ՎԵՐՋՆԱԿԱՆ ԱՐԺԵՔ</span><strong>'+money(total)+'</strong></div>'+(note?'<div class="guest-fare-note">'+note+'</div>':'');
+ }
  async function updateGuestQuote(){
   const summary=$('#guestFareSummary');if(!summary||!guestSelectedService)return;
   if(guestSelectedService.id==='premium-delivery'){
    const urgent=Boolean(guestDeliveryFields?.querySelector('[name="isUrgent"]')?.checked);
-   summary.textContent='Առաքման արժեք՝ 5,000 ֏'+(urgent?' · Շտապ հավելավճար՝ 1,000 ֏':'')+' · Վերջնական արժեք՝ '+money(urgent?6000:5000);
+   renderGuestFareSummary({base:5000,urgent:urgent?1000:0,total:urgent?6000:5000,delivery:true});
    return;
   }
   const pickup=guestOrderForm.elements.pickupDistrict.value,destination=guestOrderForm.elements.destinationDistrict.value;
   const urgent=Boolean(guestStapFields?.querySelector('[name="isUrgent"]')?.checked);
-  if(!pickup||!destination){summary.textContent='Ընտրեք մեկնարկի և նշանակման վարչական շրջանները՝ վերջնական արժեքը հաշվարկելու համար։';return;}
-  summary.textContent='Հաշվարկվում է գործող սակագնով…';
+  if(!pickup||!destination){summary.innerHTML='<div class="guest-fare-heading"><span>ՊԱՏՎԵՐԻ ԱՐԺԵՔԸ</span><small>ԳՆԱՅԻՆ ՀԱՇՎԱՐԿ</small></div><div class="guest-fare-prompt">Ընտրեք մեկնարկի և նշանակման վարչական շրջանները՝ վերջնական արժեքը տեսնելու համար։</div>';return;}
+  summary.innerHTML='<div class="guest-fare-heading"><span>ՊԱՏՎԵՐԻ ԱՐԺԵՔԸ</span><small>ՀԱՇՎԱՐԿ</small></div><div class="guest-fare-prompt">Հաշվարկվում է գործող սակագնով…</div>';
   try{
    const q=await api('/api/routes/quote',{method:'POST',body:JSON.stringify({pickupDistrict:pickup,destinationDistrict:destination,isUrgent:urgent,extraChargeAmd:Number(guestSelectedService.priceAmd||0)})});
-   summary.textContent='Հիմնական արժեք՝ 12,000 ֏ · Մոտեցում՝ '+money(q.approachFeeAmd)+(urgent?' · Շտապ՝ 5,000 ֏':'')+(Number(q.demandCoefficientChargeAmd)>0?' · Պահանջարկի հավելում՝ '+money(q.demandCoefficientChargeAmd):'')+' · Վերջնական արժեք՝ '+money(q.quotedFareAmd);
-  }catch(error){summary.textContent='Գինը հաշվարկել չհաջողվեց․ '+error.message;}
+   renderGuestFareSummary({base:12000,approach:Number(q.approachFeeAmd||0),urgent:urgent?5000:0,demand:Number(q.demandCoefficientChargeAmd||0),total:Number(q.quotedFareAmd||0)});
+  }catch(error){summary.innerHTML='<div class="guest-fare-heading"><span>ՊԱՏՎԵՐԻ ԱՐԺԵՔԸ</span><small>ՀԱՇՎԱՐԿ</small></div><div class="guest-fare-prompt">Գինը հաշվարկել չհաջողվեց․ '+String(error.message||'').replace(/[<>&"]/g,'')+'</div>';}
  }
  ['pickupDistrict','destinationDistrict'].forEach(name=>guestOrderForm.elements[name]?.addEventListener('change',updateGuestQuote));
  guestStapFields?.querySelector('[name="isUrgent"]')?.addEventListener('change',updateGuestQuote);
@@ -1552,7 +1559,7 @@ if(guestOrderForm){
    if(!delivery){payload.pickupDistrict=f.get('pickupDistrict');payload.destinationDistrict=f.get('destinationDistrict');}
    const result=await api('/api/orders/guest',{method:'POST',body:JSON.stringify(payload)});
    message('#guestOrderMessage',result.message+' Պատվերի համար՝ #'+String(result.order.orderCode||'----').padStart(4,'0')+' · '+money(result.order.fareAmd));
-   $('#guestFareSummary').textContent='Վերջնական արժեք՝ '+money(result.order.fareAmd);
+   renderGuestFareSummary({base:result.order.fareAmd,total:result.order.fareAmd,note:'Պատվերը հաջողությամբ ընդունվել է։'});
    button.textContent='ՊԱՏՎԵՐԸ ԸՆԴՈՒՆՎԵՑ';
   }catch(error){message('#guestOrderMessage',error.message,true);}
   finally{button.disabled=false;}
