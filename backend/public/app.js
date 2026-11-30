@@ -1453,7 +1453,7 @@ function showGuestServiceChooser(){
  setGuestBookingStep('services');
  guestBookingSection.scrollTop=0;
  document.querySelector('.guest-order-page-content')?.scrollTo({top:0,behavior:'instant'});
- if(guestBookingHistoryStep===0){history.pushState({stapGuestOrder:'services'},'',location.pathname+location.search.split('&order=')[0]+'&order=services');guestBookingHistoryStep=1;}
+ if(guestBookingHistoryStep===0){const url=new URL(location.href);url.searchParams.set('order','services');history.pushState({stapGuestOrder:'services'},'',url.pathname+url.search);guestBookingHistoryStep=1;}
 }
 function closeGuestBooking(){
  if(guestBookingHistoryStep>0){history.back();return;}
@@ -1497,7 +1497,7 @@ if(guestOrderForm){
   const details=$('#guestServiceDetails');
   if(details){details.hidden=false;details.textContent=service.requirements||service.description||'';}
   setGuestBookingStep('form');
-  if(guestBookingHistoryStep!==2){history.pushState({stapGuestOrder:'form',serviceId:id},'',location.pathname+location.search.split('&order=')[0]+'&order='+encodeURIComponent(id));guestBookingHistoryStep=2;}
+  if(guestBookingHistoryStep!==2){const url=new URL(location.href);url.searchParams.set('order',id);history.pushState({stapGuestOrder:'form',serviceId:id},'',url.pathname+url.search);guestBookingHistoryStep=2;}
   updateGuestQuote();
   document.querySelector('.guest-order-page-content')?.scrollTo({top:0,behavior:'smooth'});
  }
