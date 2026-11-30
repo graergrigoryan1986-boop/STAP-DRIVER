@@ -873,6 +873,17 @@ function bindFareCalculator(form){
  form._getFullAddress=field=>form.id==='orderForm'?field.value:form._getDistrict(field)+' վարչական շրջան';
  form.querySelectorAll('[name="pickupNeighborhood"],[name="destinationNeighborhood"]').forEach(el=>el.remove());
  const urgent=form.querySelector('[name="isUrgent"]');
+ const arrivalNotice=document.createElement('div');
+ arrivalNotice.className='urgent-arrival-notice';
+ arrivalNotice.hidden=true;
+ arrivalNotice.textContent='ՇՏԱՊ ՊԱՏՎԵՐԻ ԴԵՊՔՈՒՄ՝ STAP վարորդի կամ առաքիչի մոտեցման երաշխավորված առավելագույն ժամանակը 60 րոպե է։ Խնդրում ենք հաշվի առնել այս ժամկետը՝ մինչև պատվերը հաստատելը։';
+ const scheduleControl=form.querySelector('[name="scheduleType"]');
+ const updateArrivalNotice=()=>{const active=scheduleControl?.value==='URGENT'||Boolean(urgent?.checked);arrivalNotice.hidden=!active;};
+ const noticeAnchor=scheduleControl?.closest('label')||scheduleControl?.parentElement;
+ if(noticeAnchor)noticeAnchor.insertAdjacentElement('afterend',arrivalNotice);
+ scheduleControl?.addEventListener('change',updateArrivalNotice);
+ urgent?.addEventListener('change',updateArrivalNotice);
+ updateArrivalNotice();
  if(form.id==='orderForm'){
   serviceSelect?.closest('label')?.remove();
   form.querySelectorAll('[data-booking-choice-group="service"]').forEach(n=>n.remove());
@@ -1459,10 +1470,12 @@ function setGuestScheduleType(type){
  if(guestScheduledAtWrap)guestScheduledAtWrap.hidden=type!=='SCHEDULED';
  const urgentField=guestStapFields?.querySelector('[name="isUrgent"]');
  if(urgentField)urgentField.checked=type==='URGENT';
+ const arrivalNotice=$('#guestUrgentArrivalNotice');if(arrivalNotice)arrivalNotice.hidden=type!=='URGENT';
  if(type==='SCHEDULED'&&guestScheduledAt){const now=new Date(Date.now()+3600000);now.setMinutes(Math.ceil(now.getMinutes()/5)*5,0,0);const local=new Date(now.getTime()-now.getTimezoneOffset()*60000);guestScheduledAt.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);if(!guestScheduledAt.value)guestScheduledAt.value=local.toISOString().slice(0,16)}
  updateGuestQuote();
 }
 guestScheduleButtons.forEach(button=>button.addEventListener('click',()=>setGuestScheduleType(button.dataset.scheduleType)));
+const guestDeliveryUrgent=guestDeliveryFields?.querySelector('[name="isUrgent"]');const guestDeliveryUrgentNotice=$('#guestDeliveryUrgentArrivalNotice');guestDeliveryUrgent?.addEventListener('change',()=>{if(guestDeliveryUrgentNotice)guestDeliveryUrgentNotice.hidden=!guestDeliveryUrgent.checked;});
 let guestServiceCatalogue=[];
 let guestBookingHistoryStep=0;
 let guestSelectedService=null;
