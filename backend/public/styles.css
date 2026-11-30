@@ -4644,3 +4644,52 @@ body.customer-user-mode #customerBookingWizard .customer-luxury-group select{
  .driver-rating-tier{font-size:10px;padding:4px 7px}
  .customer-order-visible-total{padding:13px 12px;margin:10px 0}
 }
+
+
+/* Customer account left-side navigation and compact personal order history */
+#dashboard:has(.customer-account-sidebar){
+ display:grid!important;
+ grid-template-columns:minmax(185px,220px) minmax(0,1fr)!important;
+ column-gap:16px!important;
+ align-items:start!important;
+}
+#dashboard:has(.customer-account-sidebar)>:not(.customer-account-sidebar){
+ grid-column:2!important;min-width:0!important;
+}
+#dashboard>.customer-account-sidebar{
+ grid-column:1!important;grid-row:1 / span 99!important;
+ position:sticky;top:14px;align-self:start;display:flex;flex-direction:column;gap:8px;
+ padding:13px 11px;border:1px solid rgba(224,184,98,.48);border-radius:15px;
+ background:linear-gradient(160deg,rgba(22,20,16,.98),rgba(5,5,5,.98));
+ box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+.customer-account-sidebar-title{
+ padding:5px 7px 10px;color:#edc879;font:900 11px/1.3 Manrope,sans-serif;
+ letter-spacing:.09em;border-bottom:1px solid rgba(224,184,98,.24)
+}
+.customer-sidebar-link{
+ display:flex;align-items:center;gap:9px;width:100%;min-height:43px;padding:9px 10px;
+ border:1px solid rgba(224,184,98,.18);border-radius:10px;background:#111;
+ color:#f1e4c6;text-align:left;font:750 12px/1.3 Manrope,sans-serif;cursor:pointer
+}
+.customer-sidebar-link>span:first-child{color:#edc879;font-size:17px;flex:0 0 18px}
+.customer-sidebar-link.active,.customer-sidebar-link:hover{
+ border-color:#d9ae58;background:linear-gradient(110deg,rgba(216,174,83,.2),rgba(16,16,16,.98));color:#ffe1a0
+}
+#dashboard [data-customer-content="orders"]{min-width:0}
+#dashboard [data-customer-content="orders"] #myOrders{display:grid;gap:9px}
+#dashboard [data-customer-content="orders"] .customer-order-compact{
+ padding:11px 13px;border-radius:12px
+}
+@media(max-width:700px){
+ #dashboard:has(.customer-account-sidebar){
+  display:flex!important;flex-direction:column!important;gap:10px!important
+ }
+ #dashboard>.customer-account-sidebar{
+  position:relative;top:auto;width:100%;box-sizing:border-box;
+  display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:9px
+ }
+ .customer-account-sidebar-title{grid-column:1/-1;padding-bottom:7px}
+ .customer-sidebar-link{min-height:39px;padding:7px 8px;font-size:11px}
+ #dashboard> :not(.customer-account-sidebar){width:100%;min-width:0}
+}
