@@ -1102,6 +1102,10 @@ async function customerView(){
   target.hidden=false;target.classList.add('customer-modal-panel');
   target.style.display='';
  };
+ document.querySelectorAll('[data-customer-close]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('.customer-step-panel').forEach(panel=>{panel.hidden=true;panel.classList.remove('customer-modal-panel');});
+ }));
+
  const headerLogout=$('#customerHeaderLogout');if(headerLogout)headerLogout.onclick=()=>$('#logout')?.click();
  const headerOrders=$('.mobile-orders-link');
  const headerProfile=$('.mobile-account-link');
