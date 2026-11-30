@@ -5254,3 +5254,55 @@ body.admin-user-mode #dashboard .admin-order-form-pane #adminTestOrderForm>*{min
  body.admin-user-mode #dashboard .metric-card strong{margin:0!important}
  body.admin-user-mode #dashboard .admin-panel-heading h3{font-size:18px!important}
 }
+
+
+/* Dedicated guest booking page: keeps the approved home design clean and opens booking only on demand. */
+.guest-order-overlay{position:fixed;inset:0;z-index:12000;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,rgba(190,150,70,.13),transparent 42%),#08090b;color:#f5f1e8;padding:clamp(12px,2.4vw,30px)}
+.guest-order-overlay[hidden],.guest-service-chooser[hidden],.guest-order-form[hidden],.guest-order-fieldset[hidden]{display:none!important}
+.guest-order-page{width:min(100%,1050px);min-height:calc(100vh - 2*clamp(12px,2.4vw,30px));margin:0 auto;border:1px solid rgba(198,160,91,.35);border-radius:22px;background:linear-gradient(145deg,rgba(25,25,24,.98),rgba(9,10,12,.99));box-shadow:0 28px 90px rgba(0,0,0,.5);overflow:hidden}
+.guest-order-page-head{min-height:74px;padding:14px clamp(16px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid rgba(198,160,91,.25);background:rgba(0,0,0,.28)}
+.guest-order-page-head>div{display:flex;flex-direction:column;text-align:right;gap:3px;color:#d9b66f;letter-spacing:.18em;font-size:12px;font-weight:800}
+.guest-order-page-head small{color:#aaa08f;font-size:9px;letter-spacing:.14em}
+.guest-page-back,.guest-form-back{border:1px solid rgba(210,174,105,.55);background:transparent;color:#e3c17e;border-radius:999px;padding:10px 16px;font-size:11px;font-weight:800;letter-spacing:.08em;cursor:pointer}
+.guest-order-page-content{padding:clamp(22px,5vw,54px);max-height:calc(100vh - 76px);overflow-y:auto}
+.guest-order-kicker{font-size:10px;letter-spacing:.24em;color:#c9a35f;font-weight:800}
+.guest-order-page h2{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,42px);font-weight:600;margin:10px 0 9px;color:#f5f0e5}
+.guest-order-intro{color:#aaa69c;max-width:620px;margin:0 0 28px;line-height:1.65}
+.guest-service-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.guest-service-type{position:relative;min-height:220px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:25px;border:1px solid rgba(194,157,86,.36);border-radius:17px;background:linear-gradient(145deg,#20201d,#101113 75%);color:#f4eee2;cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s}
+.guest-service-type:hover{border-color:#d4ad64;transform:translateY(-2px);box-shadow:0 16px 36px rgba(0,0,0,.32)}
+.guest-service-card-icon{width:38px;height:38px;border:1px solid rgba(209,172,102,.6);border-radius:50%;display:grid;place-items:center;color:#dfbd78;font-size:20px}
+.guest-service-type strong{font-size:19px;letter-spacing:.06em;color:#e4c27e}
+.guest-service-type small{font-size:13px;line-height:1.55;color:#b9b4a9}
+.guest-service-type>b{margin-top:auto;color:#f1e2c1;font-size:14px}
+.guest-service-card-arrow{position:absolute;right:22px;bottom:22px;color:#d7b46e;font-size:20px}
+.guest-order-form{display:grid;gap:20px}
+.guest-form-back{justify-self:start;margin-bottom:4px}
+.guest-order-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.guest-order-fields label,.guest-order-form>label{display:grid;gap:7px;color:#d8d0c1;font-size:12px;font-weight:700}
+.guest-order-form input:not([type=checkbox]),.guest-order-form select,.guest-order-form textarea{width:100%;min-width:0;border:1px solid rgba(198,160,91,.3);border-radius:10px;background:#151617;color:#f7f1e7;padding:13px 14px;font:inherit;font-size:14px;outline:none}
+.guest-order-form input:focus,.guest-order-form select:focus,.guest-order-form textarea:focus{border-color:#d9b66f;box-shadow:0 0 0 2px rgba(217,182,111,.12)}
+.guest-order-fieldset{min-width:0;margin:0;padding:20px;border:1px solid rgba(198,160,91,.25);border-radius:15px;display:grid;gap:17px}
+.guest-order-fieldset h3{margin:0;color:#dfbd78;font-size:14px;letter-spacing:.13em}
+.guest-urgent-option,.guest-parcel-accept{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid rgba(211,170,91,.4);border-radius:11px;background:rgba(198,160,91,.07);color:#f2e5cb;font-size:13px}
+.guest-urgent-option input,.guest-parcel-accept input{width:18px;height:18px;accent-color:#d6ad63;flex:0 0 auto}
+.guest-urgent-option span{display:grid;gap:3px}.guest-urgent-option b{color:#e4bd70;letter-spacing:.1em}.guest-urgent-option small{color:#bdb5a8;font-size:11px}
+.guest-parcel-accept{align-items:flex-start;line-height:1.55}
+.guest-service-details{color:#b9b1a3;font-size:12px;line-height:1.65;padding:12px 14px;border-left:2px solid #c8a25f;background:rgba(198,160,91,.06)}
+.guest-fare-summary{padding:17px;border:1px solid rgba(211,174,105,.42);border-radius:12px;background:rgba(198,160,91,.08);color:#f4e3c0;font-weight:700;line-height:1.7}
+.guest-order-submit{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;border:0;border-radius:11px;padding:17px 20px;background:linear-gradient(110deg,#a77e3e,#e0c17f);color:#15120d;font-size:13px;font-weight:900;letter-spacing:.12em;cursor:pointer}
+.guest-order-submit:disabled{opacity:.6;cursor:wait}
+.guest-order-footnote{color:#8f8a80;font-size:10px;line-height:1.6;text-align:center}
+body.guest-booking-open{overflow:hidden}
+@media(max-width:700px){
+ .guest-order-overlay{padding:0}
+ .guest-order-page{min-height:100vh;border-radius:0;border:0}
+ .guest-order-page-head{min-height:64px;padding:11px 15px}
+ .guest-order-page-content{padding:23px 17px;max-height:calc(100vh - 64px)}
+ .guest-service-choices{grid-template-columns:1fr;gap:12px}
+ .guest-service-type{min-height:175px;padding:20px}
+ .guest-order-fields{grid-template-columns:1fr;gap:12px}
+ .guest-order-fieldset{padding:15px}
+ .guest-order-page h2{font-size:30px}
+ .guest-page-back,.guest-form-back{padding:9px 12px;font-size:10px}
+}
