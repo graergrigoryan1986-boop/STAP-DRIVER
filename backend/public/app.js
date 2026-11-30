@@ -961,7 +961,6 @@ async function customerView(){
   <header class="customer-welcome-strip customer-exact-header"><div class="customer-brand-mark"><span class="customer-brand-stap">STAP</span><b>DRIVER</b><span class="customer-brand-car" aria-hidden="true"><svg viewBox="0 0 240 58" role="img"><path d="M12 38h18l17-17c7-7 16-10 27-10h67c13 0 22 5 31 14l13 13h26c8 0 13 4 13 10v4H12z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M54 23h106M81 11l-9 12m70-12 10 12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="62" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/><circle cx="178" cy="48" r="9" fill="#050505" stroke="currentColor" stroke-width="3.5"/></svg></span></div><div class="customer-profile-identity"><span class="customer-profile-avatar">${esc((currentUser.name||'S').trim().charAt(0).toUpperCase())}</span><span>Բարի գալուստ,<strong>${esc((currentUser.name||'').split(' ')[0])} <i>✓</i></strong>${Number.isFinite(Number(currentUser.rating))?'<small class="customer-header-rating">★ '+Number(currentUser.rating).toFixed(1)+'</small>':''}</span></div><div class="customer-welcome-actions"><button type="button" id="customerHeaderLogout" class="customer-logout-button" aria-label="Ելք">⇥</button></div></header>
   
   <section class="customer-home-actions" aria-label="Հաճախորդի հիմնական բաժիններ">
-   <button type="button" data-customer-panel="new"><strong>＋</strong><span>Նոր պատվեր</span></button>
    <button type="button" data-customer-panel="rules"><strong>▤</strong><span>Ծառայության կանոնները</span></button>
    <button type="button" data-customer-panel="requirements"><strong>✓</strong><span>Պարտադիր պահանջներ</span></button>
    <button type="button" data-customer-panel="legal"><strong>§</strong><span>Իրավական ակտեր</span></button>
@@ -971,10 +970,6 @@ async function customerView(){
    <button type="button" data-customer-panel="tariffs"><strong>₽</strong><span>Սակագներ</span></button>
    <button type="button" data-customer-panel="orders"><strong>▣</strong><span>Իմ պատվերները</span></button>
    <button type="button" data-customer-panel="profile"><strong>♙</strong><span>Անձնական էջ</span></button>
-  </section>
-  <section class="customer-panel customer-step-panel" data-customer-content="new" hidden>
-   <div class="customer-panel-head"><h3>Նոր պատվեր</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
-   <div id="customerTariffChoices" class="customer-tariff-choices"></div>
   </section>
   <section class="customer-panel customer-step-panel" data-customer-content="tariff-details" hidden>
    <div class="customer-panel-head"><h3 id="customerTariffTitle">Սակագնի պայմանները</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
