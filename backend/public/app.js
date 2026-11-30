@@ -1,23 +1,18 @@
 const $ = (s) => document.querySelector(s);
 
-// Every explicit in-app Back/Return control navigates to the public home page.
+// Explicit "ՎԵՐԱԴԱՌՆԱԼ" controls go to the previous same-site page,
+// or to the public homepage when there is no safe same-site history entry.
 document.addEventListener('click',event=>{
  const control=event.target.closest('button,a,[role="button"]');
  if(!control)return;
- const label=((control.getAttribute('aria-label')||'')+' '+(control.textContent||'')).replaceAll('\n',' ').replaceAll('\t',' ').trim().toLocaleLowerCase('hy-AM');
- const isBackControl=
-  control.id==='guestBookingBack'||
-  control.id==='guestFormBackToServices'||
-  control.classList.contains('stap-info-modal-back')||
-  label.includes('վերադառնալ')||
-  label.includes('բոլոր ծառայությունները')||
-  label.startsWith('←')||
-  label==='ետ'||
-  label==='back';
- if(!isBackControl)return;
+ const label=((control.getAttribute('aria-label')||'')+' '+(control.textContent||''))
+  .replaceAll('\\n',' ').replaceAll('\\t',' ').trim().toLocaleLowerCase('hy-AM');
+ const isReturnControl=control.id==='guestBookingBack'||label.includes('վերադառնալ');
+ if(!isReturnControl)return;
  event.preventDefault();
  event.stopImmediatePropagation();
- // Close and hide the booking overlay before returning home so it cannot remain visible.
+
+ // Always hide the on-demand booking overlay before navigating away.
  const bookingOverlay=document.getElementById('order-service');
  document.body.classList.remove('guest-booking-open');
  if(bookingOverlay){
@@ -26,8 +21,16 @@ document.addEventListener('click',event=>{
   bookingOverlay.setAttribute('aria-hidden','true');
   bookingOverlay.style.setProperty('display','none','important');
  }
- const url=new URL('/',window.location.origin);
- window.location.replace(url.href);
+
+ let hasSameSitePreviousPage=false;
+ try{
+  hasSameSitePreviousPage=!!document.referrer&&new URL(document.referrer).origin===window.location.origin&&history.length>1;
+ }catch(_error){}
+ if(hasSameSitePreviousPage){
+  history.back();
+ }else{
+  window.location.assign('/');
+ }
 },true);
 const authPanel = $('#authPanel'), appPanel = $('#appPanel'), authForm = $('#authForm');
 let mode = 'login', token = localStorage.getItem('stap_token') || '', currentUser = null;
