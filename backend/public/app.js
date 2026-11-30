@@ -1483,7 +1483,14 @@ window.addEventListener('popstate',event=>{
  if(guestBookingHistoryStep===2){setGuestBookingStep('services');guestBookingHistoryStep=1;return;}
  guestBookingHistoryStep=0;guestBookingSection.hidden=true;document.body.classList.remove('guest-booking-open');
 });
-guestFormBackToServices?.addEventListener('click',()=>{if(guestBookingHistoryStep===2){history.back();return;}setGuestBookingStep('services')});
+function returnToGuestServices(){
+ if(!guestBookingSection)return;
+ setGuestBookingStep('services');guestBookingHistoryStep=1;
+ const url=new URL(location.href);url.searchParams.set('order','services');
+ history.replaceState({stapGuestOrder:'services'},'',url.pathname+url.search+url.hash);
+ guestBookingSection.scrollTop=0;document.querySelector('.guest-order-page-content')?.scrollTo({top:0,behavior:'smooth'});
+}
+guestFormBackToServices?.addEventListener('click',returnToGuestServices);
 if(guestOrderForm){
  const districtOptions='<option value="">Ընտրեք շրջանը</option>'+YEREVAN_DISTRICTS.map(d=>'<option value="'+esc(d)+'">'+esc(d)+'</option>').join('');
  ['pickupDistrict','destinationDistrict'].forEach(name=>{const field=guestOrderForm.elements[name];if(field)field.innerHTML=districtOptions});
@@ -1561,6 +1568,15 @@ if(guestOrderForm){
  const guestDocumentsAccepted=$('#guestDocumentsAccepted');
  const guestDocumentsConfirm=$('#guestDocumentsConfirm');
  const guestDocumentsCancel=$('#guestDocumentsCancel');
+ const guestTermsAccepted=$('#guestTermsAccepted');
+ const guestTermsAcceptButton=$('#guestTermsAcceptButton');
+ guestTermsAcceptButton?.addEventListener('click',()=>{
+  const accepted=guestTermsAccepted?.value!=='true';
+  if(guestTermsAccepted)guestTermsAccepted.value=accepted?'true':'';
+  guestTermsAcceptButton.classList.toggle('is-accepted',accepted);
+  guestTermsAcceptButton.setAttribute('aria-pressed',accepted?'true':'false');
+  guestTermsAcceptButton.textContent=accepted?'ԸՆԴՈՒՆՎԱԾ Է ✓':'ԸՆԴՈՒՆՈՒՄ ԵՄ';
+ });
  function closeGuestDocumentsNotice(){if(guestDocumentsModal)guestDocumentsModal.hidden=true;}
  guestDocumentsCancel?.addEventListener('click',closeGuestDocumentsNotice);
  guestDocumentsModal?.addEventListener('click',event=>{if(event.target===guestDocumentsModal)closeGuestDocumentsNotice()});
@@ -1570,6 +1586,10 @@ if(guestOrderForm){
  });
  guestOrderForm.addEventListener('submit',async event=>{
   event.preventDefault();const button=guestOrderForm.querySelector('button[type=submit]');if(!guestSelectedService)return;
+  if(guestTermsAccepted?.value!=='true'){
+   message('#guestOrderMessage','Պատվերը շարունակելու համար սեղմեք «ԸՆԴՈՒՆՈՒՄ ԵՄ» և ընդունեք օգտագործման պայմաններն ու գաղտնիության քաղաքականությունը։',true);
+   guestTermsAcceptButton?.focus();return;
+  }
   if(guestSelectedService.id==='stap-driver'&&!guestDocumentsConfirmed){
    if(guestDocumentsAccepted)guestDocumentsAccepted.checked=false;
    if(guestDocumentsModal)guestDocumentsModal.hidden=false;
