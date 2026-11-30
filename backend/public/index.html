@@ -69,10 +69,17 @@
    <form id="guestOrderForm" class="guest-order-form" hidden>
     <button type="button" id="guestFormBackToServices" class="guest-form-back">← Բոլոր ծառայությունները</button>
     <div class="guest-order-kicker">ԱՆՀԱՏԱԿԱՆ ՊԱՏՎԵՐ</div><h2 id="guestSelectedServiceTitle">Ամրագրում</h2>
-    <div class="guest-order-fields">
-     <label>Ձեր անունը<input name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Անուն Ազգանուն"></label>
-     <label>Ձեր հեռախոսահամարը<input name="phone" type="tel" required minlength="7" maxlength="30" autocomplete="tel" placeholder="+374 ..."></label>
+    <div class="guest-booking-timing" id="guestBookingTiming">
+     <span class="guest-choice-label">ՊԱՏՎԵՐԻ ԺԱՄԱՆԱԿԸ</span>
+     <div class="guest-booking-timing-buttons" role="group" aria-label="Պատվերի ժամանակը">
+      <button type="button" class="guest-booking-time-button is-selected" data-schedule-type="NOW" aria-pressed="true">ՀԻՄԱ</button>
+      <button type="button" class="guest-booking-time-button" data-schedule-type="URGENT" aria-pressed="false">ՇՏԱՊ</button>
+      <button type="button" class="guest-booking-time-button" data-schedule-type="SCHEDULED" aria-pressed="false">ՆԱԽՆԱԿԱՆ</button>
+     </div>
+     <label id="guestScheduledAtWrap" class="guest-scheduled-at" hidden>Ընտրեք օրը և ժամը<input type="datetime-local" name="scheduledAt" id="guestScheduledAt"></label>
     </div>
+    <div class="guest-order-fields guest-customer-name-row"><label>Անուն Ազգանուն<input name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Անուն Ազգանուն"></label></div>
+    <div class="guest-order-fields guest-customer-phone-row"><label>Ձեր հեռախոսահամարը<input name="phone" type="tel" required minlength="7" maxlength="30" autocomplete="tel" placeholder="+374 ..."></label></div>
     <select name="serviceId" id="guestServiceSelect" required hidden aria-hidden="true"><option value="">Ընտրեք ծառայությունը</option></select>
     <fieldset id="guestStapFields" class="guest-order-fieldset">
      <h3>ՍԹԱՓ ՎԱՐՈՐԴ</h3>
@@ -83,7 +90,6 @@
       <div class="guest-choice-group" role="group" aria-label="Մեքենայի վառելիքի տեսակ"><span class="guest-choice-label">Մեքենայի վառելիք / տեսակ</span><input type="hidden" name="vehicleFuelType" value="PETROL"><div class="guest-choice-buttons"><button type="button" class="guest-choice-button is-selected" data-choice-name="vehicleFuelType" data-choice-value="PETROL" aria-pressed="true">Բենզին</button><button type="button" class="guest-choice-button" data-choice-name="vehicleFuelType" data-choice-value="HYBRID" aria-pressed="false">Հիբրիդ</button><button type="button" class="guest-choice-button" data-choice-name="vehicleFuelType" data-choice-value="ELECTRIC" aria-pressed="false">Էլեկտրական</button></div></div>
       <label>Ուղևորների քանակ<select name="passengerCount" required><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 և ավելի</option></select></label>
      </div>
-     <label class="guest-urgent-option"><input name="isUrgent" type="checkbox"> <span><b>ՇՏԱՊ</b><small>Ավելացվում է 5,000 ֏</small></span></label>
      <div class="guest-order-fields"><label>Մեկնարկի լրացուցիչ մանրամասներ<input name="pickupNote" maxlength="500" placeholder="Փողոց, շենք, մուտք (ըստ ցանկության)"></label><label>Նշանակման լրացուցիչ մանրամասներ<input name="destinationNote" maxlength="500" placeholder="Փողոց, շենք, մուտք (ըստ ցանկության)"></label></div>
      <label>Լրացուցիչ նշում<textarea name="note" maxlength="1000" rows="3" placeholder="Լրացուցիչ տեղեկություն (ըստ ցանկության)"></textarea></label>
     </fieldset>
