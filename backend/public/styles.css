@@ -6673,3 +6673,21 @@ body.admin-user-mode #dashboard.admin-light :is(.admin-main-nav button.active,.a
     max-height:35dvh!important;
   }
 }
+
+/* Make the vehicle photo-verification window taller and easier to use. */
+body:has(#driverVehicleForm) #driverVehicleForm{
+  width:min(1120px,97vw)!important;
+  height:76vh!important;
+  min-height:70vh!important;
+  max-height:82vh!important;
+  padding:16px!important;
+}
+@media(max-width:600px){
+  body:has(#driverVehicleForm) #driverVehicleForm{
+    width:calc(100vw - 10px)!important;
+    height:76dvh!important;
+    min-height:70dvh!important;
+    max-height:82dvh!important;
+    padding:14px!important;
+  }
+}
