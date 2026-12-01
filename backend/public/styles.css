@@ -4632,6 +4632,8 @@ body.customer-user-mode #customerBookingWizard .customer-luxury-group select{
 .driver-rating-tier.rating-silver{color:#c8d0d8;background:rgba(200,208,216,.1)}
 .driver-rating-tier.rating-bronze{color:#c98b55;background:rgba(201,139,85,.12)}
 .driver-rating-tier.rating-red{color:#ff6666;background:rgba(255,70,70,.1)}
+.driver-verified-check{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;flex:0 0 23px;border-radius:50%;background:#168b45;border:1px solid #39d477;color:#fff;font:900 16px/1 Manrope,sans-serif;box-shadow:0 0 10px rgba(39,190,94,.28)}
+body.driver-portal-mode .driver-verified-pill{display:none!important}
 .customer-order-visible-total{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin:12px 0 10px;padding:15px 18px;border:1px solid rgba(231,190,104,.85);border-radius:14px;background:linear-gradient(110deg,rgba(231,190,104,.17),rgba(12,12,12,.98));box-sizing:border-box}
 .customer-order-visible-total span{color:#f2d28d;font-size:14px;font-weight:850}
 .customer-order-visible-total strong{color:#ffe0a0;font-size:clamp(19px,3.5vw,25px);font-weight:950;white-space:nowrap}
