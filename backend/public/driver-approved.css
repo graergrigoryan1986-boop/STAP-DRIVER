@@ -400,3 +400,36 @@ body.driver-user-mode #appPanel #logout{
   padding:3px 8px!important;margin:0!important;font-size:8px!important;line-height:1!important;
   border-radius:6px!important;white-space:nowrap!important;
 }
+
+/* Driver bottom navigation: only income and order history */
+body.driver-portal-mode #dashboard .driver-bottom-dock,
+body.driver-user-mode #dashboard .driver-bottom-dock{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;
+  width:min(100%,420px)!important;
+  margin:14px auto 10px!important;
+}
+body.driver-portal-mode #dashboard .driver-bottom-dock button,
+body.driver-user-mode #dashboard .driver-bottom-dock button{
+  min-height:42px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;padding:7px 10px!important;
+}
+body.driver-portal-mode #dashboard .driver-bottom-dock button b,
+body.driver-user-mode #dashboard .driver-bottom-dock button b{font-size:15px!important}
+body.driver-portal-mode #dashboard .driver-bottom-dock button span,
+body.driver-user-mode #dashboard .driver-bottom-dock button span{font-size:10px!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-stats article button,
+body.driver-user-mode #dashboard .driver-profile-summary-stats article button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:19px!important;padding:2px 7px!important;margin-top:3px!important;
+  font-size:8px!important;border-radius:5px!important;
+}
+body.driver-portal-mode #dashboard .driver-compact-panel .driver-panel-title,
+body.driver-user-mode #dashboard .driver-compact-panel .driver-panel-title{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+}
+body.driver-portal-mode #dashboard .driver-compact-panel [data-driver-close],
+body.driver-user-mode #dashboard .driver-compact-panel [data-driver-close]{
+  flex:0 0 auto!important;min-height:27px!important;padding:4px 9px!important;font-size:9px!important;
+}
