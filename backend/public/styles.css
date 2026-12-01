@@ -6227,3 +6227,14 @@ body.driver-portal-mode #dashboard .driver-selfie-check h3{color:#e8c77f;font-si
 body.driver-portal-mode #dashboard .driver-selfie-check p{color:#d6cbb7;font-size:12px;line-height:1.5}
 
 body.driver-portal-mode .driver-availability-actions button.active.offline{background:#3b3426!important;border-color:#c5a45f!important;color:#f2d99d!important;box-shadow:0 0 0 1px rgba(197,164,95,.18)!important}
+
+body.driver-user-mode #dashboard .driver-availability-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+body.driver-user-mode #dashboard .driver-availability-actions .driver-delivery-inline{
+ min-height:38px;padding:8px 11px;border:1px solid rgba(216,179,108,.65);border-radius:10px;
+ background:linear-gradient(135deg,#24211b,#151719);color:#f0d69e;font-size:11px;font-weight:900;white-space:nowrap
+}
+body.driver-user-mode #dashboard .driver-availability-actions .driver-delivery-inline.active{background:linear-gradient(135deg,#174d38,#102a21);border-color:#3bbd7b;color:#d8ffe8}
+body.driver-user-mode #dashboard .driver-availability-actions button.active.offline{background:#3b3426!important;border-color:#c5a45f!important;color:#f2d99d!important}
+body.driver-user-mode #dashboard .driver-selfie-check{margin:12px 0;padding:15px;border:1px solid rgba(216,179,108,.65);border-radius:14px;background:linear-gradient(145deg,#171a1c,#0d1011);color:#f1e5cd}
+body.driver-user-mode #dashboard .driver-selfie-check h3{color:#e8c77f;font-size:14px}
+body.driver-user-mode #dashboard .driver-selfie-check p{color:#d6cbb7;font-size:12px;line-height:1.5}
