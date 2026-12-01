@@ -610,7 +610,7 @@ root.querySelectorAll('[data-rating-list]').forEach(b=>b.onclick=async()=>{try{c
 }
 function bindCameraCaptureForm(form,fieldNames){
  const captured={};let activeStream=null;
- const stopCamera=()=>{if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null}};
+ const stopCamera=()=>{if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null}form.querySelectorAll('.camera-live-active video').forEach(video=>{video.pause?.();video.srcObject=null;video.hidden=true})};
  form.querySelectorAll('[data-camera-field]').forEach(tile=>{
   const name=tile.dataset.cameraField,video=tile.querySelector('video'),preview=tile.querySelector('img'),status=tile.querySelector('.camera-capture-status');
   const start=tile.querySelector('[data-camera-start]'),take=tile.querySelector('[data-camera-take]'),retake=tile.querySelector('[data-camera-retake]');
@@ -619,20 +619,31 @@ function bindCameraCaptureForm(form,fieldNames){
    stopCamera();
    form.querySelectorAll('.camera-focus-active').forEach(active=>active.classList.remove('camera-focus-active'));
    tile.classList.add('camera-focus-active','camera-live-active');tile.classList.remove('camera-photo-captured');status.textContent='Բացվում է տեսախցիկը…';start.disabled=true;
+   let timeoutId=null,request=null;
    try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Այս սարքի դիտարկիչը չի տրամադրում ուղիղ տեսախցիկ։ Բացեք հավելվածը HTTPS կապով կամ թարմացրեք այն։');
-    activeStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:selfie?'user':'environment'},width:{ideal:1600},height:{ideal:1200}}});
-    video.srcObject=activeStream;video.hidden=false;preview.hidden=true;take.hidden=false;retake.hidden=true;status.textContent='Տեսախցիկը միացված է․ դիրքավորեք և նկարեք։';
-    await video.play();
-   }catch(error){stopCamera();tile.classList.remove('camera-live-active','camera-focus-active');status.textContent=error.message||'Տեսախցիկը բացել չհաջողվեց։';start.disabled=false}
+    request=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:selfie?'user':'environment'},width:{ideal:1280},height:{ideal:960}}});
+    activeStream=await Promise.race([request,new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Տեսախցիկի թույլտվության պատասխանը ուշացավ։ Փակեք տեսախցիկի հարցումը և կրկին փորձեք։')),15000)})]);
+    if(timeoutId)clearTimeout(timeoutId);timeoutId=null;
+    video.srcObject=activeStream;video.hidden=false;preview.hidden=true;take.hidden=false;retake.hidden=true;
+    await Promise.race([video.play(),new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Տեսախցիկի պատկերը չբացվեց։ Փորձեք կրկին։')),7000)})]);
+    if(timeoutId)clearTimeout(timeoutId);timeoutId=null;status.textContent='Տեսախցիկը միացված է․ դիրքավորեք և նկարեք։';
+   }catch(error){
+    if(timeoutId)clearTimeout(timeoutId);
+    if(request)request.then(lateStream=>lateStream.getTracks().forEach(track=>track.stop())).catch(()=>{});
+    stopCamera();tile.classList.remove('camera-live-active','camera-focus-active');video.hidden=true;take.hidden=true;start.disabled=false;
+    status.textContent=error.message||'Տեսախցիկը բացել չհաջողվեց։';
+   }
   });
   take.addEventListener('click',()=>{
    if(!video.videoWidth||!video.videoHeight){status.textContent='Սպասեք՝ տեսախցիկի պատկերը պատրաստվի։';return}
-   const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-   canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
-   captured[name]=canvas.toDataURL('image/jpeg',.86);tile.classList.remove('camera-live-active');tile.classList.add('camera-photo-captured');preview.src=captured[name];preview.hidden=false;video.hidden=true;take.hidden=true;retake.hidden=false;start.hidden=true;status.textContent='✓ Նկարը պատրաստ է․ կարող եք դիտել կամ կրկին նկարել։';stopCamera();
+   const scale=Math.min(1,1280/Math.max(video.videoWidth,video.videoHeight)),width=Math.round(video.videoWidth*scale),height=Math.round(video.videoHeight*scale);
+   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+   const context=canvas.getContext('2d',{alpha:false});if(!context){status.textContent='Լուսանկարը մշակել չհաջողվեց։ Կրկին փորձեք։';return}
+   context.drawImage(video,0,0,width,height);
+   captured[name]=canvas.toDataURL('image/jpeg',.76);tile.classList.remove('camera-live-active');tile.classList.add('camera-photo-captured');preview.src=captured[name];preview.hidden=false;video.hidden=true;take.hidden=true;retake.hidden=false;start.hidden=true;status.textContent='✓ Նկարը պատրաստ է․ կարող եք դիտել կամ կրկին նկարել։';stopCamera();
   });
-  retake.addEventListener('click',()=>{delete captured[name];tile.classList.remove('camera-photo-captured','camera-live-active');preview.removeAttribute('src');preview.hidden=true;retake.hidden=true;start.hidden=false;start.disabled=false;status.textContent='Լուսանկարը դեռ արված չէ։'});
+  retake.addEventListener('click',()=>{delete captured[name];tile.classList.remove('camera-photo-captured','camera-live-active','camera-focus-active');preview.removeAttribute('src');preview.hidden=true;retake.hidden=true;start.hidden=false;start.disabled=false;take.hidden=true;status.textContent='Լուսանկարը դեռ արված չէ։'});
  });
  form.addEventListener('submit',event=>{for(const name of fieldNames){if(!captured[name]){event.preventDefault();const tile=form.querySelector('[data-camera-field="'+name+'"]');tile?.scrollIntoView({behavior:'smooth',block:'center'});tile?.querySelector('.camera-capture-status')?.replaceChildren(document.createTextNode('⚠ Այս նկարը պարտադիր է․ բացեք տեսախցիկը և նկարեք։'));return}}});
  return {getPayload:()=>Object.fromEntries(fieldNames.map(name=>[name,captured[name]])),stop:stopCamera};
