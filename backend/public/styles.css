@@ -5746,3 +5746,103 @@ body.driver-portal-mode #account .booking-layout{
 }
 body.driver-portal-mode #authPanel{display:block!important}
 body.driver-portal-mode #appPanel{display:block}
+
+
+/* STAP DRIVER approved premium black-and-gold driver workspace */
+body.driver-portal-mode #dashboard{
+  --driver-gold:#d8b36c;
+  --driver-gold-light:#f2d69b;
+  color:#f7f1e6;
+  padding-bottom:92px;
+}
+body.driver-portal-mode .driver-profile-summary,
+body.driver-portal-mode .driver-compact-section,
+body.driver-portal-mode .driver-compact-panel,
+body.driver-portal-mode .driver-pending-compact,
+body.driver-portal-mode .driver-order-card,
+body.driver-portal-mode .driver-vehicle-panel{
+  background:linear-gradient(150deg,#171719 0%,#090a0c 100%);
+  border:1px solid rgba(216,179,108,.48);
+  border-radius:16px;
+  box-shadow:0 12px 28px rgba(0,0,0,.28);
+}
+body.driver-portal-mode .driver-profile-summary-heading span,
+body.driver-portal-mode .driver-compact-section h3,
+body.driver-portal-mode .driver-panel-title h3{
+  color:var(--driver-gold-light);
+}
+body.driver-portal-mode .driver-profile-summary-stats article{
+  background:#111214;
+  border-color:rgba(216,179,108,.35);
+  border-radius:13px;
+}
+body.driver-portal-mode .driver-profile-summary-stats strong,
+body.driver-portal-mode .driver-order-number{
+  color:#f4d69b;
+}
+body.driver-portal-mode .driver-order-card{
+  padding:15px;
+  background:linear-gradient(145deg,#1b1b1d,#090a0c);
+}
+body.driver-portal-mode .driver-compact-panel{
+  padding:15px;
+  background:#101113;
+}
+body.driver-portal-mode .driver-compact-panel .ledger-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:13px 10px;
+  border-bottom:1px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.025);
+  border-radius:10px;
+}
+body.driver-portal-mode .driver-compact-panel .ledger-row>div{min-width:0}
+body.driver-portal-mode .driver-compact-panel .ledger-row>div strong{color:#f4ead7}
+body.driver-portal-mode .driver-compact-panel .ledger-row>div small{display:block;color:#aaa;font-size:11px}
+body.driver-portal-mode .driver-bottom-dock{
+  background:rgba(8,9,11,.97);
+  border:1px solid rgba(216,179,108,.65);
+  border-radius:17px;
+  box-shadow:0 10px 32px rgba(0,0,0,.55);
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+body.driver-portal-mode .driver-bottom-dock button{
+  min-height:56px;
+  border:1px solid transparent;
+  background:transparent;
+  color:#d8d8d8;
+  border-radius:11px;
+}
+body.driver-portal-mode .driver-bottom-dock button b{
+  font-size:19px;
+  color:#c7c7c7;
+}
+body.driver-portal-mode .driver-bottom-dock button span{
+  font-size:9px;
+  color:#e0e0e0;
+}
+body.driver-portal-mode .driver-bottom-dock button.active{
+  background:rgba(216,179,108,.13);
+  border-color:rgba(216,179,108,.48);
+}
+body.driver-portal-mode .driver-bottom-dock button.active b,
+body.driver-portal-mode .driver-bottom-dock button.active span{
+  color:#f1ca7e;
+}
+body.driver-portal-mode .driver-pending-toggle{
+  background:linear-gradient(120deg,#d9b36d,#b8873d);
+  color:#090a0c;
+  border-radius:12px;
+}
+body.driver-portal-mode .driver-pending-toggle small{color:#282016}
+body.driver-portal-mode .driver-order-card .action,
+body.driver-portal-mode .driver-compact-panel .action{
+  border-radius:10px;
+}
+@media(max-width:420px){
+ body.driver-portal-mode .driver-bottom-dock{width:calc(100% - 12px);gap:2px;padding:5px}
+ body.driver-portal-mode .driver-bottom-dock button{min-height:52px;padding:5px 1px}
+ body.driver-portal-mode .driver-bottom-dock button span{font-size:8px}
+}
