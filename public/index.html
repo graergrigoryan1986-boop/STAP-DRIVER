@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta http-equiv="refresh" content="0;url=https://stap-driver-api.onrender.com/">
   <title>STAP DRIVER</title>
   <script>
     (function () {
-      var target = "https://stap-driver-api.onrender.com/" + window.location.search + window.location.hash;
+      // Preserve the requested portal path and role query when forwarding to the API.
+      // In particular, /driver must remain /driver instead of silently becoming the customer home page.
+      var target = "https://stap-driver-api.onrender.com" + (window.location.pathname || "/") + window.location.search + window.location.hash;
       window.location.replace(target);
     })();
   </script>
 </head>
 <body style="margin:0;background:#090a0c;color:#e3c994;font:16px Arial,sans-serif;display:grid;min-height:100vh;place-items:center">
   <p>STAP DRIVER-ը բացվում է։ Խնդրում ենք սպասել…</p>
-  <p><a href="https://stap-driver-api.onrender.com/" style="color:#e3c994">Բացել STAP DRIVER-ը</a></p>
+  <p><a href="https://stap-driver-api.onrender.com/">Բացել STAP DRIVER-ը</a></p>
 </body>
 </html>
