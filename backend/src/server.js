@@ -964,7 +964,7 @@ app.get('/api/drivers/availability', auth, only('DRIVER'), asyncRoute(async(req,
   const availableAt=user.driverOnlineAvailableAt?new Date(user.driverOnlineAvailableAt):null;
   const cooldownSeconds=availableAt?Math.max(0,Math.ceil((availableAt.getTime()-Date.now())/1000)):0;
   res.json({status:lock.locked?'BUSY':user.driverAvailability||'OFFLINE',availableAt:availableAt?.toISOString()||null,cooldownSeconds,selfieVerificationRequired:lock.selfie.required,selfieVerificationStatus:lock.selfie.status,selfieVerificationDueAt:lock.selfie.dueAt?.toISOString()||null,periodicVerificationRequired:lock.periodic.required,periodicVerificationStatus:lock.periodic.status,periodicVerificationDueAt:lock.periodic.dueAt?.toISOString()||null,photoVerificationLocked:lock.locked});
-})));
+}));
 app.patch('/api/drivers/availability', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req,res) => {
   const requestedStatus=z.object({status:z.enum(['ONLINE','BUSY','OFFLINE'])}).parse(req.body).status;
   const lock=driverPhotoVerificationLock(req.user);
