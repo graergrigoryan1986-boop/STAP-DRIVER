@@ -164,3 +164,23 @@ body.driver-portal-mode #dashboard .driver-open-orders-list>*,body.driver-user-m
  body.driver-portal-mode #dashboard .driver-profile-summary-stats strong,body.driver-user-mode #dashboard .driver-profile-summary-stats strong{font-size:7px!important}
  body.driver-portal-mode #dashboard .driver-bottom-dock button span,body.driver-user-mode #dashboard .driver-bottom-dock button span{font-size:4.5px!important}
 }
+
+/* Compact driver account header, logout control and online/busy work status */
+body.driver-user-mode #appPanel .account-head{padding:4px 7px!important;margin:0 0 5px!important;min-height:0!important;border-bottom:1px solid rgba(200,166,107,.14)!important}
+body.driver-user-mode #appPanel .account-head .eyebrow{font-size:7px!important;line-height:1.1!important;margin:0 0 2px!important;letter-spacing:1px!important}
+body.driver-user-mode #appPanel .account-head .welcome-line{gap:5px!important;align-items:center!important}
+body.driver-user-mode #appPanel .account-head .welcome-avatar{width:22px!important;height:22px!important;flex:0 0 22px!important}
+body.driver-user-mode #appPanel .account-head #welcome{font-size:11px!important;line-height:1.1!important;margin:0!important}
+body.driver-user-mode #appPanel .account-head #accountMeta{font-size:6px!important;line-height:1.2!important;margin:2px 0 0!important}
+body.driver-user-mode #appPanel .logout-bottom{margin:3px 0 0!important;padding:3px 0 0!important;border-top:1px solid rgba(200,166,107,.12)!important}
+body.driver-user-mode #appPanel .logout-bottom button{width:auto!important;min-height:20px!important;height:20px!important;padding:2px 8px!important;font-size:7px!important;line-height:1!important;border-radius:5px!important}
+.driver-availability-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 8px;margin:5px 0 8px;border:1px solid rgba(200,166,107,.2);border-radius:8px;background:rgba(200,166,107,.035)}
+.driver-availability-label{font-size:7px;font-weight:800;letter-spacing:.7px;color:#c8a66b;white-space:nowrap}
+.driver-availability-actions{display:flex;gap:4px;flex:1;min-width:0}
+.driver-availability-actions button{flex:1;min-width:0;min-height:24px;padding:4px 6px;border:1px solid rgba(200,166,107,.28);border-radius:5px;background:#101216;color:#d8c49d;font-size:7px;font-weight:800;white-space:nowrap}
+.driver-availability-actions button.active.online{background:rgba(72,160,104,.16);border-color:#55b77b;color:#8de0a9}
+.driver-availability-actions button.active.busy{background:rgba(204,146,48,.16);border-color:#d39a3e;color:#f1c36f}
+.driver-availability-actions button.active.offline{background:rgba(140,140,140,.12);border-color:#777;color:#c5c5c5}
+.driver-availability-bar>small{width:100%;font-size:6px;line-height:1.25;color:#9e9688}
+.driver-availability-actions button:disabled{opacity:.45}
+@media(max-width:380px){.driver-availability-bar{gap:4px;padding:5px}.driver-availability-label{width:100%}.driver-availability-actions button{font-size:6px;padding:4px 3px}}
