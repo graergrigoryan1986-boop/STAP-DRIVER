@@ -614,7 +614,7 @@ root.querySelectorAll('[data-rating-list]').forEach(b=>b.onclick=async()=>{try{c
 function bindCameraCaptureForm(form,fieldNames){
  const captured={};let activeStream=null;
  const sideNames=['front','back','left','right'];
- const sequential=sideNames.every(name=>fieldNames.includes(name))||fieldNames.length===1;
+ const sequential=true;
  const orderedNames=sideNames.every(name=>fieldNames.includes(name))?[...sideNames,...fieldNames.filter(name=>!sideNames.includes(name))]:fieldNames.slice();
  const tiles=Array.from(form.querySelectorAll('[data-camera-field]'));
  let stepIndex=0;
@@ -639,7 +639,7 @@ function bindCameraCaptureForm(form,fieldNames){
   const start=tile.querySelector('[data-camera-start]'),take=tile.querySelector('[data-camera-take]'),retake=tile.querySelector('[data-camera-retake]');
   const selfie=name==='selfie';
   if(sequential){
-   tile.querySelector('>strong')?.setAttribute('hidden','');
+   tile.querySelector(':scope > strong')?.setAttribute('hidden','');
    let guide=tile.querySelector('.camera-example-guide');
    if(!guide){guide=document.createElement('div');guide.className='camera-example-guide';guide.innerHTML=guideMarkup(name);tile.insertBefore(guide,status);}
    start.textContent='ՍՖՈՏԱԳՐԱՖԵԼ';take.textContent='ՍՖՈՏԱԳՐԱՖԵԼ';retake.textContent='ՎԵՐԱՆԿԱՐԵԼ';
