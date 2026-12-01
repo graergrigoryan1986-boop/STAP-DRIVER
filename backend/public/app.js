@@ -165,7 +165,7 @@ function connectRealtime(){
   realtimeSocket.on('order:eta-updated',()=>refresh());
   realtimeSocket.on('driver:verification-required',async data=>{const docsRequired=Boolean(data?.documents);showLiveNotification({title:'Ադմինը պահանջել է նոր լուսանկարներ',message:docsRequired?'Բացվել է անձնական և վարորդական փաստաթղթերի լուսանկարահանման բաժինը։ Խնդրում ենք լուսանկարել և ուղարկել բոլոր 5 նկարները։':data?.manual?'Խնդրում ենք ուղարկել մեքենայի 4 նոր արտաքին լուսանկարները։ Մինչև հաստատումը պատվերները հասանելի չեն։':'Վարորդական ստուգման համար անհրաժեշտ է լրացուցիչ գործողություն։'});if(docsRequired&&currentUser?.role==='DRIVER'){try{await showApp();setDriverScreen('profile');const form=document.querySelector('#driverDocsForm');const details=form?.closest('details');if(details)details.open=true;form?.scrollIntoView({behavior:'smooth',block:'center'});}catch(error){console.warn('Could not open required driver document form:',error.message)}}else refresh()});
   realtimeSocket.on('driver:account-updated',()=>refresh());
-  realtimeSocket.on('order:new',data=>{if(currentUser?.role==='DRIVER'&&currentUser?.driverAvailability==='ONLINE')announceOrderStatus({...data,status:'OPEN',message:'Նոր պատվեր է հասանելի։'});refresh()});
+  realtimeSocket.on('order:new',data=>{if(currentUser?.role==='DRIVER'&&currentUser?.driverAvailability==='ONLINE'){announceOrderStatus({...data,status:'OPEN',message:'Նոր պատվեր է հասանելի։'});pollDriverOpenOrders()}refresh()});
   realtimeSocket.on('notification:new',data=>{showLiveNotification(data);refresh();if(currentUser?.role==='ADMIN'&&['VEHICLE_PHOTO_REVIEW','PROFILE_PHOTO_REVIEW','PERIODIC_VEHICLE_REVIEW','DRIVER_DOCUMENTS_REVIEW','DRIVER_SELFIE_REVIEW'].includes(data?.type))refreshAdminPhotoReviewNotifications()});
   ['order:cancelled','order:accepted','order:fare-updated','order:completed','site-content:updated'].forEach(eventName=>realtimeSocket.on(eventName,refresh));
   realtimeSocket.on('connect',()=>{if(currentUser?.role==='CUSTOMER'&&activeCustomerTrackingOrderId)realtimeSocket.emit('order:subscribe',activeCustomerTrackingOrderId)});
@@ -1426,6 +1426,30 @@ function unlockDriverAlertAudio(){try{const AudioCtx=window.AudioContext||window
 document.addEventListener('pointerdown',unlockDriverAlertAudio,{passive:true});
 document.addEventListener('keydown',unlockDriverAlertAudio);
 function playSoftDriverOrderChime(){try{const ctx=driverAlertAudioContext;if(!ctx||ctx.state!=='running')return;const now=ctx.currentTime;[[740,0],[988,.16]].forEach(([frequency,delay])=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency,now+delay);gain.gain.setValueAtTime(.0001,now+delay);gain.gain.exponentialRampToValueAtTime(.026,now+delay+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+delay+.24);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+delay);osc.stop(now+delay+.26)})}catch(_){}}
+let driverOpenOrdersPollInFlight=false;
+async function pollDriverOpenOrders(){
+ if(driverOpenOrdersPollInFlight||currentUser?.role!=='DRIVER'||document.hidden)return;
+ const root=document.getElementById('openOrders');if(!root)return;
+ driverOpenOrdersPollInFlight=true;
+ try{
+  const data=await api('/api/orders/open');
+  const orders=sortOpenOrders(data.orders||[]);
+  const nextIds=new Set(orders.map(order=>order.id));
+  if(knownDriverOpenOrderIds!==null){
+   const newlyAvailable=orders.filter(order=>!knownDriverOpenOrderIds.has(order.id));
+   if(newlyAvailable.length)notifyDriverOfNewOrders(newlyAvailable);
+  }
+  knownDriverOpenOrderIds=nextIds;
+  renderOrders(root,orders,'open');
+  const count=document.getElementById('openOrderCount');
+  if(count)count.textContent=String(data.availabilityStatus==='BUSY'?(data.openOrderCount||0):orders.length);
+  const status=document.querySelector('.driver-availability-bar small');
+  if(status&&data.message)status.textContent=data.message;
+ }catch(error){
+  const status=document.querySelector('.driver-availability-bar small');
+  if(status)status.textContent='Պատվերների ցանկի թարմացումը ժամանակավորապես անհասանելի է։ Կրկին փորձ է արվում։';
+ }finally{driverOpenOrdersPollInFlight=false}
+}
 function notifyDriverOfNewOrders(orders){if(!orders.length)return;const toast=document.getElementById('driverNewOrderAlert')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'driverNewOrderAlert'}));toast.className='driver-new-order-alert';toast.innerHTML='<strong>ՆՈՐ ՊԱՏՎԵՐ</strong><span>'+(orders.length===1?'Ձեզ հասանելի է նոր պատվեր։':orders.length+' նոր պատվեր հասանելի է։')+'</span><small>Բացեք պատվերների բաժինը՝ մանրամասները տեսնելու համար</small>';toast.classList.add('visible');clearTimeout(driverAlertToastTimer);driverAlertToastTimer=setTimeout(()=>toast.classList.remove('visible'),15000);if(driverAlertSoundTimer)clearInterval(driverAlertSoundTimer);playSoftDriverOrderChime();let elapsed=0;driverAlertSoundTimer=setInterval(()=>{elapsed+=1000;if(elapsed>=15000){clearInterval(driverAlertSoundTimer);driverAlertSoundTimer=null;return}playSoftDriverOrderChime()},1000)}
 function vehicleInspectionMarkup(order,mode){
  const id=esc(order.id);
@@ -1539,6 +1563,7 @@ function renderOrders(root,orders,kind){
  root.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{if(confirm('Չեղարկե՞լ այս պատվերը։'))orderAction(b,'/api/orders/'+b.dataset.cancel+'/cancel')});
 }
 async function orderAction(button,url,body={}){const originalText=button?.textContent||'';try{if(button){button.disabled=true;if(url.endsWith('/accept'))button.textContent='Ընդունվում է…';else if(url.endsWith('/skip'))button.textContent='Մերժվում է…';else if(url.endsWith('/cancel'))button.textContent='Չեղարկվում է…'}const result=await api(url,{method:'POST',body:JSON.stringify(body)});if(currentUser.role==='DRIVER'&&Number.isInteger(result.balanceAmd))currentUser.balanceAmd=result.balanceAmd;message('#appMessage',result.commissionAmd>0?'Պատվերն ընդունվեց։ Միջնորդավճարը գանձվեց հաշվեկշռից։':result.message||'Պատվերի կարգավիճակը թարմացվեց։');if(currentUser.role==='DRIVER')await driverView();else await customerView()}catch(e){if(button){button.disabled=false;button.textContent=originalText}message('#appMessage',e.message||'Գործողությունը չհաջողվեց։ Կրկին փորձեք։',true)}}
+setInterval(()=>{if(currentUser?.role==='DRIVER')pollDriverOpenOrders()},7000);
 setInterval(async()=>{if(!currentUser||document.hidden)return;try{if(currentUser.role==='ADMIN'&&$('[data-admin-online-count]')){const presence=await api('/api/admin/drivers'),drivers=presence.drivers||[],online=drivers.filter(x=>x.driverAvailability==='ONLINE').length,busy=drivers.filter(x=>x.driverAvailability==='BUSY').length;const a=$('[data-admin-online-count]'),b=$('[data-admin-busy-count]'),c=$('[data-admin-offline-count]');if(a)a.textContent=online;if(b)b.textContent=busy;if(c)c.textContent=Math.max(0,drivers.length-online-busy)}}catch(_){ }},15000);
 if(token)showApp();else setMode('login');
 
