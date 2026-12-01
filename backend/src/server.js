@@ -88,11 +88,11 @@ function periodicVerificationState(user, now = new Date()) {
 async function emitOrderToEligibleDrivers(drivers,event) {
   const ids=(drivers||[]).map(driver=>driver.id).filter(Boolean);
   if(!ids.length)return;
-  const current=await prisma.user.findMany({where:{id:{in:ids},role:'DRIVER',isVerified:true,isBlocked:false}});
+  const current=await prisma.user.findMany({where:{id:{in:ids},role:'DRIVER',isVerified:true,isBlocked:false,driverAvailability:'ONLINE',OR:[{driverOnlineAvailableAt:null},{driverOnlineAvailableAt:{lte:new Date()}}]}});
   for(const driver of current)if(!periodicVerificationState(driver).required)io.to('user:'+driver.id).emit('order:new',event);
 }
 async function emitNetworkOrderToEligibleDrivers(event) {
-  const drivers = await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,isBlocked:false},select:{id:true,isVerified:true,driverVerifiedAt:true,periodicVehicleVerificationDueAt:true,periodicVehicleVerificationStatus:true}});
+  const drivers = await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,isBlocked:false,driverAvailability:'ONLINE',OR:[{driverOnlineAvailableAt:null},{driverOnlineAvailableAt:{lte:new Date()}}]},select:{id:true,isVerified:true,driverVerifiedAt:true,periodicVehicleVerificationDueAt:true,periodicVehicleVerificationStatus:true}});
   for (const driver of drivers) if (!periodicVerificationState(driver).required) io.to('user:'+driver.id).emit('order:new',event);
 }
 const publicUser = user => ({
@@ -1045,6 +1045,8 @@ app.post('/api/orders/:id/cancel', auth, only('CUSTOMER'), asyncRoute(async (req
 }));
 
 app.post('/api/orders/:id/accept', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req, res) => {
+  if((req.user.driverAvailability||'OFFLINE')!=='ONLINE')return res.status(403).json({error:'Պատվեր ընդունելու համար անհրաժեշտ է լինել ՕՆԼԱՅՆ կարգավիճակում։'});
+  if(req.user.driverOnlineAvailableAt&&new Date(req.user.driverOnlineAvailableAt).getTime()>Date.now())return res.status(403).json({error:'Պատվերները կհասանելի լինեն 60 վայրկյանի սպասման ավարտից հետո։'});
   const requestedOrder = await prisma.order.findFirst({ where: { id: req.params.id, status: 'OPEN', OR: [{ driverId: null }, { driverId: req.user.id }] } });
   if (!requestedOrder) return res.status(409).json({ error: 'Պատվերն արդեն ընդունվել է կամ հասանելի չէ' });
   if (periodicVerificationState(req.user).required) return res.status(403).json({error:'72 ժամը լրացել է։ Պատվերները կբացվեն մեքենայի արտաքին լուսանկարների և դեմքի սելֆիի ստուգումից հետո։',periodicVerificationRequired:true});
