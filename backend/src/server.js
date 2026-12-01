@@ -1479,6 +1479,17 @@ app.get('/api/admin/drivers', auth, only('ADMIN'), asyncRoute(async (_req, res) 
   res.json({ drivers:drivers.map(({passportNumberEncrypted,passportIssuedByEncrypted,...driver})=>({...driver,passportNumber:decryptPrivate(passportNumberEncrypted)?.toString('utf8')||null,passportIssuedBy:decryptPrivate(passportIssuedByEncrypted)?.toString('utf8')||null})) });
 }));
 
+app.post('/api/admin/drivers/:id/request-document-photos',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+ const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
+ if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
+ if(driver.driverDocumentsStatus==='PENDING_REVIEW')return res.status(409).json({error:'Վարորդի փաստաթղթերն արդեն ստուգման են սպասում։'});
+ const message='Ադմինը պահանջել է անձնական և վարորդական փաստաթղթերի նոր լուսանկարներ։ Խնդրում ենք վարորդի հավելվածի փաստաթղթերի բաժնից կրկին ուղարկել վարորդական վկայականի երկու կողմերը, անձը հաստատող փաստաթղթի երկու կողմերը և սելֆին։ Մինչև նոր լուսանկարների հաստատումը պատվերներ ընդունել հնարավոր չէ։';
+ await prisma.user.update({where:{id:driver.id},data:{driverDocumentsStatus:'REUPLOAD_REQUIRED',isVerified:false,driverVerifiedAt:null,driverVerificationMessage:message}});
+ await sendUserNotification(driver.id,{title:'ՊԱՀԱՆՋՎՈՒՄ ԵՆ ՓԱՍՏԱԹՂԹԵՐԻ ՆՈՐ ԼՈՒՍԱՆԿԱՐՆԵՐ',message,type:'DRIVER_DOCUMENTS_REUPLOAD_REQUIRED'});
+ io.to('user:'+driver.id).emit('driver:verification-required',{manual:true,documents:true});
+ res.json({success:true,message:'Անձնական և վարորդական փաստաթղթերի նոր լուսանկարների պահանջն ուղարկվեց վարորդին։ Մինչև հաստատումը պատվերների հասանելիությունը կասեցված է։'});
+}));
+
 app.post('/api/drivers/documents', auth, only('DRIVER'), asyncRoute(async (req, res) => {
  if(req.user.isVerified)return res.status(403).json({error:'Հաստատված փաստաթղթերը փոփոխել կարող է միայն ադմինը։'});
  if(req.user.driverDocumentsStatus==='PENDING_REVIEW')return res.status(409).json({error:'Փաստաթղթերն արդեն ուղարկված են և սպասում են ադմինի ստուգմանը։'});
