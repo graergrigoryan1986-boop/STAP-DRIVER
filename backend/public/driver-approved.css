@@ -184,3 +184,5 @@ body.driver-user-mode #appPanel .logout-bottom button{width:auto!important;min-h
 .driver-availability-bar>small{width:100%;font-size:6px;line-height:1.25;color:#9e9688}
 .driver-availability-actions button:disabled{opacity:.45}
 @media(max-width:380px){.driver-availability-bar{gap:4px;padding:5px}.driver-availability-label{width:100%}.driver-availability-actions button{font-size:6px;padding:4px 3px}}
+
+body.driver-user-mode #appPanel #logout{width:auto!important;min-width:0!important;min-height:20px!important;height:20px!important;padding:2px 8px!important;margin:0!important;font-size:7px!important;line-height:1!important;border-radius:5px!important;white-space:nowrap!important}
