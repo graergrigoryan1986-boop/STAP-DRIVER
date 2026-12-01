@@ -624,13 +624,32 @@ function bindCameraCaptureForm(form,fieldNames){
 
 async function appendRoleLegalDocuments(role){
  const dashboard=$('#dashboard');if(!dashboard||dashboard.querySelector('#roleLegalDocuments'))return;
- let saved={};try{saved=(await api('/api/site-content')).content||{}}catch{}
+ let saved={};try{saved=(await api('/api/site-content')).content||{}}catch(error){console.warn('Legal documents could not be loaded from site settings:',error)}
  const ids=role==='DRIVER'?['driver-terms','driver-payments','privacy-policy-public']:['customer-terms','cancellation-terms','privacy-policy-public'];
  const section=document.createElement('section');section.id='roleLegalDocuments';section.className='role-legal-documents';
  const heading=document.createElement('h3');heading.className='role-legal-heading';heading.textContent='Իրավական տեղեկություններ';section.appendChild(heading);
  const icons={'driver-terms':'⚖','customer-terms':'⚖','driver-payments':'₽','cancellation-terms':'↩','privacy-policy-public':'🔒'};
  const labels={'driver-terms':'Վարորդի պայմաններ','customer-terms':'Հաճախորդի պայմաններ','driver-payments':'Վճարումներ','cancellation-terms':'Չեղարկում','privacy-policy-public':'Գաղտնիություն'};
- for(const id of ids){const source=document.querySelector('#'+id+' .legal-document-content');const details=document.createElement('details');details.className='legal-policy-details role-legal-item';const summary=document.createElement('summary');summary.innerHTML='<span class="role-legal-icon" aria-hidden="true">'+icons[id]+'</span><span class="role-legal-label">'+labels[id]+'</span>';const body=document.createElement('div');body.className='legal-document-content';const key={'customer-terms':'customerTermsText','driver-terms':'driverTermsText','cancellation-terms':'cancellationTermsText','driver-payments':'driverPaymentsText'}[id];const privacyText=id==='privacy-policy-public'?(saved.privacyPolicyText||document.querySelector('#privacy-policy .legal-policy-content')?.innerText||source?.innerText||''):(saved[key]||source?.innerText||'');body.textContent=privacyText;const close=document.createElement('button');close.type='button';close.className='role-legal-close';close.textContent='Փակել ×';close.addEventListener('click',()=>{details.open=false;});details.append(summary,body,close);details.addEventListener('toggle',()=>{if(details.open){if(!history.state?.stapLegal)history.pushState({...history.state,stapLegal:id},'',location.pathname+location.search+'#legal-'+id);}else if(history.state?.stapLegal===id){const clean={...history.state};delete clean.stapLegal;history.replaceState(clean,'',location.pathname+location.search);}});let touchY=0;details.addEventListener('touchstart',e=>{touchY=e.touches[0]?.clientY||0},{passive:true});details.addEventListener('touchend',e=>{if((e.changedTouches[0]?.clientY||0)-touchY>85)details.open=false},{passive:true});section.appendChild(details);}
+ const keys={'customer-terms':'customerTermsText','driver-terms':'driverTermsText','cancellation-terms':'cancellationTermsText','driver-payments':'driverPaymentsText'};
+ for(const id of ids){
+  const details=document.createElement('details');details.className='legal-policy-details role-legal-item';
+  const summary=document.createElement('summary');summary.setAttribute('role','button');summary.setAttribute('aria-expanded','false');
+  summary.innerHTML='<span class="role-legal-icon" aria-hidden="true">'+icons[id]+'</span><span class="role-legal-label">'+labels[id]+'</span>';
+  const body=document.createElement('div');body.className='legal-document-content';body.hidden=true;
+  const source=id==='privacy-policy-public'
+   ?document.querySelector('#privacy-policy .legal-policy-content')
+   :document.querySelector('#'+id+' .legal-document-content');
+  const sourceText=source?.innerText||source?.textContent||'';
+  const textValue=id==='privacy-policy-public'
+   ?(saved.privacyPolicyText||sourceText)
+   :(saved[keys[id]]||sourceText);
+  body.textContent=String(textValue||'Տեղեկությունը ժամանակավորապես հասանելի չէ։');
+  const close=document.createElement('button');close.type='button';close.className='role-legal-close';close.textContent='Փակել ×';
+  const setOpen=open=>{details.open=open;body.hidden=!open;summary.setAttribute('aria-expanded',String(open));};
+  summary.addEventListener('click',event=>{event.preventDefault();setOpen(!details.open);});
+  close.addEventListener('click',()=>setOpen(false));
+  details.append(summary,body,close);section.appendChild(details);
+ }
  dashboard.appendChild(section);
 }
 
