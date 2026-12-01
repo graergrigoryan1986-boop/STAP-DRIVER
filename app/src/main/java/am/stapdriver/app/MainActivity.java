@@ -17,6 +17,8 @@ import android.provider.MediaStore;
 import androidx.core.content.FileProvider;
 import java.io.File;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -50,6 +52,8 @@ public class MainActivity extends Activity {
     private Uri pendingCameraCaptureUri;
     private WebChromeClient.FileChooserParams pendingFileChooserParams;
     private boolean cameraPermissionRequestInFlight = false;
+    private final Handler loadHandler = new Handler(Looper.getMainLooper());
+    private Runnable loadTimeout;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -130,7 +134,11 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                if (loadTimeout != null) loadHandler.removeCallbacks(loadTimeout);
                 progress.setVisibility(View.GONE);
+                view.evaluateJavascript("(function(){return !!document.body && document.body.innerText.trim().length > 0;})()", value -> {
+                    if ("false".equals(value)) showLoadError("Կայքը բացվեց, բայց բովանդակությունը չցուցադրվեց։ Սեղմեք «ԿՐԿԻՆ ՓՈՐՁԵԼ»։");
+                });
             }
 
             @Override
@@ -141,10 +149,18 @@ public class MainActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
-                if (request.isForMainFrame()) {
-                    progress.setVisibility(View.GONE);
-                    errorPanel.setVisibility(View.VISIBLE);
-                }
+                if (request.isForMainFrame()) showLoadError("Կայքը չհաջողվեց բեռնել։ Ստուգեք ինտերնետ կապը և կրկին փորձեք։");
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request, android.webkit.WebResourceResponse response) {
+                if (request.isForMainFrame() && response.getStatusCode() >= 400) showLoadError("Սերվերի սխալ՝ " + response.getStatusCode() + "։ Փորձեք կրկին։");
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                showLoadError("Էջի ցուցադրիչը դադարեցրել է աշխատանքը։ Սեղմեք «ԿՐԿԻՆ ՓՈՐՁԵԼ»։");
+                return true;
             }
         });
 
@@ -281,7 +297,20 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void showLoadError(String message) {
+        if (progress != null) progress.setVisibility(View.GONE);
+        if (errorPanel != null) {
+            if (errorPanel.getChildCount() > 1 && errorPanel.getChildAt(1) instanceof TextView) ((TextView) errorPanel.getChildAt(1)).setText(message);
+            errorPanel.setVisibility(View.VISIBLE);
+        }
+    }
+
     private void loadPlatform() {
+        if (loadTimeout != null) loadHandler.removeCallbacks(loadTimeout);
+        if (errorPanel != null) errorPanel.setVisibility(View.GONE);
+        if (progress != null) progress.setVisibility(View.VISIBLE);
+        loadTimeout = () -> showLoadError("Բեռնումը չափազանց երկար է տևում։ Ստուգեք կապը և կրկին փորձեք։");
+        loadHandler.postDelayed(loadTimeout, 25000);
         String role = BuildConfig.APP_ROLE.toLowerCase(Locale.ROOT);
         String baseUrl = "customer".equals(role) ? CUSTOMER_SITE_URL : API_URL;
         webView.loadUrl(baseUrl + "?app=" + role + "&v=" + BuildConfig.VERSION_CODE);
@@ -361,6 +390,7 @@ public class MainActivity extends Activity {
         if (pendingGeolocationCallback != null) { pendingGeolocationCallback.invoke(pendingGeolocationOrigin, false, false); pendingGeolocationCallback = null; pendingGeolocationOrigin = null; }
         if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); fileChooserCallback = null; }
         pendingFileChooserParams = null;
+        if (loadTimeout != null) loadHandler.removeCallbacks(loadTimeout);
         if (webView != null) webView.destroy();
         super.onDestroy();
     }
