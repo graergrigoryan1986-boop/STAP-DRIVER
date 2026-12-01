@@ -80,6 +80,14 @@ const DOCUMENT_KEY = createHash('sha256').update(JWT_SECRET).digest();
 function encryptPrivate(value){if(value==null)return null;const nonce=randomBytes(12),cipher=createCipheriv('aes-256-gcm',DOCUMENT_KEY,nonce),encrypted=Buffer.concat([cipher.update(Buffer.isBuffer(value)?value:Buffer.from(String(value),'utf8')),cipher.final()]);return Buffer.concat([Buffer.from('STAP1'),nonce,cipher.getAuthTag(),encrypted])}
 function decryptPrivate(value){if(!value)return null;const data=Buffer.from(value);if(data.subarray(0,5).toString()!=='STAP1')return data;const nonce=data.subarray(5,17),tag=data.subarray(17,33),body=data.subarray(33),decipher=createDecipheriv('aes-256-gcm',DOCUMENT_KEY,nonce);decipher.setAuthTag(tag);return Buffer.concat([decipher.update(body),decipher.final()])}
 const DRIVER_PERIODIC_VERIFICATION_MS = 72 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+function randomVehicleVerificationDueAt(from = new Date()) { return new Date(from.getTime() + (72 + Math.random() * 7) * HOUR_MS); }
+function randomSelfieVerificationDueAt(from = new Date()) { return new Date(from.getTime() + (6 + Math.random() * 12) * HOUR_MS); }
+function selfieVerificationState(user, now = new Date()) {
+ const dueAt=user?.driverSelfieVerificationDueAt||null;
+ const status=user?.driverSelfieVerificationStatus||'NOT_DUE';
+ return {dueAt,status,required:Boolean(user?.isVerified && ((dueAt && now.getTime()>=new Date(dueAt).getTime()) || status==='PENDING_REVIEW'))};
+}
 function periodicVerificationState(user, now = new Date()) {
   const verificationStart = user?.driverVerifiedAt || user?.createdAt;
   const dueAt = user?.periodicVehicleVerificationDueAt || (verificationStart ? new Date(new Date(verificationStart).getTime() + DRIVER_PERIODIC_VERIFICATION_MS) : null);
@@ -92,7 +100,7 @@ async function emitOrderToEligibleDrivers(drivers,event) {
   for(const driver of current)if(!periodicVerificationState(driver).required)io.to('user:'+driver.id).emit('order:new',event);
 }
 async function emitNetworkOrderToEligibleDrivers(event) {
-  const drivers = await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,isBlocked:false,driverAvailability:'ONLINE',OR:[{driverOnlineAvailableAt:null},{driverOnlineAvailableAt:{lte:new Date()}}]},select:{id:true,isVerified:true,driverVerifiedAt:true,periodicVehicleVerificationDueAt:true,periodicVehicleVerificationStatus:true}});
+  const drivers = await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,isBlocked:false,driverAvailability:'ONLINE',OR:[{driverOnlineAvailableAt:null},{driverOnlineAvailableAt:{lte:new Date()}}]},select:{id:true,isVerified:true,driverVerifiedAt:true,driverSelfieVerificationDueAt:true,driverSelfieVerificationStatus:true,periodicVehicleVerificationDueAt:true,periodicVehicleVerificationStatus:true}});
   for (const driver of drivers) if (!periodicVerificationState(driver).required) io.to('user:'+driver.id).emit('order:new',event);
 }
 const publicUser = user => ({
@@ -101,7 +109,7 @@ const publicUser = user => ({
   balanceAmd: user.balanceAmd, driverNegativeBalanceLimitAmd: user.driverNegativeBalanceLimitAmd ?? 0, rating: user.rating, driverLicense: user.driverLicense,
   driverFirstNameLatin: user.driverFirstNameLatin, driverLastNameLatin: user.driverLastNameLatin,
   driverPatronymicLatin: user.driverPatronymicLatin, driverLicenseSeries: user.driverLicenseSeries,
-  driverLicenseExpiresAt: user.driverLicenseExpiresAt, driverLicenseIssuedAt: user.driverLicenseIssuedAt, driverLicenseCategories: user.driverLicenseCategories, driverTransmission: user.driverTransmission, vehicleMake:user.vehicleMake, vehicleModel:user.vehicleModel, vehicleYear:user.vehicleYear, vehiclePlate:user.vehiclePlate, vehicleColor:user.vehicleColor, vehicleDocumentsStatus:user.vehicleDocumentsStatus, vehicleVerificationMessage:user.vehicleVerificationMessage, driverDeliveryEnabled:user.driverDeliveryEnabled, periodicVehicleVerificationStatus:user.periodicVehicleVerificationStatus||'NOT_DUE', periodicVehicleVerificationMode:user.periodicVehicleVerificationMode||'FULL', manualVehicleVerificationRequired:Boolean(user.manualVehicleVerificationRequired), periodicVehicleVerificationDueAt:periodicVerificationState(user).dueAt, periodicVehicleVerificationSubmittedAt:user.periodicVehicleVerificationSubmittedAt, periodicVehicleVerificationRequired:periodicVerificationState(user).required, driverDocumentsStatus: user.driverDocumentsStatus, driverVerifiedAt: user.driverVerifiedAt, driverVerificationMessage: user.driverVerificationMessage, driverExperienceMonths: user.driverExperienceMonths, dateOfBirth: user.dateOfBirth, createdAt: user.createdAt
+  driverLicenseExpiresAt: user.driverLicenseExpiresAt, driverLicenseIssuedAt: user.driverLicenseIssuedAt, driverLicenseCategories: user.driverLicenseCategories, driverTransmission: user.driverTransmission, vehicleMake:user.vehicleMake, vehicleModel:user.vehicleModel, vehicleYear:user.vehicleYear, vehiclePlate:user.vehiclePlate, vehicleColor:user.vehicleColor, vehicleDocumentsStatus:user.vehicleDocumentsStatus, vehicleVerificationMessage:user.vehicleVerificationMessage, driverDeliveryEnabled:user.driverDeliveryEnabled, driverLastShiftEndedAt:user.driverLastShiftEndedAt, driverSelfieVerificationDueAt:selfieVerificationState(user).dueAt, driverSelfieVerificationStatus:selfieVerificationState(user).status, driverSelfieVerificationRequired:selfieVerificationState(user).required, driverSelfieVerificationSubmittedAt:user.driverSelfieVerificationSubmittedAt, periodicVehicleVerificationStatus:user.periodicVehicleVerificationStatus||'NOT_DUE', periodicVehicleVerificationMode:user.periodicVehicleVerificationMode||'FULL', manualVehicleVerificationRequired:Boolean(user.manualVehicleVerificationRequired), periodicVehicleVerificationDueAt:periodicVerificationState(user).dueAt, periodicVehicleVerificationSubmittedAt:user.periodicVehicleVerificationSubmittedAt, periodicVehicleVerificationRequired:periodicVerificationState(user).required, driverDocumentsStatus: user.driverDocumentsStatus, driverVerifiedAt: user.driverVerifiedAt, driverVerificationMessage: user.driverVerificationMessage, driverExperienceMonths: user.driverExperienceMonths, dateOfBirth: user.dateOfBirth, createdAt: user.createdAt
 });
 const normalizePhone = value => { let digits=String(value||'').replace(/\D/g,''); if(digits.startsWith('00'))digits=digits.slice(2); if(digits.startsWith('374'))return '+374'+digits.slice(3); if(digits.startsWith('0')&&digits.length===9)return '+374'+digits.slice(1); return digits?'+'+digits:''; };
 const guestEmailForPhone = phone => 'guest+' + createHash('sha256').update(normalizePhone(phone)).digest('hex').slice(0,32) + '@guest.stap.invalid';
@@ -916,7 +924,8 @@ function maskDriverOrderContacts(order,now=new Date()){
 app.get('/api/drivers/availability', auth, only('DRIVER'), (req,res) => {
   const availableAt=req.user.driverOnlineAvailableAt?new Date(req.user.driverOnlineAvailableAt):null;
   const cooldownSeconds=availableAt?Math.max(0,Math.ceil((availableAt.getTime()-Date.now())/1000)):0;
-  res.json({status:req.user.driverAvailability||'OFFLINE',availableAt:availableAt?.toISOString()||null,cooldownSeconds});
+  const selfie=selfieVerificationState(req.user);
+  res.json({status:req.user.driverAvailability||'OFFLINE',availableAt:availableAt?.toISOString()||null,cooldownSeconds,selfieVerificationRequired:selfie.required,selfieVerificationStatus:selfie.status,selfieVerificationDueAt:selfie.dueAt?.toISOString()||null});
 });
 app.patch('/api/drivers/availability', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req,res) => {
   const status=z.object({status:z.enum(['ONLINE','BUSY','OFFLINE'])}).parse(req.body).status;
@@ -925,14 +934,27 @@ app.patch('/api/drivers/availability', auth, only('DRIVER'), verifiedDriver, asy
   if(status==='BUSY'||status==='OFFLINE')availableAt=null;
   if(status==='ONLINE'&&previous==='BUSY'&&!availableAt)availableAt=new Date(Date.now()+60*1000);
   if(status==='ONLINE'&&availableAt&&new Date(availableAt).getTime()<=Date.now())availableAt=null;
-  const updated=await prisma.user.update({where:{id:req.user.id},data:{driverAvailability:status,driverOnlineAvailableAt:availableAt}});
+  const shiftEnded=previous!=='OFFLINE'&&status==='OFFLINE';
+  const now=new Date();
+  const data={driverAvailability:status,driverOnlineAvailableAt:availableAt};
+  if(shiftEnded){
+   data.driverLastShiftEndedAt=now;
+   if(req.user.driverSelfieVerificationStatus!=='PENDING_REVIEW'){
+    data.driverSelfieVerificationDueAt=randomSelfieVerificationDueAt(now);
+    data.driverSelfieVerificationStatus='NOT_DUE';
+   }
+  }
+  const updated=await prisma.user.update({where:{id:req.user.id},data});
   const cooldownSeconds=updated.driverOnlineAvailableAt?Math.max(0,Math.ceil((new Date(updated.driverOnlineAvailableAt).getTime()-Date.now())/1000)):0;
+  const selfie=selfieVerificationState(updated);
   const message=cooldownSeconds?'ՕՆԼԱՅՆ եք․ պատվերները կհասանելի լինեն '+cooldownSeconds+' վայրկյանից։':status==='ONLINE'?'Դուք առցանց եք և կարող եք ստանալ նոր պատվերներ։':status==='BUSY'?'Դուք զբաղված եք․ նոր պատվերներ չեք ստանա։':'Դուք անցանց եք։';
-  res.json({status,availableAt:updated.driverOnlineAvailableAt?.toISOString()||null,cooldownSeconds,message});
+  res.json({status,availableAt:updated.driverOnlineAvailableAt?.toISOString()||null,cooldownSeconds,selfieVerificationRequired:selfie.required,selfieVerificationStatus:selfie.status,selfieVerificationDueAt:selfie.dueAt?.toISOString()||null,message});
 }));
 
 app.get('/api/orders/open', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req, res) => {
   const availability=req.user.driverAvailability||'OFFLINE';
+  const selfie=selfieVerificationState(req.user);
+  if(selfie.required)return res.json({orders:[],availabilityStatus:availability,selfieVerificationRequired:true,selfieVerificationStatus:selfie.status,selfieVerificationDueAt:selfie.dueAt?.toISOString()||null,openOrderCount:0});
   if(availability==='BUSY'){
     const openOrderCount=await prisma.order.count({where:{status:'OPEN',isTest:false}});
     return res.json({orders:[],availabilityStatus:availability,openOrderCount});
@@ -1051,7 +1073,8 @@ app.post('/api/orders/:id/accept', auth, only('DRIVER'), verifiedDriver, asyncRo
   if(req.user.driverOnlineAvailableAt&&new Date(req.user.driverOnlineAvailableAt).getTime()>Date.now())return res.status(403).json({error:'Պատվերները կհասանելի լինեն 60 վայրկյանի սպասման ավարտից հետո։'});
   const requestedOrder = await prisma.order.findFirst({ where: { id: req.params.id, status: 'OPEN', OR: [{ driverId: null }, { driverId: req.user.id }] } });
   if (!requestedOrder) return res.status(409).json({ error: 'Պատվերն արդեն ընդունվել է կամ հասանելի չէ' });
-  if (periodicVerificationState(req.user).required) return res.status(403).json({error:'72 ժամը լրացել է։ Պատվերները կբացվեն մեքենայի արտաքին լուսանկարների և դեմքի սելֆիի ստուգումից հետո։',periodicVerificationRequired:true});
+  if (periodicVerificationState(req.user).required) return res.status(403).json({error:'Մեքենայի լուսանկարների ստուգման ժամկետը լրացել է։ Պատվերները կբացվեն 4 նոր լուսանկարների հաստատումից հետո։',periodicVerificationRequired:true});
+  if (selfieVerificationState(req.user).required) return res.status(403).json({error:'Անհրաժեշտ է անցնել պատահական սելֆիի ստուգումը՝ մինչև նոր պատվեր ընդունելը։',selfieVerificationRequired:true});
   if(requestedOrder.serviceId==='premium-delivery'&&!req.user.driverDeliveryEnabled)return res.status(403).json({error:'Առաքման պատվեր ընդունելու համար նախ ակտիվացրեք «ԱՌԱՔԻՉ» ռեժիմը։'});
   // Legacy license/capability/transmission metadata must not block accepting an order.
   // Accepting an order must not be blocked by legacy license-category or transmission metadata.
@@ -1597,13 +1620,13 @@ app.patch('/api/admin/drivers/:id/periodic-verification/review',auth,only('ADMIN
   if(decision==='APPROVED'&&![d.periodicVehicleFront,d.periodicVehicleBack,d.periodicVehicleLeft,d.periodicVehicleRight].every(Boolean))return res.status(409).json({error:'Մեքենայի բոլոր 4 արտաքին լուսանկարները պարտադիր են։'});
   if(decision==='APPROVED'&&mode==='FULL'&&!d.periodicFaceSelfie)return res.status(409).json({error:'Դեմքի սելֆին պարտադիր է այս ստուգման համար։'});
  if(decision==='REJECTED'&&!reason)return res.status(400).json({error:'Մերժման պատճառը պարտադիր է։'});
- const dueAt=decision==='APPROVED'?new Date(Date.now()+DRIVER_PERIODIC_VERIFICATION_MS):d.periodicVehicleVerificationDueAt;
+ const dueAt=decision==='APPROVED'?(mode==='SELFIE_ONLY'?d.periodicVehicleVerificationDueAt:randomVehicleVerificationDueAt()):d.periodicVehicleVerificationDueAt;
  const note=decision==='APPROVED'?(mode==='VEHICLE_ONLY'?'Ադմինի պահանջած մեքենայի 4 արտաքին լուսանկարների ստուգումը հաստատվել է։ Պատվերների հասանելիությունը վերականգնվել է։':'72-ժամյա մեքենայի լուսանկարների և դեմքի սելֆիի ստուգումը հաստատվել է։ Նոր լուսանկարները դարձել են գործող, իսկ նախորդ հաստատված տարբերակները ավտոմատ փոխարինվել են։ Պատվերների հասանելիությունը վերականգնվել է։'):(mode==='VEHICLE_ONLY'?'Մեքենայի նոր լուսանկարները մերժվել են։ Պատճառ՝ ':'72-ժամյա ստուգումը մերժվել է։ Պատճառ՝ ')+reason+'։ Խնդրում ենք կրկին ուղարկել լուսանկարները։';
  const updateData=decision==='APPROVED'?{
-  periodicVehicleVerificationStatus:'APPROVED',periodicVehicleVerificationDueAt:dueAt,manualVehicleVerificationRequired:false,periodicVehicleVerificationMode:'FULL',
+  periodicVehicleVerificationStatus:'APPROVED',periodicVehicleVerificationDueAt:dueAt,manualVehicleVerificationRequired:false,periodicVehicleVerificationMode:'VEHICLE_ONLY',
   // Keep only the latest approved exterior set; replacing these columns overwrites the previous images.
-  approvedPeriodicVehicleFront:d.periodicVehicleFront,approvedPeriodicVehicleBack:d.periodicVehicleBack,approvedPeriodicVehicleLeft:d.periodicVehicleLeft,approvedPeriodicVehicleRight:d.periodicVehicleRight,
-  approvedPeriodicFaceSelfie:mode==='FULL'?d.periodicFaceSelfie:d.approvedPeriodicFaceSelfie,
+  approvedPeriodicVehicleFront:mode==='SELFIE_ONLY'?d.approvedPeriodicVehicleFront:d.periodicVehicleFront,approvedPeriodicVehicleBack:mode==='SELFIE_ONLY'?d.approvedPeriodicVehicleBack:d.periodicVehicleBack,approvedPeriodicVehicleLeft:mode==='SELFIE_ONLY'?d.approvedPeriodicVehicleLeft:d.periodicVehicleLeft,approvedPeriodicVehicleRight:mode==='SELFIE_ONLY'?d.approvedPeriodicVehicleRight:d.periodicVehicleRight,
+  approvedPeriodicFaceSelfie:mode==='SELFIE_ONLY'?d.periodicFaceSelfie:mode==='FULL'?d.periodicFaceSelfie:d.approvedPeriodicFaceSelfie,
   periodicVehicleFront:null,periodicVehicleBack:null,periodicVehicleLeft:null,periodicVehicleRight:null,periodicFaceSelfie:null
  }:{
   // Rejected uploads are discarded immediately instead of accumulating in storage.
@@ -1846,7 +1869,7 @@ app.patch('/api/admin/drivers/:id/documents/review',auth,only('ADMIN'),asyncRout
  if(decision==='REJECTED'&&!reason)return res.status(400).json({error:'Մերժման պատճառը պարտադիր է։'});
  const approved=decision==='APPROVED',status=approved?'APPROVED':decision;
  const note=approved?'Ձեր փաստաթղթերի և լուսանկարների ստուգումը հաջողությամբ անցել է։ Ձեր վարորդի պրոֆիլը հաստատված է։':decision==='REJECTED'?'Փաստաթղթերը մերժվել են։ Պատճառ՝ '+reason+'։ Խնդրում ենք ուղղել և կրկին ուղարկել։':'Ստուգման հարցումը չեղարկվել է ադմինի կողմից։ Կարող եք կրկին ներբեռնել և ուղարկել փաստաթղթերը։';
- const verifiedAt=approved?new Date():null;const user=await prisma.user.update({where:{id:driver.id},data:{driverDocumentsStatus:status,isVerified:approved,driverVerifiedAt:verifiedAt,periodicVehicleVerificationDueAt:approved?new Date(verifiedAt.getTime()+DRIVER_PERIODIC_VERIFICATION_MS):null,periodicVehicleVerificationStatus:'NOT_DUE',periodicVehicleVerificationMode:'FULL',manualVehicleVerificationRequired:false,driverVerificationMessage:note}});
+ const verifiedAt=approved?new Date():null;const user=await prisma.user.update({where:{id:driver.id},data:{driverDocumentsStatus:status,isVerified:approved,driverVerifiedAt:verifiedAt,periodicVehicleVerificationDueAt:approved?randomVehicleVerificationDueAt(verifiedAt):null,periodicVehicleVerificationStatus:'NOT_DUE',periodicVehicleVerificationMode:'VEHICLE_ONLY',manualVehicleVerificationRequired:false,driverSelfieVerificationStatus:'NOT_DUE',driverSelfieVerificationDueAt:null,driverLastShiftEndedAt:null,driverVerificationMessage:note}});
  await sendUserNotification(driver.id,{title:approved?'Վարորդի պրոֆիլը հաստատված է':decision==='REJECTED'?'Փաստաթղթերը մերժվել են':'Ստուգման հարցումը չեղարկվել է',message:note,type:'DRIVER_DOCUMENTS_'+decision});
  res.json({driver:publicUser(user),message:approved?'Փաստաթղթերի ստուգումը հաջողությամբ ավարտվեց։':decision==='REJECTED'?'Մերժման ծանուցումն ուղարկվեց վարորդին։':'Չեղարկման ծանուցումն ուղարկվեց վարորդին։'});
 }));
