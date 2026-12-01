@@ -6659,3 +6659,17 @@ body.admin-user-mode #dashboard.admin-light :is(.admin-main-nav button.active,.a
     padding-bottom:4px!important;
   }
 }
+
+/* Slightly enlarge the active vehicle photo frame on mobile and desktop. */
+.camera-capture-tile.camera-focus-active .camera-capture-video,
+.camera-capture-tile.camera-focus-active .camera-capture-preview{
+  min-height:34vh!important;
+  max-height:36vh!important;
+}
+@media(max-width:600px){
+  .camera-capture-tile.camera-focus-active .camera-capture-video,
+  .camera-capture-tile.camera-focus-active .camera-capture-preview{
+    min-height:32dvh!important;
+    max-height:35dvh!important;
+  }
+}
