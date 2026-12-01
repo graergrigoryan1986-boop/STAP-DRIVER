@@ -102,11 +102,11 @@ async function emitOrderToEligibleDrivers(drivers,event) {
   const ids=(drivers||[]).map(driver=>driver.id).filter(Boolean);
   if(!ids.length)return;
   const current=await prisma.user.findMany({where:{id:{in:ids},role:'DRIVER',isVerified:true,isBlocked:false,driverAvailability:'ONLINE',OR:[{driverOnlineAvailableAt:null},{driverOnlineAvailableAt:{lte:new Date()}}]}});
-  for(const driver of current)if(!periodicVerificationState(driver).required)io.to('user:'+driver.id).emit('order:new',event);
+  for(const driver of current)if(!periodicVerificationState(driver).required&&!selfieVerificationState(driver).required)io.to('user:'+driver.id).emit('order:new',event);
 }
 async function emitNetworkOrderToEligibleDrivers(event) {
   const drivers = await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,isBlocked:false,driverAvailability:'ONLINE',OR:[{driverOnlineAvailableAt:null},{driverOnlineAvailableAt:{lte:new Date()}}]},select:{id:true,isVerified:true,driverVerifiedAt:true,driverSelfieVerificationDueAt:true,driverSelfieVerificationStatus:true,periodicVehicleVerificationDueAt:true,periodicVehicleVerificationStatus:true}});
-  for (const driver of drivers) if (!periodicVerificationState(driver).required) io.to('user:'+driver.id).emit('order:new',event);
+  for (const driver of drivers) if (!periodicVerificationState(driver).required && !selfieVerificationState(driver).required) io.to('user:'+driver.id).emit('order:new',event);
 }
 const publicUser = user => ({
   id: user.id, name: user.name, email: user.email, phone: user.phone,
@@ -1944,7 +1944,7 @@ io.use(async (socket, next) => {
 });
 io.on('connection', socket => {
   socket.join('user:'+socket.user.id);
-  if (socket.user.role === 'DRIVER' && socket.user.isVerified && !periodicVerificationState(socket.user).required) socket.join('drivers');
+  if (socket.user.role === 'DRIVER' && socket.user.isVerified && !periodicVerificationState(socket.user).required && !selfieVerificationState(socket.user).required) socket.join('drivers');
   socket.on('order:subscribe', async orderId => {
     const order = await prisma.order.findUnique({ where: { id: String(orderId) } });
     if (order && (order.customerId === socket.user.id || order.driverId === socket.user.id)) {
