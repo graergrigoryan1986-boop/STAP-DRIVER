@@ -613,8 +613,33 @@ root.querySelectorAll('[data-rating-list]').forEach(b=>b.onclick=async()=>{try{c
 }
 function bindCameraCaptureForm(form,fieldNames){
  const captured={};let activeStream=null;
+ const sequential=fieldNames.length===4&&['front','back','left','right'].every(name=>fieldNames.includes(name));
+ const orderedNames=sequential?['front','back','left','right']:fieldNames.slice();
+ const tiles=Array.from(form.querySelectorAll('[data-camera-field]'));
+ let stepIndex=0;
+ const progress=document.createElement('p');progress.className='camera-capture-hint camera-sequence-progress';progress.setAttribute('aria-live','polite');
+ if(sequential){const grid=form.querySelector('.camera-capture-grid');grid?.before(progress);const submit=form.querySelector('button[type="submit"]');if(submit)submit.hidden=true;}
  const stopCamera=()=>{if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null}form.querySelectorAll('video').forEach(video=>{video.pause?.();video.srcObject=null;video.hidden=true})};
- form.querySelectorAll('[data-camera-field]').forEach(tile=>{
+ const currentTile=()=>tiles.find(tile=>tile.dataset.cameraField===orderedNames[stepIndex]);
+ const updateSequence=()=>{
+  if(!sequential)return;
+  tiles.forEach(tile=>{const active=tile===currentTile();tile.style.display=active?'flex':'none';tile.setAttribute('aria-current',active?'step':'false')});
+  const names={front:'Մեքենայի առջևը',back:'Մեքենայի հետևը',left:'Մեքենայի ձախ կողմը',right:'Մեքենայի աջ կողմը'};
+  progress.textContent='ՔԱՅԼ '+Math.min(stepIndex+1,4)+' / 4 · '+(names[orderedNames[stepIndex]]||'Լուսանկար');
+  const submit=form.querySelector('button[type="submit"]');if(submit)submit.hidden=stepIndex<4;
+ };
+ const showNextButton=(tile,name)=>{
+  if(!sequential)return;
+  let next=tile.querySelector('[data-camera-next]');
+  if(!next){next=document.createElement('button');next.type='button';next.className='action camera-sequence-next';next.dataset.cameraNext='';tile.querySelector('.camera-capture-actions')?.append(next)}
+  next.textContent=stepIndex===3?'✓ ԲՈԼՈՐ ՆԿԱՐՆԵՐԸ ՊԱՏՐԱՍՏ ԵՆ':'ՀԱՋՈՐԴԸ՝ '+({front:'ՄԵՔԵՆԱՅԻ ՀԵՏԵՎԸ',back:'ՁԱԽ ԿՈՂՄԸ',left:'ԱՋ ԿՈՂՄԸ'}[name]||'ՀԱՋՈՐԴԸ');
+  next.hidden=false;
+  next.onclick=()=>{
+   if(stepIndex<3){stepIndex++;updateSequence();currentTile()?.scrollIntoView({behavior:'smooth',block:'center'})}
+   else{const submit=form.querySelector('button[type="submit"]');if(submit){submit.hidden=false;submit.scrollIntoView({behavior:'smooth',block:'center'})}}
+  };
+ };
+ tiles.forEach(tile=>{
   const name=tile.dataset.cameraField,video=tile.querySelector('video'),preview=tile.querySelector('img'),status=tile.querySelector('.camera-capture-status');
   const start=tile.querySelector('[data-camera-start]'),take=tile.querySelector('[data-camera-take]'),retake=tile.querySelector('[data-camera-retake]');
   const selfie=name==='selfie';
@@ -629,6 +654,7 @@ function bindCameraCaptureForm(form,fieldNames){
     activeStream=await Promise.race([request,new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Տեսախցիկի թույլտվության պատասխանը ուշացավ։ Փակեք տեսախցիկի հարցումը և կրկին փորձեք։')),15000)})]);
     if(timeoutId)clearTimeout(timeoutId);timeoutId=null;
     video.srcObject=activeStream;video.hidden=false;preview.hidden=true;take.hidden=false;retake.hidden=true;
+    const next=tile.querySelector('[data-camera-next]');if(next)next.hidden=true;
     await Promise.race([video.play(),new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Տեսախցիկի պատկերը չբացվեց։ Փորձեք կրկին։')),7000)})]);
     if(timeoutId)clearTimeout(timeoutId);timeoutId=null;status.textContent='Տեսախցիկը միացված է․ դիրքավորեք և նկարեք։';
    }catch(error){
@@ -644,11 +670,13 @@ function bindCameraCaptureForm(form,fieldNames){
    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
    const context=canvas.getContext('2d',{alpha:false});if(!context){status.textContent='Լուսանկարը մշակել չհաջողվեց։ Կրկին փորձեք։';return}
    context.drawImage(video,0,0,width,height);
-   captured[name]=canvas.toDataURL('image/jpeg',.76);tile.classList.remove('camera-live-active');tile.classList.add('camera-photo-captured');preview.src=captured[name];preview.hidden=false;video.hidden=true;take.hidden=true;retake.hidden=false;start.hidden=true;status.textContent='✓ Նկարը պատրաստ է․ կարող եք դիտել կամ կրկին նկարել։';stopCamera();
+   captured[name]=canvas.toDataURL('image/jpeg',.76);tile.classList.remove('camera-live-active');tile.classList.add('camera-photo-captured');preview.src=captured[name];preview.hidden=false;video.hidden=true;take.hidden=true;retake.hidden=false;start.hidden=true;status.textContent='✓ Նկարը պատրաստ է։ Սեղմեք «Հաջորդը»։';stopCamera();
+   showNextButton(tile,name);
   });
-  retake.addEventListener('click',()=>{delete captured[name];tile.classList.remove('camera-photo-captured','camera-live-active','camera-focus-active');preview.removeAttribute('src');preview.hidden=true;retake.hidden=true;start.hidden=false;start.disabled=false;take.hidden=true;status.textContent='Լուսանկարը դեռ արված չէ։'});
+  retake.addEventListener('click',()=>{delete captured[name];tile.classList.remove('camera-photo-captured','camera-live-active','camera-focus-active');preview.removeAttribute('src');preview.hidden=true;retake.hidden=true;start.hidden=false;start.disabled=false;take.hidden=true;const next=tile.querySelector('[data-camera-next]');if(next)next.hidden=true;status.textContent='Լուսանկարը դեռ արված չէ։';if(sequential){const submit=form.querySelector('button[type="submit"]');if(submit)submit.hidden=true}});
  });
- form.addEventListener('submit',event=>{for(const name of fieldNames){if(!captured[name]){event.preventDefault();const tile=form.querySelector('[data-camera-field="'+name+'"]');tile?.scrollIntoView({behavior:'smooth',block:'center'});tile?.querySelector('.camera-capture-status')?.replaceChildren(document.createTextNode('⚠ Այս նկարը պարտադիր է․ բացեք տեսախցիկը և նկարեք։'));return}}});
+ if(sequential)updateSequence();
+ form.addEventListener('submit',event=>{for(const name of fieldNames){if(!captured[name]){event.preventDefault();if(sequential){stepIndex=orderedNames.indexOf(name);updateSequence()}const tile=form.querySelector('[data-camera-field="'+name+'"]');tile?.scrollIntoView({behavior:'smooth',block:'center'});tile?.querySelector('.camera-capture-status')?.replaceChildren(document.createTextNode('⚠ Այս նկարը պարտադիր է․ բացեք տեսախցիկը և նկարեք։'));return}}});
  return {getPayload:()=>Object.fromEntries(fieldNames.map(name=>[name,captured[name]])),stop:stopCamera};
 }
 
