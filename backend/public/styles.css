@@ -6461,3 +6461,13 @@ body:has(#driverDocsForm) .driver-docs-compact,body:has(#driverPeriodicVerificat
 body:has(#driverDocsForm) .driver-docs-compact>details{max-height:none!important;overflow:visible!important}
 .camera-capture-tile.camera-focus-active .camera-capture-video,.camera-capture-tile.camera-focus-active .camera-capture-preview{min-height:26vh!important;max-height:31vh!important;aspect-ratio:16/9!important;width:100%!important;object-fit:contain!important}
 @media(max-width:600px){body:has(#driverDocsForm) .driver-docs-compact,body:has(#driverPeriodicVerificationForm) .driver-periodic-verification,body:has(#driverSelfieVerificationForm) .driver-periodic-verification,body:has(#driverVehicleForm) #driverVehicleForm{top:50%!important;left:50%!important;width:calc(100vw - 14px)!important;height:54dvh!important;min-height:50dvh!important;max-height:58dvh!important;padding:10px!important;transform:translate(-50%,-50%)!important}.camera-capture-tile.camera-focus-active .camera-capture-video,.camera-capture-tile.camera-focus-active .camera-capture-preview{min-height:25dvh!important;max-height:30dvh!important;aspect-ratio:4/3!important}}
+
+
+/* Photo verification must not dim the rest of the screen. */
+body:has(#driverDocsForm)::before,
+body:has(#driverPeriodicVerificationForm)::before,
+body:has(#driverSelfieVerificationForm)::before,
+body:has(#driverVehicleForm)::before{
+ background:transparent!important;
+ opacity:0!important;
+}
