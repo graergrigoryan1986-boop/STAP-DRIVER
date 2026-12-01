@@ -1588,7 +1588,7 @@ app.patch('/api/admin/drivers/:id/vehicle/review',auth,only('ADMIN'),asyncRoute(
  if(decision==='APPROVED'&&![d.vehiclePhotosFront,d.vehiclePhotosBack,d.vehiclePhotosLeft,d.vehiclePhotosRight,d.vehicleRegistrationFront,d.vehicleRegistrationBack].every(Boolean))return res.status(409).json({error:'Բոլոր մեքենայի լուսանկարները և փաստաթղթերը պարտադիր են։'});
  if(decision==='REJECTED'&&!reason)return res.status(400).json({error:'Մերժման պատճառը պարտադիր է։'});
  const note=decision==='APPROVED'?'Մեքենան և փաստաթղթերը հաստատվել են։':'Մեքենայի տվյալները մերժվել են։ Պատճառ՝ '+reason+'։';
- const user=await prisma.user.update({where:{id:d.id},data:{vehicleDocumentsStatus:decision,vehicleVerificationMessage:note,driverDeliveryEnabled:decision==='APPROVED'?d.driverDeliveryEnabled:false}});
+ const user=await prisma.user.update({where:{id:d.id},data:{vehicleDocumentsStatus:decision,vehicleVerificationMessage:note,driverDeliveryEnabled:decision==='APPROVED'?d.driverDeliveryEnabled:false,...(decision==='APPROVED'?{periodicVehicleVerificationDueAt:randomVehicleVerificationDueAt(),periodicVehicleVerificationMode:'VEHICLE_ONLY',periodicVehicleVerificationStatus:'NOT_DUE'}:{})}});
  await sendUserNotification(d.id,{title:decision==='APPROVED'?'Մեքենան հաստատված է':'Մեքենայի փաստաթղթերը մերժվել են',message:note,type:'VEHICLE_'+decision});
  res.json({success:true,message:note,user:publicUser(user)});
 }));
