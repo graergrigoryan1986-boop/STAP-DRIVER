@@ -6079,3 +6079,12 @@ body.driver-portal-mode .driver-availability-actions button.active.busy{backgrou
 .unified-photo-group-head h4{margin:0}
 .unified-photo-delete{padding:6px 9px;border:1px solid rgba(190,80,80,.6);border-radius:8px;background:#2a1717;color:#ffb5b5;font-size:10px;font-weight:800}
 .unified-photo-delete:disabled{opacity:.5}
+
+.admin-order-service-chooser{margin:12px 0 16px;padding:16px;border:1px solid rgba(200,166,107,.38);border-radius:14px;background:#101216;color:#f3ead7}
+.admin-order-service-chooser h3{margin:0 0 12px;font-size:13px;letter-spacing:.08em;color:#d9bd83}
+.admin-order-service-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}
+.admin-order-service-choice-grid button{display:grid;gap:5px;text-align:left;padding:13px;border:1px solid rgba(200,166,107,.38);border-radius:10px;background:#171a1f;color:#f4ead6}
+.admin-order-service-choice-grid button:active{background:#2b2418;border-color:#d8b979}
+.admin-order-service-choice-grid strong{font-size:13px}
+.admin-order-service-choice-grid small{font-size:11px;color:#c5b38f}
+#adminTestOrderForm .admin-change-service{margin-bottom:8px}
