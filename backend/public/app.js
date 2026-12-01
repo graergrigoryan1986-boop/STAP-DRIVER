@@ -616,7 +616,7 @@ function bindCameraCaptureForm(form,fieldNames){
   const start=tile.querySelector('[data-camera-start]'),take=tile.querySelector('[data-camera-take]'),retake=tile.querySelector('[data-camera-retake]');
   const selfie=name==='selfie';
   start.addEventListener('click',async()=>{
-   stopCamera();status.textContent='Բացվում է տեսախցիկը…';start.disabled=true;
+   stopCamera();tile.classList.add('camera-live-active');tile.classList.remove('camera-photo-captured');status.textContent='Բացվում է տեսախցիկը…';start.disabled=true;
    try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Այս սարքի դիտարկիչը չի տրամադրում ուղիղ տեսախցիկ։ Բացեք հավելվածը HTTPS կապով կամ թարմացրեք այն։');
     activeStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:selfie?'user':'environment'},width:{ideal:1600},height:{ideal:1200}}});
@@ -628,9 +628,9 @@ function bindCameraCaptureForm(form,fieldNames){
    if(!video.videoWidth||!video.videoHeight){status.textContent='Սպասեք՝ տեսախցիկի պատկերը պատրաստվի։';return}
    const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;
    canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
-   captured[name]=canvas.toDataURL('image/jpeg',.86);preview.src=captured[name];preview.hidden=false;video.hidden=true;take.hidden=true;retake.hidden=false;start.hidden=true;status.textContent='✓ Նկարը պատրաստ է․ կարող եք դիտել կամ կրկին նկարել։';stopCamera();
+   captured[name]=canvas.toDataURL('image/jpeg',.86);tile.classList.remove('camera-live-active');tile.classList.add('camera-photo-captured');preview.src=captured[name];preview.hidden=false;video.hidden=true;take.hidden=true;retake.hidden=false;start.hidden=true;status.textContent='✓ Նկարը պատրաստ է․ կարող եք դիտել կամ կրկին նկարել։';stopCamera();
   });
-  retake.addEventListener('click',()=>{delete captured[name];preview.removeAttribute('src');preview.hidden=true;retake.hidden=true;start.hidden=false;start.disabled=false;status.textContent='Լուսանկարը դեռ արված չէ։'});
+  retake.addEventListener('click',()=>{delete captured[name];tile.classList.remove('camera-photo-captured','camera-live-active');preview.removeAttribute('src');preview.hidden=true;retake.hidden=true;start.hidden=false;start.disabled=false;status.textContent='Լուսանկարը դեռ արված չէ։'});
  });
  form.addEventListener('submit',event=>{for(const name of fieldNames){if(!captured[name]){event.preventDefault();const tile=form.querySelector('[data-camera-field="'+name+'"]');tile?.scrollIntoView({behavior:'smooth',block:'center'});tile?.querySelector('.camera-capture-status')?.replaceChildren(document.createTextNode('⚠ Այս նկարը պարտադիր է․ բացեք տեսախցիկը և նկարեք։'));return}}});
  return {getPayload:()=>Object.fromEntries(fieldNames.map(name=>[name,captured[name]])),stop:stopCamera};
@@ -729,7 +729,7 @@ async function driverView(){
 <div class="wallet-ledger-detail" id="walletLedgerDetail" hidden><div class="driver-panel-title"><h3 id="walletLedgerTitle">Գործարքներ</h3><button type="button" class="action" data-wallet-detail-close>Հետ</button></div><div class="ledger-list" id="walletLedgerList"></div></div></div></div>
    <div id="driverRatingHistoryPanel" class="driver-compact-panel" hidden><div class="driver-panel-title"><h3>Վարկանիշի պատմություն</h3><button type="button" class="action" data-driver-close="driverRatingHistoryPanel">Փակել ×</button></div><div id="driverRatingHistoryContent"></div></div>
    <div id="myOrders" class="driver-compact-panel" hidden><div class="driver-panel-title"><h3 id="driverOrdersPanelTitle">Պատվերների պատմություն</h3><button type="button" class="action" data-driver-close="myOrders">Փակել ×</button></div><div class="order-filters"><button class="action" data-filter="ALL">Բոլորը</button><button class="action active" data-filter="COMPLETED">Կատարված</button><button class="action" data-filter="REJECTED">Չեղարկված</button></div><div id="driverOrderHistoryList" class="stack"></div></div>
-   ${u.isVerified||u.driverDocumentsStatus==='PENDING_REVIEW'?'':`<section class="driver-docs-compact"><details ${u.driverDocumentsStatus==='REUPLOAD_REQUIRED'?'open':''}><summary>${u.driverDocumentsStatus==='REUPLOAD_REQUIRED'?'📸 ԱԴՄԻՆԸ ՊԱՀԱՆՋԵԼ Է ՆՈՐ ԼՈՒՍԱՆԿԱՐՆԵՐ':'Գրանցման փաստաթղթեր'}</summary>
+   ${u.isVerified||u.driverDocumentsStatus==='PENDING_REVIEW'?'':`<section class="driver-docs-compact"><details open><summary>${u.driverDocumentsStatus==='REUPLOAD_REQUIRED'?'📸 ԱԴՄԻՆԸ ՊԱՀԱՆՋԵԼ Է ՆՈՐ ԼՈՒՍԱՆԿԱՐՆԵՐ':'Գրանցման փաստաթղթեր'}</summary>
     ${u.driverDocumentsStatus==='REUPLOAD_REQUIRED'?'<div class="driver-docs-request-alert" role="alert"><strong>ՊԱՀԱՆՋՎՈՒՄ ԵՆ ՆՈՐ ԼՈՒՍԱՆԿԱՐՆԵՐ</strong><p>'+esc(u.driverVerificationMessage||'Անհրաժեշտ է կրկին լուսանկարել և ուղարկել բոլոր 5 փաստաթղթային նկարները։')+'</p><p>Բացեք յուրաքանչյուր բաժինը, լուսանկարեք փաստաթուղթը և ուղարկեք ստուգման։ Մինչև ադմինի հաստատումը նոր պատվերներ ստանալ չեք կարող։</p></div>':''}
     <p class="driver-admin-data"><strong>Վարորդական կարգեր՝</strong> ${esc((u.driverLicenseCategories||[]).join(', ')||'Դեռ նշված չէ')}<br><strong>Փոխանցման տուփ՝</strong> ${u.driverTransmission==='MANUAL'?'Ավտոմատ / մեխանիկական':'Ավտոմատ'}</p>
     <form id="driverDocsForm" class="docs-form">
