@@ -6138,3 +6138,10 @@ body.driver-user-mode #dashboard .driver-bottom-dock{grid-template-columns:repea
 body.driver-user-mode #dashboard .driver-bottom-dock [data-driver-bottom-tab="profile"]{display:none!important}
 body.driver-user-mode #dashboard #myOrders{overscroll-behavior:contain;touch-action:pan-y;}
 @media(max-width:520px){body.driver-user-mode #appPanel .account-head{padding:10px 11px}body.driver-user-mode #appPanel #welcome{font-size:14px}body.driver-user-mode #appPanel #driverWalletQuickButton,body.driver-user-mode #appPanel #driverOrderHistoryQuickButton{font-size:10px;min-height:32px;padding:6px 8px}}
+
+body.driver-user-mode #appPanel #driverWalletQuickButton,body.driver-user-mode #appPanel #driverOrderHistoryQuickButton{grid-area:auto!important;transform:none!important;margin:0 6px 0 0!important;justify-self:auto!important}
+body.driver-user-mode #appPanel #welcome{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.driver-presence-dot{display:inline-block;flex:0 0 9px;width:9px;height:9px;border-radius:50%;margin-left:2px;vertical-align:middle;background:#777;box-shadow:0 0 0 2px rgba(120,120,120,.15)}
+.driver-presence-dot.is-online{background:#20c76b;box-shadow:0 0 0 3px rgba(32,199,107,.16)}
+.driver-presence-dot.is-busy{background:#e2a43b;box-shadow:0 0 0 3px rgba(226,164,59,.15)}
+.driver-presence-dot.is-offline{background:#777;box-shadow:0 0 0 2px rgba(120,120,120,.12)}
