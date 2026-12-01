@@ -6471,3 +6471,58 @@ body:has(#driverVehicleForm)::before{
  background:transparent!important;
  opacity:0!important;
 }
+
+
+/* ADMIN CONTRAST FIX — readable text on every admin surface */
+body.admin-user-mode,
+body.admin-user-mode #appPanel,
+body.admin-user-mode #dashboard.admin-light{
+  background:#fff!important;
+  color:#000!important;
+}
+body.admin-user-mode #dashboard.admin-light,
+body.admin-user-mode #dashboard.admin-light *,
+body.admin-user-mode #dashboard.admin-light *::before,
+body.admin-user-mode #dashboard.admin-light *::after{
+  color:#000!important;
+  text-shadow:none!important;
+}
+body.admin-user-mode #dashboard.admin-light :is(input,select,textarea,option,button,a,label,p,span,strong,b,small,h1,h2,h3,h4,h5,h6,li,td,th,figcaption,summary){
+  color:#000!important;
+}
+body.admin-user-mode #dashboard.admin-light :is(input,select,textarea,option){
+  background:#fff!important;
+  -webkit-text-fill-color:#000!important;
+  caret-color:#000!important;
+}
+body.admin-user-mode #dashboard.admin-light :is(input,textarea)::placeholder{
+  color:#444!important;
+  opacity:1!important;
+  -webkit-text-fill-color:#444!important;
+}
+body.admin-user-mode #dashboard.admin-light :is(button,a,.action,.admin-main-nav button){
+  background:#fff!important;
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  border-color:#000!important;
+}
+body.admin-user-mode #dashboard.admin-light :is(button.active,.active){
+  background:#000!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border-color:#000!important;
+}
+body.admin-user-mode #dashboard.admin-light :is(.admin-dark-surface,.admin-dark-surface *){
+  background:#000!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border-color:#000!important;
+}
+body.admin-user-mode #dashboard.admin-light svg,
+body.admin-user-mode #dashboard.admin-light svg *{
+  color:#000!important;
+  stroke:currentColor!important;
+}
+body.admin-user-mode #dashboard.admin-light :is([hidden]){
+  display:none!important;
+}
