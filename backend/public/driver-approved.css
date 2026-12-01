@@ -433,3 +433,35 @@ body.driver-portal-mode #dashboard .driver-compact-panel [data-driver-close],
 body.driver-user-mode #dashboard .driver-compact-panel [data-driver-close]{
   flex:0 0 auto!important;min-height:27px!important;padding:4px 9px!important;font-size:9px!important;
 }
+
+/* Clear, persistent colors for driver availability controls */
+body.driver-portal-mode #dashboard .driver-availability-actions button[data-driver-availability="ONLINE"],
+body.driver-user-mode #dashboard .driver-availability-actions button[data-driver-availability="ONLINE"]{
+  color:#f3fff6!important;background:linear-gradient(135deg,#176b3a,#229653)!important;
+  border:1px solid #48c879!important;box-shadow:0 2px 10px rgba(30,160,82,.22)!important;
+}
+body.driver-portal-mode #dashboard .driver-availability-actions button[data-driver-availability="ONLINE"].active,
+body.driver-user-mode #dashboard .driver-availability-actions button[data-driver-availability="ONLINE"].active{
+  background:linear-gradient(135deg,#218b4d,#31b96b)!important;
+  border-color:#8be5a9!important;box-shadow:0 0 0 2px rgba(87,220,135,.2),0 3px 12px rgba(30,160,82,.3)!important;
+}
+body.driver-portal-mode #dashboard .driver-availability-actions button[data-driver-availability="BUSY"],
+body.driver-user-mode #dashboard .driver-availability-actions button[data-driver-availability="BUSY"]{
+  color:#fff8f2!important;background:linear-gradient(135deg,#873b28,#bd5738)!important;
+  border:1px solid #dc805b!important;box-shadow:0 2px 10px rgba(190,80,48,.2)!important;
+}
+body.driver-portal-mode #dashboard .driver-availability-actions button[data-driver-availability="BUSY"].active,
+body.driver-user-mode #dashboard .driver-availability-actions button[data-driver-availability="BUSY"].active{
+  background:linear-gradient(135deg,#b8492d,#e16b43)!important;
+  border-color:#ffb08d!important;box-shadow:0 0 0 2px rgba(238,117,77,.2),0 3px 12px rgba(190,80,48,.3)!important;
+}
+body.driver-portal-mode #dashboard .driver-availability-actions button:disabled,
+body.driver-user-mode #dashboard .driver-availability-actions button:disabled{opacity:.48!important;filter:saturate(.65)!important}
+body.driver-portal-mode #dashboard .driver-pending-compact,
+body.driver-user-mode #dashboard .driver-pending-compact{
+  order:-1!important;margin:7px 0 9px!important;position:relative!important;
+}
+body.driver-portal-mode #dashboard .driver-pending-toggle,
+body.driver-user-mode #dashboard .driver-pending-toggle{
+  border-color:#d1ad65!important;box-shadow:0 0 0 1px rgba(209,173,101,.12)!important;
+}
