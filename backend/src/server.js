@@ -912,16 +912,32 @@ function maskDriverOrderContacts(order,now=new Date()){
  return {...order,phonePrimary:null,phoneSecondary:null,note:null,pickupNote:closedContactsExpired?order.pickupNote:null,destinationNote:closedContactsExpired?order.destinationNote:null,customer:order.customer?{...order.customer,phone:null}:order.customer,contactHidden:true,contactRevealAt:closedContactsExpired?null:revealAt?.toISOString()||null,contactHiddenReason:closedContactsExpired?'CLOSED_RETENTION_EXPIRED':isOpen?'WAITING_FOR_ACCEPTANCE':'SCHEDULED'};
 }
 app.get('/api/drivers/availability', auth, only('DRIVER'), (req,res) => {
-  res.json({ status: req.user.driverAvailability || 'OFFLINE' });
+  const availableAt=req.user.driverOnlineAvailableAt?new Date(req.user.driverOnlineAvailableAt):null;
+  const cooldownSeconds=availableAt?Math.max(0,Math.ceil((availableAt.getTime()-Date.now())/1000)):0;
+  res.json({status:req.user.driverAvailability||'OFFLINE',availableAt:availableAt?.toISOString()||null,cooldownSeconds});
 });
 app.patch('/api/drivers/availability', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req,res) => {
-  const status = z.object({status:z.enum(['ONLINE','BUSY','OFFLINE'])}).parse(req.body).status;
-  await prisma.user.update({where:{id:req.user.id},data:{driverAvailability:status}});
-  res.json({status,message:status==='ONLINE'?'Դուք առցանց եք և կարող եք ստանալ նոր պատվերներ։':status==='BUSY'?'Դուք զբաղված եք․ նոր պատվերներ չեք ստանա։':'Դուք անցանց եք։'});
+  const status=z.object({status:z.enum(['ONLINE','BUSY','OFFLINE'])}).parse(req.body).status;
+  const previous=req.user.driverAvailability||'OFFLINE';
+  let availableAt=req.user.driverOnlineAvailableAt||null;
+  if(status==='BUSY'||status==='OFFLINE')availableAt=null;
+  if(status==='ONLINE'&&previous==='BUSY'&&!availableAt)availableAt=new Date(Date.now()+60*1000);
+  if(status==='ONLINE'&&availableAt&&new Date(availableAt).getTime()<=Date.now())availableAt=null;
+  const updated=await prisma.user.update({where:{id:req.user.id},data:{driverAvailability:status,driverOnlineAvailableAt:availableAt}});
+  const cooldownSeconds=updated.driverOnlineAvailableAt?Math.max(0,Math.ceil((new Date(updated.driverOnlineAvailableAt).getTime()-Date.now())/1000)):0;
+  const message=cooldownSeconds?'ՕՆԼԱՅՆ եք․ պատվերները կհասանելի լինեն '+cooldownSeconds+' վայրկյանից։':status==='ONLINE'?'Դուք առցանց եք և կարող եք ստանալ նոր պատվերներ։':status==='BUSY'?'Դուք զբաղված եք․ նոր պատվերներ չեք ստանա։':'Դուք անցանց եք։';
+  res.json({status,availableAt:updated.driverOnlineAvailableAt?.toISOString()||null,cooldownSeconds,message});
 }));
 
 app.get('/api/orders/open', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req, res) => {
-  if ((req.user.driverAvailability || 'OFFLINE') !== 'ONLINE') return res.json({orders:[],availabilityStatus:req.user.driverAvailability||'OFFLINE'});
+  const availability=req.user.driverAvailability||'OFFLINE';
+  if(availability==='BUSY'){
+    const openOrderCount=await prisma.order.count({where:{status:'OPEN',isTest:false}});
+    return res.json({orders:[],availabilityStatus:availability,openOrderCount});
+  }
+  if(availability!=='ONLINE')return res.json({orders:[],availabilityStatus:availability,openOrderCount:0});
+  const availableAt=req.user.driverOnlineAvailableAt?new Date(req.user.driverOnlineAvailableAt):null;
+  if(availableAt&&availableAt.getTime()>Date.now())return res.json({orders:[],availabilityStatus:availability,openOrderCount:0,cooldownSeconds:Math.ceil((availableAt.getTime()-Date.now())/1000)});
   const periodic = periodicVerificationState(req.user);
   if (periodic.required) return res.json({orders:[],periodicVerificationRequired:true,periodicVerificationStatus:periodic.status,periodicVerificationDueAt:periodic.dueAt});
   const categories=req.user.driverLicenseCategories||[];
