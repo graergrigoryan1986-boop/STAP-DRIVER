@@ -83,6 +83,11 @@ const DRIVER_PERIODIC_VERIFICATION_MS = 72 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 function randomVehicleVerificationDueAt(from = new Date()) { return new Date(from.getTime() + (72 + Math.random() * 7) * HOUR_MS); }
 function randomSelfieVerificationDueAt(from = new Date()) { return new Date(from.getTime() + (6 + Math.random() * 12) * HOUR_MS); }
+function nextDailySelfieVerificationDueAt(lastShiftEndedAt, now = new Date()) {
+ const shiftEnd=lastShiftEndedAt?new Date(lastShiftEndedAt):now;
+ const scheduled=new Date(shiftEnd.getTime()+24*HOUR_MS+(6+Math.random()*12)*HOUR_MS);
+ return scheduled.getTime()>now.getTime()?scheduled:randomSelfieVerificationDueAt(now);
+}
 function selfieVerificationState(user, now = new Date()) {
  const dueAt=user?.driverSelfieVerificationDueAt||null;
  const status=user?.driverSelfieVerificationStatus||'NOT_DUE';
@@ -1647,7 +1652,7 @@ app.patch('/api/admin/drivers/:id/selfie-verification/review',auth,only('ADMIN')
  const note=approved?'Ամենօրյա սելֆիի ստուգումը հաստատվել է։':('Ամենօրյա սելֆիի ստուգումը մերժվել է։ Պատճառ՝ '+reason+'։ Խնդրում ենք կրկին նկարել և ուղարկել։');
  const user=await prisma.user.update({where:{id:driver.id},data:{
   driverSelfieVerificationStatus:approved?'APPROVED':'REJECTED',
-  driverSelfieVerificationDueAt:approved?null:new Date(),
+  driverSelfieVerificationDueAt:approved?nextDailySelfieVerificationDueAt(driver.driverLastShiftEndedAt):new Date(),
   approvedDriverSelfieVerificationPhoto:approved?driver.driverSelfieVerificationPhoto:driver.approvedDriverSelfieVerificationPhoto,
   driverSelfieVerificationPhoto:null
  }});
