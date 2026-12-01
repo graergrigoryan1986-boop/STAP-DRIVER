@@ -6153,3 +6153,16 @@ body.driver-user-mode #appPanel #welcome{display:flex;align-items:center;flex-wr
 #roleLegalDocuments .role-legal-item[open]>summary{width:100%!important;min-height:38px!important;font-size:12px!important;padding:8px 11px!important}
 #roleLegalDocuments .role-legal-item .legal-document-content{font-size:12px!important;line-height:1.65!important;padding:10px 12px 12px!important;max-height:48vh!important}
 #roleLegalDocuments .role-legal-close{font-size:11px!important;min-height:30px!important}
+
+/* Driver app legal documents: restore tappable controls and readable full text. */
+#roleLegalDocuments.role-legal-documents{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important}
+#roleLegalDocuments .role-legal-heading{font-size:13px!important;line-height:1.45!important;flex-basis:100%!important}
+#roleLegalDocuments .role-legal-item{min-width:42px!important;max-width:42px!important;width:42px!important;height:40px!important;overflow:hidden!important}
+#roleLegalDocuments .role-legal-item>summary{width:40px!important;height:38px!important;min-height:38px!important;padding:0!important;display:grid!important;place-items:center!important;cursor:pointer!important}
+#roleLegalDocuments .role-legal-item .role-legal-icon{width:24px!important;height:24px!important;font-size:16px!important}
+#roleLegalDocuments .role-legal-item[open]{display:block!important;flex:1 0 100%!important;width:100%!important;max-width:100%!important;height:auto!important;overflow:hidden!important}
+#roleLegalDocuments .role-legal-item[open]>summary{display:flex!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;height:auto!important;min-height:44px!important;padding:9px 12px!important;font-size:14px!important;line-height:1.45!important}
+#roleLegalDocuments .role-legal-item[open] .role-legal-label{position:static!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;clip:auto!important;white-space:normal!important;font-size:14px!important}
+#roleLegalDocuments .role-legal-item:not([open])>.legal-document-content{display:none!important}
+#roleLegalDocuments .role-legal-item[open]>.legal-document-content{display:block!important;max-height:58vh!important;overflow:auto!important;padding:12px 14px 16px!important;color:#f0ede6!important;font-size:15px!important;line-height:1.9!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+#roleLegalDocuments .role-legal-close{display:block!important;margin:0 12px 12px auto!important;padding:7px 12px!important;font-size:13px!important;min-height:34px!important}
