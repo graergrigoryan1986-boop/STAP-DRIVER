@@ -610,7 +610,7 @@ root.querySelectorAll('[data-rating-list]').forEach(b=>b.onclick=async()=>{try{c
 }
 function bindCameraCaptureForm(form,fieldNames){
  const captured={};let activeStream=null;
- const stopCamera=()=>{if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null}form.querySelectorAll('.camera-live-active video').forEach(video=>{video.pause?.();video.srcObject=null;video.hidden=true})};
+ const stopCamera=()=>{if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null}form.querySelectorAll('video').forEach(video=>{video.pause?.();video.srcObject=null;video.hidden=true})};
  form.querySelectorAll('[data-camera-field]').forEach(tile=>{
   const name=tile.dataset.cameraField,video=tile.querySelector('video'),preview=tile.querySelector('img'),status=tile.querySelector('.camera-capture-status');
   const start=tile.querySelector('[data-camera-start]'),take=tile.querySelector('[data-camera-take]'),retake=tile.querySelector('[data-camera-retake]');
