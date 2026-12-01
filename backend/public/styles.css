@@ -6238,3 +6238,63 @@ body.driver-user-mode #dashboard .driver-availability-actions button.active.offl
 body.driver-user-mode #dashboard .driver-selfie-check{margin:12px 0;padding:15px;border:1px solid rgba(216,179,108,.65);border-radius:14px;background:linear-gradient(145deg,#171a1c,#0d1011);color:#f1e5cd}
 body.driver-user-mode #dashboard .driver-selfie-check h3{color:#e8c77f;font-size:14px}
 body.driver-user-mode #dashboard .driver-selfie-check p{color:#d6cbb7;font-size:12px;line-height:1.5}
+
+
+/* Mandatory driver photo verification: a persistent, full-screen blocking workspace. */
+body:has(#driverDocsForm),
+body:has(#driverPeriodicVerificationForm),
+body:has(#driverSelfieVerificationForm){overflow:hidden!important}
+body:has(#driverDocsForm)::before,
+body:has(#driverPeriodicVerificationForm)::before,
+body:has(#driverSelfieVerificationForm)::before{
+ content:"";position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.86);pointer-events:auto
+}
+body:has(#driverDocsForm) .driver-docs-compact,
+body:has(#driverPeriodicVerificationForm) .driver-periodic-verification,
+body:has(#driverSelfieVerificationForm) .driver-periodic-verification{
+ position:fixed!important;z-index:9999!important;top:4vh!important;left:50%!important;transform:translateX(-50%)!important;
+ width:min(1040px,96vw)!important;max-height:92vh!important;min-height:52vh!important;overflow-y:auto!important;
+ margin:0!important;padding:clamp(16px,3vw,30px)!important;border:2px solid rgba(218,184,111,.9)!important;
+ border-radius:18px!important;background:linear-gradient(145deg,#17191d,#262015)!important;
+ box-shadow:0 18px 70px rgba(0,0,0,.72)!important;overscroll-behavior:contain
+}
+body:has(#driverDocsForm) .driver-docs-compact>details{display:block!important}
+body:has(#driverDocsForm) .driver-docs-compact>details>summary{display:none!important}
+body:has(#driverDocsForm) .driver-docs-compact .docs-form{display:block!important}
+.driver-periodic-verification:has(#driverPeriodicVerificationForm),
+.driver-periodic-verification:has(#driverSelfieVerificationForm){display:block!important}
+.camera-capture-grid,.driver-periodic-verification .camera-capture-grid,.docs-upload-grid{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))!important;gap:16px!important
+}
+.camera-capture-tile{
+ min-width:0!important;min-height:0!important;padding:16px!important;gap:12px!important
+}
+.camera-capture-tile>strong{order:0;font-size:16px!important}
+.camera-capture-tile>.camera-capture-status{order:1;font-size:13px!important}
+.camera-capture-tile::before{
+ content:"ՏԵՍԱԽՑԻԿԻ ՊԱՏԿԵՐԸ ԿԵՐԵՎԱ ԱՅՍՏԵՂ";
+ display:flex;order:2;align-items:center;justify-content:center;width:100%;
+ aspect-ratio:4/3;min-height:280px;max-height:560px;padding:18px;box-sizing:border-box;
+ border:2px dashed rgba(218,184,111,.55);border-radius:12px;
+ background:radial-gradient(ellipse at center,rgba(205,169,100,.13),rgba(0,0,0,.48));
+ color:#d8bd83;text-align:center;font-size:14px;font-weight:800;letter-spacing:.08em
+}
+.camera-capture-tile.camera-live-active::before,
+.camera-capture-tile.camera-photo-captured::before{display:none}
+.camera-capture-video,.camera-capture-preview{
+ order:2!important;display:block;width:100%!important;max-width:100%!important;
+ aspect-ratio:4/3!important;min-height:280px!important;max-height:560px!important;
+ object-fit:contain!important;border:1px solid rgba(218,184,111,.45);border-radius:12px;background:#050505
+}
+.camera-capture-video[hidden],.camera-capture-preview[hidden]{display:none!important}
+.camera-capture-actions{order:3;display:flex;flex-wrap:wrap;gap:10px}
+.camera-capture-actions .action{min-height:48px!important;font-size:13px!important}
+@media(max-width:600px){
+ body:has(#driverDocsForm) .driver-docs-compact,
+ body:has(#driverPeriodicVerificationForm) .driver-periodic-verification,
+ body:has(#driverSelfieVerificationForm) .driver-periodic-verification{
+  top:2vh!important;width:96vw!important;max-height:96vh!important;min-height:60vh!important;padding:12px!important
+ }
+ .camera-capture-grid,.driver-periodic-verification .camera-capture-grid,.docs-upload-grid{grid-template-columns:1fr!important}
+ .camera-capture-tile::before,.camera-capture-video,.camera-capture-preview{min-height:300px!important;max-height:none!important}
+}
