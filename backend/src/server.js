@@ -911,7 +911,18 @@ function maskDriverOrderContacts(order,now=new Date()){
  if(!contactHidden)return order;
  return {...order,phonePrimary:null,phoneSecondary:null,note:null,pickupNote:closedContactsExpired?order.pickupNote:null,destinationNote:closedContactsExpired?order.destinationNote:null,customer:order.customer?{...order.customer,phone:null}:order.customer,contactHidden:true,contactRevealAt:closedContactsExpired?null:revealAt?.toISOString()||null,contactHiddenReason:closedContactsExpired?'CLOSED_RETENTION_EXPIRED':isOpen?'WAITING_FOR_ACCEPTANCE':'SCHEDULED'};
 }
+const driverAvailability = new Map();
+app.get('/api/drivers/availability', auth, only('DRIVER'), (req,res) => {
+  res.json({ status: driverAvailability.get(req.user.id) || 'OFFLINE' });
+});
+app.patch('/api/drivers/availability', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req,res) => {
+  const status = z.object({status:z.enum(['ONLINE','BUSY','OFFLINE'])}).parse(req.body).status;
+  driverAvailability.set(req.user.id,status);
+  res.json({status,message:status==='ONLINE'?'Դուք առցանց եք և կարող եք ստանալ նոր պատվերներ։':status==='BUSY'?'Դուք զբաղված եք․ նոր պատվերներ չեք ստանա։':'Դուք անցանց եք։'});
+}));
+
 app.get('/api/orders/open', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req, res) => {
+  if ((driverAvailability.get(req.user.id) || 'OFFLINE') !== 'ONLINE') return res.json({orders:[],availabilityStatus:driverAvailability.get(req.user.id)||'OFFLINE'});
   const periodic = periodicVerificationState(req.user);
   if (periodic.required) return res.json({orders:[],periodicVerificationRequired:true,periodicVerificationStatus:periodic.status,periodicVerificationDueAt:periodic.dueAt});
   const categories=req.user.driverLicenseCategories||[];
