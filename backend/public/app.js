@@ -827,7 +827,7 @@ document.querySelectorAll('[data-driver-close]').forEach(button=>button.addEvent
   
  }
  const balanceMenuButton=$('#driverBalanceMenuButton'),balanceHistoryPanel=$('#driverBalanceHistoryPanel');
- const walletTransactions=\${JSON.stringify(wallet.transactions)};
+ const walletTransactions=wallet.transactions;
  const walletDetail=$('#walletLedgerDetail'),walletLedgerList=$('#walletLedgerList');
  const renderWalletPeriod=period=>{const now=new Date(),dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();const from=period==='today'?dayStart:period==='week'?dayStart-6*86400000:0;const rows=walletTransactions.filter(t=>{const d=Date.parse(t.createdAt||'');return period==='all'||(d>=from&&d<=now.getTime()&&Number(t.amountAmd)>0)});$('#walletLedgerTitle').textContent=period==='today'?'Այսօրվա եկամուտ':period==='week'?'Վերջին 7 օրվա եկամուտ':'Գործարքների ամբողջ պատմություն';walletLedgerList.innerHTML=rows.length?rows.map(t=>'<article class="ledger-row"><div><strong>'+esc(t.description||'Գործարք')+'</strong><small>'+new Date(t.createdAt).toLocaleString('hy-AM')+' · '+esc(t.type||'')+'</small></div><b class="'+(Number(t.amountAmd)>=0?'positive':'negative')+'">'+(Number(t.amountAmd)>0?'+':'')+money(t.amountAmd)+'</b></article>').join(''):'<p class="empty-state">Այս ժամանակահատվածում գործարքներ չկան։</p>';walletDetail.hidden=false;};
  document.querySelectorAll('[data-wallet-period]').forEach(b=>b.addEventListener('click',()=>renderWalletPeriod(b.dataset.walletPeriod)));
