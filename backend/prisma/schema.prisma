@@ -65,6 +65,12 @@ model User {
   vehicleRegistrationFront Bytes?
   vehicleRegistrationBack Bytes?
   driverDeliveryEnabled Boolean @default(false)
+  driverLastShiftEndedAt DateTime?
+  driverSelfieVerificationDueAt DateTime?
+  driverSelfieVerificationStatus String @default("NOT_DUE")
+  driverSelfieVerificationSubmittedAt DateTime?
+  driverSelfieVerificationPhoto Bytes?
+  approvedDriverSelfieVerificationPhoto Bytes?
   periodicVehicleVerificationStatus String @default("NOT_DUE")
   periodicVehicleVerificationMode String @default("FULL")
   manualVehicleVerificationRequired Boolean @default(false)
