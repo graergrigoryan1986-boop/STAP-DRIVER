@@ -928,6 +928,8 @@ function maskDriverOrderContacts(order,now=new Date()){
 }
 async function dispatchDueDailySelfieChecks(){
  const now=new Date();
+ const uninitialized=await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,driverAvailability:'OFFLINE',driverSelfieVerificationStatus:'NOT_DUE',driverSelfieVerificationDueAt:null},select:{id:true}});
+ for(const driver of uninitialized)await prisma.user.updateMany({where:{id:driver.id,driverSelfieVerificationStatus:'NOT_DUE',driverSelfieVerificationDueAt:null},data:{driverLastShiftEndedAt:now,driverSelfieVerificationDueAt:randomSelfieVerificationDueAt(now)}});
  const dueDrivers=await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,driverSelfieVerificationStatus:{in:['NOT_DUE','APPROVED']},driverSelfieVerificationDueAt:{lte:now}},select:{id:true,name:true,phone:true}});
  for(const driver of dueDrivers){
   const claimed=await prisma.user.updateMany({where:{id:driver.id,driverSelfieVerificationStatus:{in:['NOT_DUE','APPROVED']},driverSelfieVerificationDueAt:{lte:now}},data:{driverSelfieVerificationStatus:'REQUIRED'}});
