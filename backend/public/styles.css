@@ -6043,3 +6043,26 @@ body.driver-portal-mode .driver-availability-actions button.active.busy{backgrou
  .legal-role-documents .legal-policy-details>summary{padding:12px 36px 12px 14px!important}
  .legal-policy-details>summary:after{right:12px!important;font-size:14px!important}
 }
+
+/* Compact legal-document controls in customer and driver app profiles */
+#roleLegalDocuments.role-legal-documents{margin:14px 0 8px;padding:10px 0 4px;border-top:1px solid rgba(200,166,107,.22)}
+#roleLegalDocuments .role-legal-heading{margin:0 0 8px;font-size:11px;letter-spacing:.08em;color:#bda477;font-weight:700}
+#roleLegalDocuments .role-legal-item{display:inline-block;vertical-align:top;margin:0 6px 7px 0;border:1px solid rgba(200,166,107,.28);border-radius:10px;background:rgba(18,19,22,.92);max-width:100%}
+#roleLegalDocuments .role-legal-item>summary{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;padding:7px 10px;font-size:10px;line-height:1.25;color:#e8d6ad;white-space:nowrap}
+#roleLegalDocuments .role-legal-item>summary::-webkit-details-marker{display:none}
+#roleLegalDocuments .role-legal-icon{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:rgba(200,166,107,.12);font-size:12px}
+#roleLegalDocuments .role-legal-item[open]{display:block;width:100%;border-color:rgba(200,166,107,.55)}
+#roleLegalDocuments .role-legal-item .legal-document-content{max-height:55vh;overflow:auto;padding:12px;font-size:12px;line-height:1.65;white-space:pre-wrap}
+#roleLegalDocuments .role-legal-close{display:block;margin:0 12px 12px auto;padding:6px 12px;border:1px solid #b99b63;border-radius:8px;background:#171717;color:#f2dfb8;font-size:11px}
+/* Admin workspace: only primary actions remain visible; secondary tools are tucked away */
+#dashboard .admin-main-nav{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px 0;margin:8px 0 14px}
+#dashboard .admin-main-nav>button,#dashboard .admin-more-tools>summary{min-height:38px;padding:8px 12px;border:1px solid rgba(173,139,78,.38);border-radius:9px;background:#151515;color:#f1dfb8;font-size:12px;font-weight:700;cursor:pointer;list-style:none}
+#dashboard .admin-more-tools{position:relative}
+#dashboard .admin-more-tools>summary::-webkit-details-marker{display:none}
+#dashboard .admin-more-tools>div{position:absolute;z-index:30;right:0;top:calc(100% + 6px);min-width:210px;padding:7px;border:1px solid rgba(173,139,78,.4);border-radius:10px;background:#111317;box-shadow:0 12px 28px #0009;display:grid;gap:5px}
+#dashboard .admin-more-tools>div button{padding:9px 10px;text-align:left;border:0;border-radius:7px;background:#1a1c20;color:#f4ead6;font-size:12px}
+#dashboard .admin-overview .metric-card{min-height:66px;padding:10px 12px}
+#dashboard .admin-overview .metric-card span{font-size:10px;letter-spacing:.04em}
+#dashboard .admin-overview .metric-card strong{font-size:22px}
+.admin-welcome-public-view{display:inline-flex;margin:5px 0 0 12px;padding:5px 10px;border:1px solid #b99b63;border-radius:8px;color:#d9bd83;font-size:11px;vertical-align:middle}
+@media(max-width:560px){#dashboard .admin-main-nav{gap:5px}#dashboard .admin-main-nav>button,#dashboard .admin-more-tools>summary{font-size:11px;padding:7px 9px;min-height:35px}#roleLegalDocuments .role-legal-item>summary{font-size:9px;padding:6px 8px}}
