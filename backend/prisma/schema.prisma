@@ -39,6 +39,7 @@ model User {
   isBlocked      Boolean  @default(false)
   isVerified     Boolean  @default(false)
   driverAvailability String @default("OFFLINE")
+  driverOnlineAvailableAt DateTime?
   driverLicense  String?
   driverFirstNameLatin String?
   driverLastNameLatin String?
