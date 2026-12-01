@@ -530,3 +530,64 @@ body.driver-user-mode #dashboard .driver-top-rating{display:inline-flex;align-it
 body.driver-user-mode #dashboard .driver-verified-check{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#16864b;color:#fff;font-size:10px;font-style:normal;line-height:1}
 body.driver-user-mode #dashboard .driver-top-balance{flex:0 0 auto;min-height:25px;padding:4px 8px;border:1px solid rgba(200,166,107,.45);border-radius:7px;background:#171a18;color:#e8c77e;font-size:8px;font-weight:900;white-space:nowrap}
 body.driver-user-mode #dashboard .driver-profile-summary{display:none!important}
+
+
+/* Driver controls restored in the live dashboard: compact delivery switch and clear order visibility */
+body.driver-user-mode #dashboard .driver-delivery-toggle-panel,
+body.driver-portal-mode #dashboard .driver-delivery-toggle-panel{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ flex-direction:row!important;gap:9px!important;width:100%!important;min-height:34px!important;
+ height:auto!important;padding:5px 9px!important;margin:5px 0!important;
+ border:1px solid rgba(200,166,107,.3)!important;border-radius:8px!important;
+ background:rgba(255,255,255,.035)!important;box-sizing:border-box!important;
+}
+body.driver-user-mode #dashboard .driver-delivery-toggle-panel .driver-delivery-label,
+body.driver-portal-mode #dashboard .driver-delivery-toggle-panel .driver-delivery-label{
+ display:inline-block!important;flex:0 0 auto!important;font-size:10px!important;
+ white-space:nowrap!important;margin:0!important;
+}
+body.driver-user-mode #dashboard .driver-delivery-toggle-panel .driver-delivery-state,
+body.driver-portal-mode #dashboard .driver-delivery-toggle-panel .driver-delivery-state{
+ display:inline-block!important;font-size:9px!important;white-space:nowrap!important;margin:0!important;
+}
+body.driver-user-mode #dashboard .driver-orders-availability,
+body.driver-portal-mode #dashboard .driver-orders-availability{
+ margin:7px 0!important;padding:8px!important;border:1px solid rgba(200,166,107,.24)!important;
+ border-radius:9px!important;background:rgba(255,255,255,.025)!important;
+}
+body.driver-user-mode #dashboard .driver-orders-availability-head,
+body.driver-portal-mode #dashboard .driver-orders-availability-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+}
+body.driver-user-mode #dashboard .driver-orders-availability-head strong,
+body.driver-portal-mode #dashboard .driver-orders-availability-head strong{font-size:10px!important;letter-spacing:.3px!important}
+body.driver-user-mode #dashboard .driver-orders-availability-head strong span,
+body.driver-portal-mode #dashboard .driver-orders-availability-head strong span{color:#e3c994!important;font-size:13px!important;margin-left:5px!important}
+body.driver-user-mode #dashboard .driver-orders-refresh,
+body.driver-portal-mode #dashboard .driver-orders-refresh{
+ border:1px solid rgba(200,166,107,.45)!important;border-radius:6px!important;
+ padding:4px 7px!important;font-size:8px!important;background:#171513!important;color:#e3c994!important;
+}
+body.driver-user-mode #dashboard #driverOrdersAvailabilityNote,
+body.driver-portal-mode #dashboard #driverOrdersAvailabilityNote{display:block!important;margin-top:5px!important;font-size:9px!important;color:#d7c6a8!important}
+body.driver-user-mode #dashboard .driver-availability-actions button,
+body.driver-portal-mode #dashboard .driver-availability-actions button{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:3px!important;min-height:43px!important;
+ padding:6px 8px!important;text-align:left!important;white-space:normal!important;border-radius:7px!important;
+ font-size:10px!important;flex:1 1 0!important;min-width:0!important;
+}
+body.driver-user-mode #dashboard .driver-availability-actions button strong,
+body.driver-portal-mode #dashboard .driver-availability-actions button strong{font-size:10px!important;line-height:1.1!important}
+body.driver-user-mode #dashboard .driver-availability-actions button small,
+body.driver-portal-mode #dashboard .driver-availability-actions button small{font-size:8px!important;line-height:1.2!important;color:inherit!important;opacity:.95!important}
+body.driver-user-mode #dashboard .driver-availability-actions button.active.online,
+body.driver-portal-mode #dashboard .driver-availability-actions button.active.online{
+ background:#176b3b!important;border:2px solid #65f09a!important;color:#fff!important;
+ box-shadow:0 0 0 2px rgba(101,240,154,.22),0 0 13px rgba(50,220,120,.28)!important;
+}
+body.driver-user-mode #dashboard .driver-availability-actions button.active.busy,
+body.driver-portal-mode #dashboard .driver-availability-actions button.active.busy{
+ background:#8b2525!important;border:2px solid #ff7777!important;color:#fff!important;
+ box-shadow:0 0 0 2px rgba(255,100,100,.2),0 0 13px rgba(220,55,55,.25)!important;
+}
