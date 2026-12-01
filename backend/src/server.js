@@ -1592,7 +1592,7 @@ app.post('/api/drivers/selfie-verification',auth,only('DRIVER'),verifiedDriver,a
  if(!state.required)return res.status(409).json({error:'Սելֆիի ստուգման ժամկետը դեռ չի լրացել։'});
  if(state.status==='PENDING_REVIEW')return res.status(409).json({error:'Սելֆին արդեն ուղարկված է ադմինին։ Սպասեք ստուգմանը։'});
  const input=z.object({selfie:z.string().min(100).max(3500000)}).parse(req.body);
- const match=input.selfie.match(/^data:image\\/jpeg;base64,([A-Za-z0-9+/=]+)$/i);
+ const match=input.selfie.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/i);
  if(!match)return res.status(400).json({error:'Սելֆին պետք է նկարահանվի և ուղարկվի JPEG ձևաչափով։'});
  const bytes=Buffer.from(match[1],'base64');
  if(!bytes.length||bytes.length>2500000)return res.status(400).json({error:'Սելֆիի չափը պետք է լինի առավելագույնը 2.5 ՄԲ։'});
