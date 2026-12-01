@@ -728,15 +728,15 @@ async function driverView(){
     <p class="driver-admin-data"><strong>Վարորդական կարգեր՝</strong> ${esc((u.driverLicenseCategories||[]).join(', ')||'Դեռ նշված չէ')}<br><strong>Փոխանցման տուփ՝</strong> ${u.driverTransmission==='MANUAL'?'Ավտոմատ / մեխանիկական':'Ավտոմատ'}</p>
     <form id="driverDocsForm" class="docs-form">
      <h4>Վարորդական իրավունք</h4><div class="docs-upload-grid">
-      <label class="doc-upload-tile">Վարորդական՝ առջև<input type="file" name="front" accept="image/*" capture="environment" required><span class="doc-file-name">Ներբեռնված չէ</span></label>
-      <label class="doc-upload-tile">Վարորդական՝ հետև<input type="file" name="back" accept="image/*" capture="environment" required><span class="doc-file-name">Ներբեռնված չէ</span></label>
-      <label class="doc-upload-tile">Սելֆի<input type="file" name="selfie" accept="image/*" capture="user" required><span class="doc-file-name">Ներբեռնված չէ</span></label>
+      <div class="camera-capture-tile" data-camera-field="front"><strong>Վարորդական՝ առջև</strong><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Վարորդական՝ առջևի կողմ" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>ԲԱՑԵԼ ՏԵՍԱԽՑԻԿԸ</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ ՆԿԱՐԵԼ</button></div></div>
+      <div class="camera-capture-tile" data-camera-field="back"><strong>Վարորդական՝ հետև</strong><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Վարորդական՝ հետևի կողմ" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>ԲԱՑԵԼ ՏԵՍԱԽՑԻԿԸ</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ ՆԿԱՐԵԼ</button></div></div>
+      <div class="camera-capture-tile" data-camera-field="selfie"><strong>Դեմքի սելֆի</strong><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Դեմքի սելֆի" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>ԲԱՑԵԼ ԱՌԱՋԱՅԻՆ ՏԵՍԱԽՑԻԿԸ</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ ՆԿԱՐԵԼ</button></div></div>
      </div><h4>Անձնագիր կամ նույնականացման քարտ</h4>
      <label class="doc-type-select">Փաստաթղթի տեսակ<select name="passportDocumentType" required><option value="PASSPORT">Անձնագիր</option><option value="ID_CARD">Նույնականացման քարտ</option></select></label>
      <div class="docs-upload-grid">
-      <label id="identityFrontLabel" class="doc-upload-tile">Անձնագրի լուսանկարով էջ<input type="file" name="passportFront" accept="image/*" capture="environment" required><span class="doc-file-name">Ներբեռնված չէ</span></label>
-      <label id="identityBackLabel" class="doc-upload-tile">Անձնագրի գրանցման էջ<input type="file" name="passportBack" accept="image/*" capture="environment" required><span class="doc-file-name">Ներբեռնված չէ</span></label>
-     </div><button class="action docs-submit" type="submit">ՈՒՂԱՐԿԵԼ ՍՏՈՒԳՄԱՆ</button>
+      <label id="identityFrontLabel" class="doc-upload-tile">Անձնագրի լուսանկարով էջ<div class="camera-capture-tile" data-camera-field="passportFront"><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Անձնագրի դիմային կողմ" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>ԲԱՑԵԼ ՏԵՍԱԽՑԻԿԸ</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ ՆԿԱՐԵԼ</button></div></div></label>
+      <label id="identityBackLabel" class="doc-upload-tile">Անձնագրի գրանցման էջ<div class="camera-capture-tile" data-camera-field="passportBack"><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Անձնագրի հակառակ կողմ" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>ԲԱՑԵԼ ՏԵՍԱԽՑԻԿԸ</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ ՆԿԱՐԵԼ</button></div></div></label>
+     </div><p class="camera-capture-hint">Վարորդական իրավունքի, անձնագրի և սելֆիի լուսանկարները թույլատրվում են միայն տվյալ պահին բացված տեսախցիկով։ Պատկերասրահից կամ ֆայլերից ընտրել հնարավոր չէ։</p><button class="action docs-submit" type="submit">ՈՒՂԱՐԿԵԼ ՍՏՈՒԳՄԱՆ</button>
      <small class="secure-note">Անհրաժեշտ են բոլոր 5 լուսանկարները։</small>
     </form>
    </details></section>`}
@@ -907,19 +907,19 @@ document.querySelectorAll('[data-driver-close]').forEach(button=>button.addEvent
  const identityType=docsForm?.elements.passportDocumentType;
  const updateIdentityLabels=()=>{const isId=identityType?.value==='ID_CARD';const front=$('#identityFrontLabel'),back=$('#identityBackLabel');if(front?.childNodes[0])front.childNodes[0].textContent=isId?'Նույնականացման քարտի առջևի կողմ':'Անձնագրի լուսանկարով էջ';if(back?.childNodes[0])back.childNodes[0].textContent=isId?'Նույնականացման քարտի հետևի կողմ':'Անձնագրի գրանցման էջ'};
  identityType?.addEventListener('change',updateIdentityLabels);if(docsForm)updateIdentityLabels();
- docsForm?.querySelectorAll('.doc-upload-tile input[type="file"]').forEach(input=>input.addEventListener('change',()=>{const label=input.closest('.doc-upload-tile'),name=label?.querySelector('.doc-file-name');if(name)name.textContent=input.files?.[0]?.name||'Ներբեռնված չէ';label?.classList.toggle('has-file',Boolean(input.files?.length))}));
+ const docKeys=['front','back','selfie','passportFront','passportBack'];
+ const docsCamera=docsForm?bindCameraCaptureForm(docsForm,docKeys):null;
  if(docsForm)docsForm.onsubmit=async e=>{
   e.preventDefault();
-  const f=new FormData(docsForm),keys=['front','back','selfie','passportFront','passportBack'];
+  const f=new FormData(docsForm),keys=docKeys,photos=docsCamera?.getPayload()||{};
   const submitButton=docsForm.querySelector('button[type="submit"]');
   const controls=[...docsForm.querySelectorAll('input,select,button,textarea')];
   controls.forEach(control=>control.disabled=true);
   if(submitButton)submitButton.textContent='ՆԿԱՐՆԵՐԸ ՈՒՂԱՐԿՎՈՒՄ ԵՆ...';
   docsForm.setAttribute('aria-busy','true');
   try{
-   if(keys.some(k=>!(f.get(k) instanceof File)||!f.get(k).size))throw new Error('Խնդրում ենք ընտրել բոլոր 5 լուսանկարները։');
-   const images=await Promise.all(keys.map(k=>compressDriverImage(f.get(k))));
-   const result=await api('/api/drivers/documents',{method:'POST',body:JSON.stringify({front:images[0],back:images[1],selfie:images[2],passportFront:images[3],passportBack:images[4],passportDocumentType:f.get('passportDocumentType')})});
+   if(keys.some(k=>typeof photos[k]!=='string'||!photos[k].startsWith('data:image/')))throw new Error('Խնդրում ենք բոլոր 5 լուսանկարները նկարել ուղիղ տեսախցիկով։ Պատկերասրահից վերբեռնումը չի թույլատրվում։');
+   const result=await api('/api/drivers/documents',{method:'POST',body:JSON.stringify({front:photos.front,back:photos.back,selfie:photos.selfie,passportFront:photos.passportFront,passportBack:photos.passportBack,passportDocumentType:f.get('passportDocumentType')})});
    message('#appMessage',result.message);await showApp();
   }catch(err){controls.forEach(control=>control.disabled=false);if(submitButton)submitButton.textContent='⬆ ՈՒՂԱՐԿԵԼ ՍՏՈՒԳՄԱՆ';docsForm.removeAttribute('aria-busy');message('#appMessage',err.message,true);message('#ocrStatus',err.message,true)}
  };
