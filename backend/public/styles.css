@@ -6206,3 +6206,22 @@ body.driver-user-mode #appPanel #welcome{display:flex;align-items:center;flex-wr
 #driverWalletQuickButton strong{color:#fff;font-size:12px}
 #driverOrderHistoryQuickButton:focus-visible,#driverWalletQuickButton:focus-visible{outline:2px solid #dfbd79;outline-offset:3px}
 @media(max-width:560px){#dashboard .admin-main-nav{gap:5px}#dashboard .admin-main-nav>button{font-size:10px;padding:7px 9px;min-height:35px}#driverOrderHistoryQuickButton,#driverWalletQuickButton{font-size:11px;padding:7px 9px}}
+
+
+/* Driver work controls: keep delivery mode beside availability, and expose three clear bottom tabs. */
+body.driver-user-mode #dashboard .driver-bottom-dock,
+body.driver-portal-mode #dashboard .driver-bottom-dock{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body.driver-portal-mode #dashboard .driver-availability-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+body.driver-portal-mode #dashboard .driver-availability-actions .driver-delivery-inline{
+ min-height:38px;padding:8px 11px;border:1px solid rgba(216,179,108,.65);border-radius:10px;
+ background:linear-gradient(135deg,#24211b,#151719);color:#f0d69e;font-size:11px;font-weight:900;
+ white-space:nowrap;cursor:pointer
+}
+body.driver-portal-mode #dashboard .driver-availability-actions .driver-delivery-inline.active{
+ background:linear-gradient(135deg,#174d38,#102a21);border-color:#3bbd7b;color:#d8ffe8;
+ box-shadow:0 0 0 1px rgba(59,189,123,.18)
+}
+body.driver-portal-mode #dashboard .driver-availability-actions .driver-delivery-inline:disabled{opacity:.45;cursor:not-allowed}
+body.driver-portal-mode #dashboard .driver-selfie-check{margin:12px 0;padding:15px;border:1px solid rgba(216,179,108,.65);border-radius:14px;background:linear-gradient(145deg,#171a1c,#0d1011);color:#f1e5cd}
+body.driver-portal-mode #dashboard .driver-selfie-check h3{color:#e8c77f;font-size:14px}
+body.driver-portal-mode #dashboard .driver-selfie-check p{color:#d6cbb7;font-size:12px;line-height:1.5}
