@@ -619,6 +619,11 @@ function bindCameraCaptureForm(form,fieldNames){
  const tiles=Array.from(form.querySelectorAll('[data-camera-field]'));
  let stepIndex=0;
  const grid=form.querySelector('.camera-capture-grid');
+ if(form.id==='driverPeriodicVerificationForm'||form.id==='driverSelfieVerificationForm'){
+  const photoPanel=form.closest('.driver-periodic-verification');const profileHeader=document.querySelector('#welcome');
+  const positionPanel=()=>{const rect=profileHeader?.getBoundingClientRect();const top=rect?Math.max(150,Math.min(window.innerHeight*.52,rect.bottom+8)):190;photoPanel?.style.setProperty('--photo-panel-top',top+'px')};
+  document.body.classList.add('photo-verification-open');positionPanel();window.addEventListener('resize',positionPanel,{passive:true});
+ }
  const progress=document.createElement('div');progress.className='camera-capture-hint camera-sequence-progress';progress.setAttribute('aria-live','polite');
  const progressLabel=document.createElement('strong');progressLabel.className='camera-sequence-label';progress.append(progressLabel);
  const previous=document.createElement('button');previous.type='button';previous.className='action secondary camera-sequence-previous';previous.textContent='ՆԱԽՈՐԴԸ';previous.hidden=true;progress.append(previous);
