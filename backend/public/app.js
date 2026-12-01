@@ -621,7 +621,7 @@ function bindCameraCaptureForm(form,fieldNames){
  const grid=form.querySelector('.camera-capture-grid');
  if(form.id==='driverPeriodicVerificationForm'||form.id==='driverSelfieVerificationForm'){
   const photoPanel=form.closest('.driver-periodic-verification');const profileHeader=document.querySelector('#welcome');
-  const positionPanel=()=>{const rect=profileHeader?.getBoundingClientRect();const top=rect?Math.max(150,Math.min(window.innerHeight*.52,rect.bottom+8)):190;photoPanel?.style.setProperty('--photo-panel-top',top+'px')};
+  const positionPanel=()=>{const rect=profileHeader?.getBoundingClientRect();const top=rect?Math.max(150,rect.bottom+8):190;photoPanel?.style.setProperty('--photo-panel-top',top+'px')};
   document.body.classList.add('photo-verification-open');positionPanel();window.addEventListener('resize',positionPanel,{passive:true});
  }
  const progress=document.createElement('div');progress.className='camera-capture-hint camera-sequence-progress';progress.setAttribute('aria-live','polite');
