@@ -682,10 +682,11 @@ async function driverView(){
    </details></section>`}
   </section>
   <nav class="driver-bottom-dock" aria-label="Վարորդի հիմնական բաժիններ">
-   <button type="button" data-driver-bottom-tab="rating"><b>★</b><span>Վարկանիշ / պատմություն</span></button>
-   <button type="button" data-driver-bottom-tab="balance"><b>₽</b><span>Հաշվեկշիռ / պատմություն</span></button>
-   <button type="button" data-driver-bottom-tab="orders"><b>▤</b><span>Պատվերներ / պատմություն</span></button>
-   <button type="button" data-driver-bottom-tab="legal"><b>§</b><span>Իրավական պայմաններ</span></button>
+   <button type="button" data-driver-bottom-tab="home" class="active"><b>⌂</b><span>Գլխավոր</span></button>
+   <button type="button" data-driver-bottom-tab="orders"><b>▤</b><span>Պատվերներ</span></button>
+   <button type="button" data-driver-bottom-tab="balance"><b>▣</b><span>Եկամուտ</span></button>
+   <button type="button" data-driver-bottom-tab="history"><b>◷</b><span>Պատմություն</span></button>
+   <button type="button" data-driver-bottom-tab="profile"><b>♙</b><span>Պրոֆիլ</span></button>
   </nav>
   ${((u.vehicleMake&&u.vehicleModel&&u.vehiclePlate)&&u.vehicleDocumentsStatus!=='REJECTED')||['PENDING_REVIEW','APPROVED'].includes(u.vehicleDocumentsStatus)?'':`<section class="driver-vehicle-panel">
    <details open><summary>🚘 ԻՄ ՄԵՔԵՆԱՆ ԵՎ ՓԱՍՏԱԹՂԹԵՐԸ</summary>
@@ -790,12 +791,13 @@ const periodicForm=$('#driverPeriodicVerificationForm');if(periodicForm){const f
 document.querySelectorAll('[data-driver-close]').forEach(button=>button.addEventListener('click',()=>{const panel=$('#'+button.dataset.driverClose);if(panel)panel.hidden=true}));
  document.querySelectorAll('[data-driver-bottom-tab]').forEach(button=>button.addEventListener('click',()=>{
   const tab=button.dataset.driverBottomTab;
-  if(tab==='rating')$('#driverRatingHistoryButton')?.click();
+  if(tab==='home')window.scrollTo({top:0,behavior:'smooth'});
   else if(tab==='balance')$('#driverBalanceMenuButton')?.click();
   else if(tab==='orders'){
    const panel=$('#myOrders');if(panel){panel.hidden=false;drawOrders('ALL');$('#driverOrdersPanelTitle').textContent='Պատվերների ամբողջական պատմություն';panel.scrollIntoView({behavior:'smooth',block:'nearest'})}
   }
-  else if(tab==='legal')$('#roleLegalDocuments')?.scrollIntoView({behavior:'smooth',block:'start'});
+  else if(tab==='history')$('#driverRatingHistoryButton')?.click();
+  else if(tab==='profile')$('.driver-profile-summary')?.scrollIntoView({behavior:'smooth',block:'start'});
   document.querySelectorAll('[data-driver-bottom-tab]').forEach(item=>item.classList.toggle('active',item===button));
  }));
  $('#driverPendingToggle')?.addEventListener('click',()=>{const panel=$('#driverPendingPanel');panel.hidden=!panel.hidden;$('#driverPendingToggle').classList.toggle('active',!panel.hidden);$('#driverPendingToggle').setAttribute('aria-expanded',String(!panel.hidden))});
