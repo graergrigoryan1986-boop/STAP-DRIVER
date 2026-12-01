@@ -1653,6 +1653,23 @@ app.delete('/api/drivers/gallery/:photoId',auth,only('DRIVER'),asyncRoute(async(
  await prisma.driverPhoto.delete({where:{id:p.id}});res.json({success:true});
 }));
 
+app.delete('/api/admin/drivers/:id/photos',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+ const {category}=z.object({category:z.enum(['documents','vehicle','periodic','profile','gallery'])}).parse(req.body);
+ const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{id:true}});
+ if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
+ if(category==='gallery'){
+  const result=await prisma.driverPhoto.deleteMany({where:{userId:driver.id}});
+  return res.json({message:'Հեռացվել է '+result.count+' լրացուցիչ լուսանկար։',deleted:result.count});
+ }
+ const fields={
+  documents:{driverLicenseFront:null,driverLicenseBack:null,driverLicenseSelfie:null,passportFront:null,passportBack:null},
+  vehicle:{vehiclePhotosFront:null,vehiclePhotosBack:null,vehiclePhotosLeft:null,vehiclePhotosRight:null,vehicleRegistrationFront:null,vehicleRegistrationBack:null},
+  periodic:{periodicVehicleFront:null,periodicVehicleBack:null,periodicVehicleLeft:null,periodicVehicleRight:null,periodicFaceSelfie:null,approvedPeriodicVehicleFront:null,approvedPeriodicVehicleBack:null,approvedPeriodicVehicleLeft:null,approvedPeriodicVehicleRight:null,approvedPeriodicFaceSelfie:null},
+  profile:{driverProfilePhoto:null,pendingDriverProfilePhoto:null}
+ };
+ await prisma.user.update({where:{id:driver.id},data:fields[category]});
+ res.json({message:'Ընտրված լուսանկարների խումբը հեռացվեց։'});
+}));
 app.get('/api/admin/drivers/:id/verification-profile',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{
   id:true,name:true,email:true,phone:true,role:true,isVerified:true,isBlocked:true,createdAt:true,driverVerifiedAt:true,rating:true,balanceAmd:true,driverDeliveryEnabled:true, driverAvailability:true,driverTransmission:true,
