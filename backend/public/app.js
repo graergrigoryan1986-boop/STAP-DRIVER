@@ -655,7 +655,7 @@ function bindCameraCaptureForm(form,fieldNames){
    tile.querySelector(':scope > strong')?.setAttribute('hidden','');
    let guide=tile.querySelector('.camera-example-guide');
    if(!guide){guide=document.createElement('div');guide.className='camera-example-guide';guide.innerHTML=guideMarkup(name);tile.insertBefore(guide,status);}
-   start.textContent='ՆԿԱՐԵԼ';take.textContent='ՆԿԱՐԵԼ';retake.textContent='ԿՐԿԻՆ ՆԿԱՐԵԼ';
+   start.textContent='＋';start.setAttribute('aria-label','Լուսանկարել');take.textContent='ՆԿԱՐԵԼ';retake.textContent='ԿՐԿԻՆ ՆԿԱՐԵԼ';
   }
   start.addEventListener('click',async()=>{
    stopCamera();
