@@ -620,8 +620,8 @@ function bindCameraCaptureForm(form,fieldNames){
  let stepIndex=0;
  const grid=form.querySelector('.camera-capture-grid');
  if(form.id==='driverPeriodicVerificationForm'||form.id==='driverSelfieVerificationForm'){
-  const photoPanel=form.closest('.driver-periodic-verification');const profileHeader=document.querySelector('#welcome');
-  const positionPanel=()=>{const rect=profileHeader?.getBoundingClientRect();const top=rect?Math.max(150,rect.bottom+8):190;photoPanel?.style.setProperty('--photo-panel-top',top+'px')};
+  const photoPanel=form.closest('.driver-periodic-verification');const profileHeader=document.querySelector('#appPanel > .account-head');
+  const positionPanel=()=>{const rect=profileHeader?.getBoundingClientRect();const top=rect?Math.max(120,Math.ceil(rect.bottom+8)):190;photoPanel?.style.setProperty('--photo-panel-top',top+'px')};
   document.body.classList.add('photo-verification-open');positionPanel();window.addEventListener('resize',positionPanel,{passive:true});
  }
  const progress=document.createElement('div');progress.className='camera-capture-hint camera-sequence-progress';progress.setAttribute('aria-live','polite');
@@ -647,7 +647,7 @@ function bindCameraCaptureForm(form,fieldNames){
    tile.querySelector(':scope > strong')?.setAttribute('hidden','');
    let guide=tile.querySelector('.camera-example-guide');
    if(!guide){guide=document.createElement('div');guide.className='camera-example-guide';guide.innerHTML=guideMarkup(name);tile.insertBefore(guide,status);}
-   start.textContent='ՍՖՈՏԱԳՐԱՖԵԼ';take.textContent='ՍՖՈՏԱԳՐԱՖԵԼ';retake.textContent='ՎԵՐԱՆԿԱՐԵԼ';
+   start.textContent='ՆԿԱՐԵԼ';take.textContent='ՆԿԱՐԵԼ';retake.textContent='ԿՐԿԻՆ ՆԿԱՐԵԼ';
   }
   start.addEventListener('click',async()=>{
    stopCamera();
