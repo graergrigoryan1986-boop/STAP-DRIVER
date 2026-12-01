@@ -6364,3 +6364,40 @@ body:has(#driverVehicleForm) #driverVehicleForm{
   aspect-ratio:4/3!important;min-height:46vh!important;max-height:64vh!important
  }
 }
+
+
+/* Admin-requested vehicle photo check: compact, scroll-safe camera sheet */
+@media(max-width:600px){
+ body:has(#driverPeriodicVerificationForm){overflow:hidden!important}
+ body:has(#driverPeriodicVerificationForm) .driver-periodic-verification{
+  top:8px!important;left:50%!important;transform:translateX(-50%)!important;
+  width:calc(100vw - 16px)!important;max-width:520px!important;
+  min-height:0!important;height:auto!important;max-height:calc(100dvh - 16px)!important;
+  padding:12px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;box-sizing:border-box!important
+ }
+ body:has(#driverPeriodicVerificationForm) .driver-periodic-verification h3{font-size:15px!important;line-height:1.25!important;margin-bottom:7px!important}
+ body:has(#driverPeriodicVerificationForm) .driver-periodic-verification>p{font-size:12px!important;line-height:1.4!important;margin:6px 0 10px!important}
+ body:has(#driverPeriodicVerificationForm) .camera-capture-grid{gap:9px!important}
+ body:has(#driverPeriodicVerificationForm) .camera-capture-tile{padding:10px!important;gap:7px!important}
+ body:has(#driverPeriodicVerificationForm) .camera-capture-tile::before,
+ body:has(#driverPeriodicVerificationForm) .camera-capture-video,
+ body:has(#driverPeriodicVerificationForm) .camera-capture-preview{
+  min-height:150px!important;max-height:28dvh!important;aspect-ratio:16/10!important
+ }
+ body:has(#driverPeriodicVerificationForm) .camera-capture-tile.camera-focus-active .camera-capture-video,
+ body:has(#driverPeriodicVerificationForm) .camera-capture-tile.camera-focus-active .camera-capture-preview{
+  min-height:190px!important;max-height:36dvh!important;aspect-ratio:4/3!important
+ }
+ body:has(#driverPeriodicVerificationForm) .camera-capture-tile>strong{font-size:13px!important}
+ body:has(#driverPeriodicVerificationForm) .camera-capture-status{font-size:11px!important;margin:2px 0!important}
+ body:has(#driverPeriodicVerificationForm) .camera-capture-actions{gap:7px!important}
+ body:has(#driverPeriodicVerificationForm) .camera-capture-actions .action,
+ body:has(#driverPeriodicVerificationForm) #driverVerificationSubmit{min-height:42px!important;padding:9px 12px!important;font-size:12px!important}
+ body:has(#driverPeriodicVerificationForm) .camera-capture-hint{font-size:10px!important;line-height:1.35!important;margin:8px 0!important}
+}
+@media(max-height:650px) and (max-width:600px){
+ body:has(#driverPeriodicVerificationForm) .driver-periodic-verification{max-height:calc(100dvh - 10px)!important;top:5px!important;padding:9px!important}
+ body:has(#driverPeriodicVerificationForm) .camera-capture-tile.camera-focus-active .camera-capture-video,
+ body:has(#driverPeriodicVerificationForm) .camera-capture-tile.camera-focus-active .camera-capture-preview{min-height:145px!important;max-height:30dvh!important}
+}
