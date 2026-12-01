@@ -419,3 +419,23 @@ body.driver-portal-mode #dashboard .driver-bottom-dock>button:nth-child(4),
 body.driver-user-mode #dashboard .driver-bottom-dock>button:nth-child(4){order:1!important}
 body.driver-portal-mode #dashboard .driver-bottom-dock>button:nth-child(3),
 body.driver-user-mode #dashboard .driver-bottom-dock>button:nth-child(3){order:2!important}
+
+
+/* Verified driver: icon only, green, beside the rating in the top account line. */
+body.driver-portal-mode #dashboard .driver-verified-pill:empty,
+body.driver-user-mode #dashboard .driver-verified-pill:empty{
+  display:none!important;
+}
+body.driver-portal-mode #dashboard .driver-verified-pill,
+body.driver-user-mode #dashboard .driver-verified-pill{
+  border:0!important;background:none!important;padding:0!important;
+}
+body.driver-portal-mode #appPanel #welcome .driver-verified-check,
+body.driver-user-mode #appPanel #welcome .driver-verified-check{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:19px!important;height:19px!important;min-width:19px!important;
+  margin:0 0 0 6px!important;padding:0!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;color:#35d477!important;
+  font:900 21px/1 Arial,sans-serif!important;vertical-align:middle!important;
+  box-shadow:none!important;
+}
