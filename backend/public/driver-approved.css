@@ -78,3 +78,52 @@ body.driver-portal-mode .logout-bottom button,body.driver-user-mode .logout-bott
  body.driver-portal-mode #dashboard .driver-bottom-dock button,body.driver-user-mode #dashboard .driver-bottom-dock button{min-height:49px!important}
  body.driver-portal-mode #dashboard .driver-bottom-dock button b,body.driver-user-mode #dashboard .driver-bottom-dock button b{font-size:16px}
 }
+
+
+/* Ultra-compact driver dashboard — phone-first sizing */
+body.driver-portal-mode #account,body.driver-user-mode #account{padding:5px 0 62px!important}
+body.driver-portal-mode #account>.container,body.driver-user-mode #account>.container{width:calc(100% - 8px)!important;max-width:760px!important}
+body.driver-portal-mode #appPanel,body.driver-user-mode #appPanel{padding:7px!important;border-radius:10px!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
+body.driver-portal-mode #appPanel .account-head,body.driver-user-mode #appPanel .account-head{padding:0 0 6px!important;margin-bottom:7px!important}
+body.driver-portal-mode #appPanel .welcome-line,body.driver-user-mode #appPanel .welcome-line{gap:6px!important}
+body.driver-portal-mode #appPanel .welcome-avatar,body.driver-user-mode #appPanel .welcome-avatar{width:29px!important;height:29px!important;border-width:1px!important;font-size:13px!important}
+body.driver-portal-mode #appPanel #welcome,body.driver-user-mode #appPanel #welcome{font-size:16px!important;line-height:1.1!important}
+body.driver-portal-mode #accountMeta,body.driver-user-mode #accountMeta{font-size:8px!important;line-height:1.2!important}
+body.driver-portal-mode #dashboard,body.driver-user-mode #dashboard{gap:6px!important}
+body.driver-portal-mode #dashboard .driver-screen-heading,body.driver-user-mode #dashboard .driver-screen-heading{gap:3px 6px!important;padding:2px 1px 6px!important}
+body.driver-portal-mode #dashboard .driver-screen-brand,body.driver-user-mode #dashboard .driver-screen-brand{font-size:7px!important;letter-spacing:2px!important}
+body.driver-portal-mode #dashboard .driver-screen-heading strong,body.driver-user-mode #dashboard .driver-screen-heading strong{font-size:16px!important;line-height:1.05!important}
+body.driver-portal-mode #dashboard .driver-verified-pill,body.driver-user-mode #dashboard .driver-verified-pill{padding:3px 5px!important;font-size:6px!important;letter-spacing:0!important}
+body.driver-portal-mode #dashboard .driver-profile-summary,body.driver-user-mode #dashboard .driver-profile-summary,body.driver-portal-mode #dashboard .driver-pending-compact,body.driver-user-mode #dashboard .driver-pending-compact,body.driver-portal-mode #dashboard .driver-compact-section,body.driver-user-mode #dashboard .driver-compact-section,body.driver-portal-mode #dashboard .driver-compact-panel,body.driver-user-mode #dashboard .driver-compact-panel,body.driver-portal-mode #dashboard .driver-onboarding,body.driver-user-mode #dashboard .driver-onboarding,body.driver-portal-mode #dashboard .driver-periodic-verification,body.driver-user-mode #dashboard .driver-periodic-verification,body.driver-portal-mode #dashboard .driver-vehicle-panel,body.driver-user-mode #dashboard .driver-vehicle-panel,body.driver-portal-mode #dashboard .driver-docs-compact,body.driver-user-mode #dashboard .driver-docs-compact{padding:7px!important;border-radius:8px!important;box-shadow:none!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-heading,body.driver-user-mode #dashboard .driver-profile-summary-heading{gap:5px!important;font-size:7px!important;letter-spacing:.5px!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-heading strong,body.driver-user-mode #dashboard .driver-profile-summary-heading strong{font-size:10px!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-stats,body.driver-user-mode #dashboard .driver-profile-summary-stats{gap:5px!important;margin-top:6px!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-stats article,body.driver-user-mode #dashboard .driver-profile-summary-stats article{padding:6px!important;border-radius:6px!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-stats small,body.driver-user-mode #dashboard .driver-profile-summary-stats small{font-size:6px!important;letter-spacing:.3px!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-stats strong,body.driver-user-mode #dashboard .driver-profile-summary-stats strong{font-size:12px!important;margin-top:2px!important}
+body.driver-portal-mode #dashboard .driver-pending-toggle,body.driver-user-mode #dashboard .driver-pending-toggle{gap:2px 5px!important;padding:7px!important;border-radius:7px!important}
+body.driver-portal-mode #dashboard .driver-pending-toggle>span,body.driver-user-mode #dashboard .driver-pending-toggle>span{font-size:7px!important;letter-spacing:.5px!important}
+body.driver-portal-mode #dashboard .driver-pending-toggle>b,body.driver-user-mode #dashboard .driver-pending-toggle>b{font-size:14px!important}
+body.driver-portal-mode #dashboard .driver-pending-toggle small,body.driver-user-mode #dashboard .driver-pending-toggle small{font-size:7px!important;line-height:1.2!important}
+body.driver-portal-mode #dashboard .driver-compact-section h3,body.driver-user-mode #dashboard .driver-compact-section h3,body.driver-portal-mode #dashboard .driver-panel-title h3,body.driver-user-mode #dashboard .driver-panel-title h3{font-size:14px!important}
+body.driver-portal-mode #dashboard .driver-bottom-dock,body.driver-user-mode #dashboard .driver-bottom-dock{position:sticky!important;bottom:3px!important;gap:2px!important;margin:6px auto 0!important;padding:3px!important;border-radius:9px!important}
+body.driver-portal-mode #dashboard .driver-bottom-dock button,body.driver-user-mode #dashboard .driver-bottom-dock button{min-height:34px!important;height:34px!important;gap:1px!important;padding:2px 0!important;border-radius:6px!important}
+body.driver-portal-mode #dashboard .driver-bottom-dock button b,body.driver-user-mode #dashboard .driver-bottom-dock button b{font-size:11px!important;line-height:1!important}
+body.driver-portal-mode #dashboard .driver-bottom-dock button span,body.driver-user-mode #dashboard .driver-bottom-dock button span{font-size:6px!important;line-height:1!important;letter-spacing:0!important}
+body.driver-portal-mode #dashboard .driver-balance-overview,body.driver-user-mode #dashboard .driver-balance-overview{gap:3px!important;margin:6px 0!important}
+body.driver-portal-mode #dashboard .driver-balance-overview article,body.driver-user-mode #dashboard .driver-balance-overview article{padding:5px 4px!important;border-radius:6px!important}
+body.driver-portal-mode #dashboard .driver-balance-overview small,body.driver-user-mode #dashboard .driver-balance-overview small{font-size:6px!important}
+body.driver-portal-mode #dashboard .driver-balance-overview strong,body.driver-user-mode #dashboard .driver-balance-overview strong{font-size:10px!important;margin-top:3px!important}
+body.driver-portal-mode #dashboard .ledger-row,body.driver-user-mode #dashboard .ledger-row{padding:6px!important;gap:6px!important}
+body.driver-portal-mode #dashboard .ledger-row strong,body.driver-user-mode #dashboard .ledger-row strong{font-size:9px!important}
+body.driver-portal-mode #dashboard .ledger-row small,body.driver-user-mode #dashboard .ledger-row small{font-size:7px!important}
+body.driver-portal-mode #dashboard .ledger-row>b,body.driver-user-mode #dashboard .ledger-row>b{font-size:9px!important}
+body.driver-portal-mode #dashboard button.action,body.driver-user-mode #dashboard button.action{min-height:26px!important;padding:4px 7px!important;font-size:7px!important;border-radius:6px!important}
+body.driver-portal-mode #dashboard input,body.driver-portal-mode #dashboard select,body.driver-portal-mode #dashboard textarea,body.driver-user-mode #dashboard input,body.driver-user-mode #dashboard select,body.driver-user-mode #dashboard textarea{min-height:28px!important;padding:5px 6px!important;font-size:9px!important;border-radius:6px!important}
+body.driver-portal-mode #dashboard label,body.driver-user-mode #dashboard label{font-size:8px!important}
+body.driver-portal-mode .logout-bottom,body.driver-user-mode .logout-bottom{margin:6px 0 0!important}
+body.driver-portal-mode .logout-bottom button,body.driver-user-mode .logout-bottom button{min-height:25px!important;padding:4px 12px!important;font-size:8px!important}
+@media(max-width:520px){
+ body.driver-portal-mode #appPanel,body.driver-user-mode #appPanel{padding:5px!important}
+ body.driver-portal-mode #dashboard .driver-bottom-dock button span,body.driver-user-mode #dashboard .driver-bottom-dock button span{font-size:5.5px!important}
+}
