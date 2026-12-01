@@ -928,9 +928,9 @@ function maskDriverOrderContacts(order,now=new Date()){
 }
 async function dispatchDueDailySelfieChecks(){
  const now=new Date();
- const dueDrivers=await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,driverSelfieVerificationStatus:'NOT_DUE',driverSelfieVerificationDueAt:{lte:now}},select:{id:true,name:true,phone:true}});
+ const dueDrivers=await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,driverSelfieVerificationStatus:{in:['NOT_DUE','APPROVED']},driverSelfieVerificationDueAt:{lte:now}},select:{id:true,name:true,phone:true}});
  for(const driver of dueDrivers){
-  const claimed=await prisma.user.updateMany({where:{id:driver.id,driverSelfieVerificationStatus:'NOT_DUE',driverSelfieVerificationDueAt:{lte:now}},data:{driverSelfieVerificationStatus:'REQUIRED'}});
+  const claimed=await prisma.user.updateMany({where:{id:driver.id,driverSelfieVerificationStatus:{in:['NOT_DUE','APPROVED']},driverSelfieVerificationDueAt:{lte:now}},data:{driverSelfieVerificationStatus:'REQUIRED'}});
   if(claimed.count)await sendUserNotification(driver.id,{title:'ՊԱՏԱՀԱԿԱՆ ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄ',message:'Ժամանակն է անցնել ամենօրյա պատահական սելֆիի ստուգումը։ Բացեք վարորդի հավելվածը և նկարեք ձեզ ուղիղ տեսախցիկով։ Մինչև հաստատումը նոր պատվերները ժամանակավորապես փակ են։',type:'DRIVER_SELFIE_REQUIRED'});
  }
 }
