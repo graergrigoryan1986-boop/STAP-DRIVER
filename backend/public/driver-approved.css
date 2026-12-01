@@ -520,3 +520,13 @@ body.driver-user-mode #dashboard .driver-availability-actions button.active.busy
 body.driver-user-mode #dashboard .driver-availability-actions button:not(.active),body.driver-portal-mode #dashboard .driver-availability-actions button:not(.active){background:#17191d!important;border:1px solid #555!important;color:#aaa!important;box-shadow:none!important;opacity:.62!important}
 body.driver-user-mode #dashboard .driver-availability-actions button.active strong,body.driver-portal-mode #dashboard .driver-availability-actions button.active strong{font-weight:900!important;color:#fff!important}
 body.driver-user-mode #dashboard .driver-availability-actions button.active small,body.driver-portal-mode #dashboard .driver-availability-actions button.active small{color:#fff!important;font-weight:700!important}
+
+
+/* Compact driver identity and single wallet shortcut in the top row */
+body.driver-user-mode #dashboard .driver-screen-heading.driver-compact-topline{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:3px 1px 7px!important;border-bottom:1px solid var(--driver-line)!important}
+body.driver-user-mode #dashboard .driver-top-identity{display:flex;align-items:center;gap:8px;min-width:0}
+body.driver-user-mode #dashboard .driver-top-identity>strong{font-size:13px!important;color:#f4f1ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.driver-user-mode #dashboard .driver-top-rating{display:inline-flex;align-items:center;gap:4px;color:#e8c77e;font-size:11px;font-weight:800;white-space:nowrap}
+body.driver-user-mode #dashboard .driver-verified-check{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#16864b;color:#fff;font-size:10px;font-style:normal;line-height:1}
+body.driver-user-mode #dashboard .driver-top-balance{flex:0 0 auto;min-height:25px;padding:4px 8px;border:1px solid rgba(200,166,107,.45);border-radius:7px;background:#171a18;color:#e8c77e;font-size:8px;font-weight:900;white-space:nowrap}
+body.driver-user-mode #dashboard .driver-profile-summary{display:none!important}
