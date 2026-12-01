@@ -6691,3 +6691,29 @@ body:has(#driverVehicleForm) #driverVehicleForm{
     padding:14px!important;
   }
 }
+
+
+/* Vehicle photo check: full-height window, fixed to both screen edges, no scrolling. */
+body:has(#driverPeriodicVerificationForm){overflow:hidden!important;height:100dvh!important}
+body:has(#driverPeriodicVerificationForm) .driver-periodic-verification{
+ position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:0!important;
+ transform:none!important;width:100vw!important;max-width:none!important;
+ height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+ margin:0!important;padding:12px!important;overflow:hidden!important;
+ overscroll-behavior:none!important;box-sizing:border-box!important;border-radius:0!important;
+}
+body:has(#driverPeriodicVerificationForm) .driver-periodic-verification .camera-capture-grid{min-height:0!important;overflow:hidden!important}
+body:has(#driverPeriodicVerificationForm) .driver-periodic-verification .camera-capture-tile{min-height:0!important;padding:8px!important;gap:6px!important}
+body:has(#driverPeriodicVerificationForm) .driver-periodic-verification .camera-capture-video,
+body:has(#driverPeriodicVerificationForm) .driver-periodic-verification .camera-capture-preview{
+ min-height:22dvh!important;max-height:30dvh!important;aspect-ratio:16/9!important;object-fit:contain!important
+}
+body:has(#driverPeriodicVerificationForm) .driver-periodic-verification .camera-capture-actions{gap:6px!important;margin:4px 0 0!important}
+body:has(#driverPeriodicVerificationForm) .driver-periodic-verification .camera-capture-actions .action,
+body:has(#driverPeriodicVerificationForm) #driverVerificationSubmit{min-height:42px!important;padding:8px 10px!important}
+@media(max-height:650px){
+ body:has(#driverPeriodicVerificationForm) .driver-periodic-verification{padding:8px!important}
+ body:has(#driverPeriodicVerificationForm) .driver-periodic-verification .camera-capture-video,
+ body:has(#driverPeriodicVerificationForm) .driver-periodic-verification .camera-capture-preview{min-height:18dvh!important;max-height:24dvh!important}
+ body:has(#driverPeriodicVerificationForm) .driver-periodic-verification .camera-capture-actions .action{min-height:36px!important;padding:6px!important}
+}
