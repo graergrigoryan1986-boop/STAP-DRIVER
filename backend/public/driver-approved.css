@@ -502,3 +502,13 @@ body.driver-portal-mode #dashboard .driver-delivery-state,
 body.driver-user-mode #dashboard .driver-delivery-state{
  font-size:9px!important;white-space:nowrap!important;margin:0!important;opacity:.8!important
 }
+
+
+/* Clear driver availability choices: label and meaning visible together */
+body.driver-user-mode #dashboard .driver-availability-bar{gap:6px!important;padding:8px!important}
+body.driver-user-mode #dashboard .driver-availability-label{width:100%!important;font-size:9px!important;letter-spacing:.35px!important}
+body.driver-user-mode #dashboard .driver-availability-actions{gap:7px!important}
+body.driver-user-mode #dashboard .driver-availability-actions button{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;min-height:43px!important;padding:6px 8px!important;text-align:left!important;white-space:normal!important;border-radius:7px!important;font-size:10px!important}
+body.driver-user-mode #dashboard .driver-availability-actions button strong{font-size:10px!important;line-height:1.1!important}
+body.driver-user-mode #dashboard .driver-availability-actions button small{font-size:8px!important;font-weight:500!important;line-height:1.2!important;color:inherit!important;opacity:.9!important}
+body.driver-user-mode #dashboard .driver-availability-bar>small.driver-availability-current{font-size:8px!important;line-height:1.35!important;color:#e5d3b3!important}
