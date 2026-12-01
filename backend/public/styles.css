@@ -6171,3 +6171,24 @@ body.driver-user-mode #appPanel #welcome{display:flex;align-items:center;flex-wr
 .driver-docs-request-alert strong{display:block;margin-bottom:7px;color:#f0c978;font-size:14px;letter-spacing:.04em}
 .driver-docs-request-alert p{margin:6px 0;font-size:14px;line-height:1.65}
 .driver-docs-compact details[open]>.docs-form{display:block}
+
+/* Unified admin driver profile: consistent executive black / ivory / gold palette. */
+#dashboard .admin-unified-photo-profile{background:#0b0d10!important;border:1px solid rgba(211,177,112,.7)!important;color:#f4efe5!important;box-shadow:0 16px 42px rgba(0,0,0,.28)!important}
+#dashboard .admin-unified-photo-profile .unified-profile-heading{border-bottom-color:rgba(211,177,112,.4)!important}
+#dashboard .admin-unified-photo-profile .unified-profile-heading h3,
+#dashboard .admin-unified-photo-profile .unified-profile-data h4,
+#dashboard .admin-unified-photo-profile .unified-photo-group h4{color:#e8c77f!important}
+#dashboard .admin-unified-photo-profile .unified-profile-data,
+#dashboard .admin-unified-photo-profile .unified-photo-group{background:#14171c!important;border-color:rgba(211,177,112,.3)!important}
+#dashboard .admin-unified-photo-profile .unified-data-grid span{color:#d2c8b8!important}
+#dashboard .admin-unified-photo-profile .unified-data-grid b{color:#fff!important}
+#dashboard .admin-unified-photo-profile .admin-personal-editor{background:#111419!important;border-color:rgba(211,177,112,.48)!important}
+#dashboard .admin-unified-photo-profile .admin-personal-editor label{display:flex;flex-direction:column;gap:6px;color:#e5cf9f!important;font-size:12px;font-weight:700}
+#dashboard .admin-unified-photo-profile .admin-personal-editor input,
+#dashboard .admin-unified-photo-profile .admin-personal-editor select{width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:10px 12px!important;background:#090b0e!important;color:#f8f3e9!important;border:1px solid rgba(211,177,112,.42)!important;border-radius:8px!important}
+#dashboard .admin-unified-photo-profile .admin-personal-editor input:focus,
+#dashboard .admin-unified-photo-profile .admin-personal-editor select:focus{outline:2px solid #d8b66f!important;outline-offset:1px}
+#dashboard .admin-unified-photo-profile .admin-personal-editor button{grid-column:1/-1;justify-self:start;background:#c7a35c!important;color:#17130b!important;border:1px solid #e8ce91!important;font-weight:900}
+#dashboard .admin-unified-photo-profile .admin-personal-edit-status{grid-column:1/-1;color:#e8c77f;font-size:13px}
+#dashboard .admin-unified-photo-profile .admin-vehicle-editor input{background:#090b0e!important;color:#f8f3e9!important;border-color:rgba(211,177,112,.42)!important}
+@media(max-width:640px){#dashboard .admin-unified-photo-profile .admin-personal-editor button{width:100%;justify-self:stretch}}
