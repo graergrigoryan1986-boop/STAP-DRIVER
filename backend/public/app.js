@@ -640,7 +640,7 @@ function bindCameraCaptureForm(form,fieldNames){
   next.textContent=stepIndex===orderedNames.length-1?'ՈՒՂԱՐԿԵԼ':'ՀԱՋՈՐԴԸ';
   next.hidden=false;
   next.onclick=()=>{
-   if(stepIndex<orderedNames.length-1){stepIndex++;updateSequence();currentTile()?.scrollIntoView({behavior:'smooth',block:'center'})}
+   if(stepIndex<orderedNames.length-1){stepIndex++;updateSequence()}
    else{const submit=form.querySelector('button[type="submit"]');if(submit)form.requestSubmit(submit)}
   };
  };
