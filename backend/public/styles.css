@@ -6717,3 +6717,43 @@ body:has(#driverPeriodicVerificationForm) #driverVerificationSubmit{min-height:4
  body:has(#driverPeriodicVerificationForm) .driver-periodic-verification .camera-capture-preview{min-height:18dvh!important;max-height:24dvh!important}
  body:has(#driverPeriodicVerificationForm) .driver-periodic-verification .camera-capture-actions .action{min-height:36px!important;padding:6px!important}
 }
+
+
+/* Driver photo control: persistent profile above a full-height guided capture panel */
+.driver-periodic-verification:has(#driverPeriodicVerificationForm),
+.driver-periodic-verification:has(#driverSelfieVerificationForm){
+ position:fixed!important;top:var(--photo-panel-top,190px);right:0;bottom:0;left:0;z-index:40;
+ display:flex;flex-direction:column;gap:10px;margin:0!important;padding:14px 16px max(18px,env(safe-area-inset-bottom));
+ overflow-y:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;
+ background:linear-gradient(155deg,#111419 0%,#211d16 100%);
+ box-shadow:0 -12px 34px rgba(0,0,0,.5);
+}
+.driver-periodic-verification:has(#driverPeriodicVerificationForm)>h3,
+.driver-periodic-verification:has(#driverSelfieVerificationForm)>h3{flex:0 0 auto;margin:0;font-size:clamp(13px,3.5vw,17px)}
+.driver-periodic-verification:has(#driverPeriodicVerificationForm)>p:not(.camera-capture-hint),
+.driver-periodic-verification:has(#driverSelfieVerificationForm)>p:not(.camera-capture-hint){flex:0 0 auto;margin:0;font-size:12px}
+.driver-periodic-verification:has(#driverPeriodicVerificationForm) form,
+.driver-periodic-verification:has(#driverSelfieVerificationForm) form{display:flex;flex:1;min-height:0;flex-direction:column;gap:8px;margin:0}
+.driver-periodic-verification:has(#driverPeriodicVerificationForm) .camera-capture-grid,
+.driver-periodic-verification:has(#driverSelfieVerificationForm) .camera-capture-grid{display:flex;flex:1;min-height:0;margin:0}
+.driver-periodic-verification:has(#driverPeriodicVerificationForm) .camera-capture-tile,
+.driver-periodic-verification:has(#driverSelfieVerificationForm) .camera-capture-tile{width:100%;min-height:0;flex:1;justify-content:center;gap:8px;padding:12px;border-color:rgba(215,166,75,.75)}
+.camera-example-guide{display:grid;place-items:center;min-height:120px;max-height:22vh;padding:8px;border:1px dashed rgba(215,166,75,.65);border-radius:12px;background:rgba(255,255,255,.035)}
+.camera-example-guide svg{width:min(100%,340px);height:auto;max-height:19vh}
+.camera-sequence-progress{position:relative;top:auto;display:flex;align-items:center;justify-content:center;gap:12px;flex:0 0 auto;margin:0;padding:10px 12px}
+.camera-sequence-label{flex:1;text-align:center}
+.camera-sequence-previous{min-height:38px;padding:7px 10px;font-size:11px}
+.camera-sequence-previous[hidden]{display:none}
+.camera-capture-tile.camera-sequence-active{min-height:0;height:100%;box-shadow:none}
+.camera-capture-tile.camera-sequence-active .camera-capture-video,
+.camera-capture-tile.camera-sequence-active .camera-capture-preview{width:100%;max-height:30vh;min-height:130px;object-fit:contain}
+.camera-capture-tile.camera-sequence-active .camera-capture-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.camera-capture-tile.camera-sequence-active .camera-capture-actions .action{min-height:48px}
+.camera-capture-tile.camera-sequence-active .camera-sequence-next{grid-column:1/-1;min-height:50px;background:linear-gradient(120deg,#e2c991,#b58c4e);color:#17130d;border-color:#d7a64b;font-weight:900}
+.driver-periodic-verification:has(#driverPeriodicVerificationForm) .camera-capture-hint,
+.driver-periodic-verification:has(#driverSelfieVerificationForm) .camera-capture-hint{margin:0;padding:8px 10px;font-size:11px}
+@media(max-width:520px){
+ .driver-periodic-verification:has(#driverPeriodicVerificationForm),
+ .driver-periodic-verification:has(#driverSelfieVerificationForm){top:var(--photo-panel-top,178px);padding:10px 10px max(12px,env(safe-area-inset-bottom))}
+ .camera-example-guide{min-height:100px}
+}
