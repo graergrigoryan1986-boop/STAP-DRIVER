@@ -6822,3 +6822,72 @@ body.photo-verification-open{overflow:hidden!important;height:100%!important;ove
  .driver-docs-compact:has(#driverDocsForm) #driverDocsForm .camera-sequence-stage .camera-capture-video,
  .driver-docs-compact:has(#driverDocsForm) #driverDocsForm .camera-sequence-stage .camera-capture-preview{max-height:24vh!important}
 }
+
+
+/* SIMPLE PHOTO CHECK: compact, obvious, one-photo-at-a-time capture */
+body.photo-verification-open{overflow:auto!important;height:auto!important;overscroll-behavior:auto!important}
+.driver-docs-compact:has(#driverDocsForm),
+.driver-periodic-verification:has(#driverPeriodicVerificationForm),
+.driver-periodic-verification:has(#driverSelfieVerificationForm){
+ position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ display:block!important;width:min(100%,560px)!important;max-width:560px!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:12px auto!important;padding:12px!important;overflow:visible!important;box-sizing:border-box!important;
+ border:1px solid #777!important;border-radius:10px!important;background:#171717!important;box-shadow:none!important;transform:none!important
+}
+.driver-docs-compact:has(#driverDocsForm)>details{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important}
+.driver-docs-compact:has(#driverDocsForm)>details>summary{margin-bottom:8px!important}
+.driver-docs-compact:has(#driverDocsForm) #driverDocsForm,
+.driver-periodic-verification:has(#driverPeriodicVerificationForm) form,
+.driver-periodic-verification:has(#driverSelfieVerificationForm) form{
+ display:flex!important;flex-direction:column!important;gap:8px!important;height:auto!important;min-height:0!important;overflow:visible!important
+}
+.camera-sequence-progress{display:flex!important;justify-content:center!important;align-items:center!important;margin:0 0 6px!important;padding:4px!important;background:transparent!important}
+.camera-sequence-label{font-size:16px!important;font-weight:800!important;text-align:center!important;color:#fff!important}
+.camera-sequence-previous{min-height:34px!important;padding:5px 9px!important}
+.camera-sequence-stage,
+.driver-periodic-verification .camera-capture-grid{display:block!important;flex:none!important;min-height:0!important;overflow:visible!important;margin:0!important}
+.camera-capture-tile.camera-sequence-active,
+.driver-periodic-verification .camera-capture-tile.camera-sequence-active{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ width:100%!important;height:auto!important;min-height:0!important;gap:7px!important;padding:10px!important;
+ border:1px solid #666!important;border-radius:8px!important;background:#202020!important;box-shadow:none!important;overflow:visible!important
+}
+.camera-capture-tile.camera-sequence-active .camera-example-guide{
+ display:grid!important;place-items:center!important;width:118px!important;height:82px!important;min-height:82px!important;max-height:82px!important;
+ padding:4px!important;border:1px solid #777!important;border-radius:5px!important;background:#111!important;flex:none!important
+}
+.camera-capture-tile.camera-sequence-active .camera-example-guide svg{width:100%!important;height:100%!important;max-height:74px!important}
+.camera-capture-tile.camera-sequence-active .camera-capture-video,
+.camera-capture-tile.camera-sequence-active .camera-capture-preview{
+ display:block!important;width:150px!important;height:118px!important;min-height:118px!important;max-height:118px!important;
+ object-fit:contain!important;border:1px solid #777!important;border-radius:5px!important;background:#080808!important
+}
+.camera-capture-tile.camera-sequence-active .camera-capture-status{margin:0!important;font-size:12px!important;line-height:1.3!important;text-align:center!important}
+.camera-capture-tile.camera-sequence-active .camera-capture-actions{
+ display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:8px!important;width:100%!important;margin:2px 0 0!important
+}
+.camera-capture-tile.camera-sequence-active .camera-capture-actions .action{
+ width:auto!important;min-width:112px!important;min-height:40px!important;padding:8px 12px!important;border-radius:6px!important;font-size:13px!important
+}
+.camera-capture-tile.camera-sequence-active .camera-capture-actions [data-camera-start]{
+ display:flex!important;align-items:center!important;justify-content:center!important;width:58px!important;min-width:58px!important;height:58px!important;min-height:58px!important;
+ padding:0!important;border-radius:6px!important;background:#d4ad62!important;color:#111!important;font-size:34px!important;font-weight:500!important
+}
+.camera-capture-tile.camera-sequence-active .camera-capture-actions [data-camera-take],
+.camera-capture-tile.camera-sequence-active .camera-capture-actions [data-camera-retake]{min-width:120px!important}
+.camera-capture-tile.camera-sequence-active .camera-sequence-next{
+ display:block!important;width:min(100%,220px)!important;min-height:42px!important;margin:4px auto 0!important;padding:9px 14px!important;
+ border-radius:6px!important;background:#d4ad62!important;color:#111!important;font-size:14px!important;font-weight:700!important
+}
+.camera-capture-tile.camera-sequence-active .camera-sequence-next[hidden],
+.camera-capture-tile.camera-sequence-active [hidden]{display:none!important}
+.driver-docs-compact:has(#driverDocsForm) #driverDocsForm>.camera-capture-hint{font-size:11px!important}
+.driver-docs-compact:has(#driverDocsForm) #driverDocsForm>.docs-submit{min-height:42px!important}
+@media(max-width:520px){
+ .driver-docs-compact:has(#driverDocsForm),
+ .driver-periodic-verification:has(#driverPeriodicVerificationForm),
+ .driver-periodic-verification:has(#driverSelfieVerificationForm){width:calc(100% - 16px)!important;margin:8px!important;padding:9px!important}
+ .camera-capture-tile.camera-sequence-active .camera-example-guide{width:108px!important;height:74px!important;min-height:74px!important;max-height:74px!important}
+ .camera-capture-tile.camera-sequence-active .camera-capture-video,
+ .camera-capture-tile.camera-sequence-active .camera-capture-preview{width:136px!important;height:108px!important;min-height:108px!important;max-height:108px!important}
+}
