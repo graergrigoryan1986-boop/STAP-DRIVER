@@ -1563,7 +1563,7 @@ document.addEventListener('DOMContentLoaded',applySiteContent);
 function bindCompactLegalDetails(){
  document.querySelectorAll('#legal .legal-policy-details, #legal-role-documents .legal-policy-details').forEach((details,index)=>{
   if(!details.querySelector('.legal-policy-close')){const close=document.createElement('button');close.type='button';close.className='legal-policy-close';close.textContent='Փակել ×';close.addEventListener('click',()=>{details.open=false});details.appendChild(close)}
-  details.addEventListener('toggle',()=>{if(details.open){if(!history.state?.stapPublicLegal)history.pushState({...history.state,stapPublicLegal:details.id||String(index)},'',location.pathname+location.search+'#'+(details.id||'legal'));}});
+  details.addEventListener('toggle',()=>{if(details.open){if(!history.state?.stapPublicLegal)history.pushState({...history.state,stapPublicLegal:details.id||String(index)},'',location.pathname+location.search+'#'+(details.id||'legal'));}else if(history.state?.stapPublicLegal){const clean={...history.state};delete clean.stapPublicLegal;history.replaceState(clean,'',location.pathname+location.search);}});
   let startY=0;details.addEventListener('touchstart',event=>{startY=event.touches[0]?.clientY||0},{passive:true});details.addEventListener('touchend',event=>{if((event.changedTouches[0]?.clientY||0)-startY>85)details.open=false},{passive:true});
  });
 }
