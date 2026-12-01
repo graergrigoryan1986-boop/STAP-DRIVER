@@ -6026,3 +6026,20 @@ body.driver-portal-mode #driverBalanceHistoryPanel.wallet-sheet .driver-panel-ti
 body.driver-portal-mode .driver-availability-actions button{transition:background .12s,border-color .12s,box-shadow .12s,transform .12s}
 body.driver-portal-mode .driver-availability-actions button.active.online{background:#145c35!important;border-color:#37d47a!important;color:#fff!important;box-shadow:0 0 0 2px rgba(55,212,122,.22),0 0 16px rgba(55,212,122,.24)!important}
 body.driver-portal-mode .driver-availability-actions button.active.busy{background:#7a2929!important;border-color:#ff7777!important;color:#fff!important;box-shadow:0 0 0 2px rgba(255,119,119,.2),0 0 16px rgba(255,90,90,.22)!important}
+
+
+/* Compact accordion indicators on mobile: keep the legal section uncluttered. */
+.legal-policy-details>summary{position:relative;padding-right:38px!important}
+.legal-policy-details>summary:after{
+  position:absolute!important;right:14px!important;top:50%!important;
+  transform:translateY(-50%)!important;align-self:auto!important;
+  margin:0!important;font-size:15px!important;line-height:1!important;
+  font-weight:500!important;width:16px!important;height:16px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+.legal-policy-details[open]>summary:after{font-size:16px!important}
+@media(max-width:760px){
+ .role-legal-documents .legal-policy-details>summary,
+ .legal-role-documents .legal-policy-details>summary{padding:12px 36px 12px 14px!important}
+ .legal-policy-details>summary:after{right:12px!important;font-size:14px!important}
+}
