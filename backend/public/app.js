@@ -21,7 +21,7 @@ let openAdminUnifiedProfile = null;
 let driverWalletReturnScreen='home';
 function openDriverWalletSheet(panel){if(!panel)return;if(panel.hidden){driverWalletReturnScreen=document.querySelector('#dashboard')?.dataset.driverScreen||driverWalletReturnScreen||'home';panel.hidden=false;panel.classList.add('wallet-sheet-open');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');if(!history.state?.stapWallet)history.pushState({...history.state,stapWallet:true},'',location.pathname+location.search+'#wallet');}}
 function closeDriverWalletSheet(fromPopstate=false){const panel=document.querySelector('#driverBalanceHistoryPanel');if(panel){panel.hidden=true;panel.classList.remove('wallet-sheet-open');panel.removeAttribute('aria-modal');const detail=panel.querySelector('#walletLedgerDetail');if(detail)detail.hidden=true;}if(!fromPopstate&&history.state?.stapWallet){const clean={...history.state};delete clean.stapWallet;history.replaceState(clean,'',location.pathname+location.search);}const dashboard=document.querySelector('#dashboard');document.querySelectorAll('[data-driver-bottom-tab]').forEach(button=>button.classList.toggle('active',button.dataset.driverBottomTab===driverWalletReturnScreen));const activeOrder=dashboard?.querySelector('.driver-current-orders .driver-order-card, .driver-current-orders .driver-pending-card');if(activeOrder&&!activeOrder.closest('[hidden]'))requestAnimationFrame(()=>activeOrder.scrollIntoView({block:'center',behavior:'auto'}));}
-window.addEventListener('popstate',()=>{const panel=document.querySelector('#driverBalanceHistoryPanel');if(panel&&!panel.hidden)closeDriverWalletSheet(true);const legal=document.querySelector('#roleLegalDocuments details[open]');if(legal)legal.open=false;});
+window.addEventListener('popstate',()=>{const panel=document.querySelector('#driverBalanceHistoryPanel');if(panel&&!panel.hidden)closeDriverWalletSheet(true);document.querySelectorAll('.legal-policy-details[open]').forEach(legal=>legal.open=false);});
 window.addEventListener('keydown',event=>{if(event.key==='Escape'){const panel=document.querySelector('#driverBalanceHistoryPanel');if(panel&&!panel.hidden)closeDriverWalletSheet(false);}});
 let realtimeSocket = null, realtimeRefreshTimer = null, realtimeFallbackTimer = null;
 
@@ -1560,6 +1560,15 @@ async function applySiteContent(){try{const r=await fetch('/api/site-content').t
  [['service1ImageUrl',0],['service2ImageUrl',1],['service3ImageUrl',2]].forEach(([key,index])=>{const card=cards[index];if(card&&c[key]){card.style.backgroundImage='linear-gradient(rgba(0,0,0,.68),rgba(0,0,0,.78)),url("'+c[key].replace(/["\\]/g,'')+'")';card.style.backgroundSize='cover';card.style.backgroundPosition='center'}});
  }catch(e){console.warn(e)}}
 document.addEventListener('DOMContentLoaded',applySiteContent);
+function bindCompactLegalDetails(){
+ document.querySelectorAll('#legal .legal-policy-details, #legal-role-documents .legal-policy-details').forEach((details,index)=>{
+  if(!details.querySelector('.legal-policy-close')){const close=document.createElement('button');close.type='button';close.className='legal-policy-close';close.textContent='Փակել ×';close.addEventListener('click',()=>{details.open=false});details.appendChild(close)}
+  details.addEventListener('toggle',()=>{if(details.open){if(!history.state?.stapPublicLegal)history.pushState({...history.state,stapPublicLegal:details.id||String(index)},'',location.pathname+location.search+'#'+(details.id||'legal'));}});
+  let startY=0;details.addEventListener('touchstart',event=>{startY=event.touches[0]?.clientY||0},{passive:true});details.addEventListener('touchend',event=>{if((event.changedTouches[0]?.clientY||0)-startY>85)details.open=false},{passive:true});
+ });
+}
+document.addEventListener('DOMContentLoaded',bindCompactLegalDetails);
+
 
 
 
