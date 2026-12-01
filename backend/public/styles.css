@@ -6761,3 +6761,28 @@ body:has(#driverPeriodicVerificationForm) #driverVerificationSubmit{min-height:4
 body.photo-verification-open #welcome{position:relative;z-index:45}
 
 body.photo-verification-open{overflow:hidden}
+
+
+/* Final guided photo-check layout: keep the complete driver identity header visible */
+body.photo-verification-open #appPanel>.account-head{position:relative!important;z-index:45!important}
+body.photo-verification-open #appPanel>.account-head .welcome-line{position:relative;z-index:46}
+.driver-periodic-verification:has(#driverPeriodicVerificationForm),
+.driver-periodic-verification:has(#driverSelfieVerificationForm){top:var(--photo-panel-top,190px)!important;bottom:0!important;overflow:hidden!important;}
+.driver-periodic-verification:has(#driverPeriodicVerificationForm) .camera-capture-grid,
+.driver-periodic-verification:has(#driverSelfieVerificationForm) .camera-capture-grid{display:flex!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;}
+.driver-periodic-verification .camera-capture-tile.camera-sequence-active::before{display:none!important}
+.driver-periodic-verification .camera-capture-tile.camera-sequence-active{display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important;overflow:hidden!important}
+.driver-periodic-verification .camera-capture-tile.camera-sequence-active .camera-example-guide{flex:1 1 auto;min-height:90px;max-height:24vh}
+.driver-periodic-verification .camera-capture-tile.camera-sequence-active .camera-capture-video,
+.driver-periodic-verification .camera-capture-tile.camera-sequence-active .camera-capture-preview{flex:0 1 auto!important;min-height:120px!important;max-height:30vh!important;width:100%!important;object-fit:contain!important}
+.driver-periodic-verification .camera-capture-tile.camera-sequence-active .camera-capture-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important}
+.driver-periodic-verification .camera-capture-tile.camera-sequence-active .camera-capture-actions [hidden]{display:none!important}
+.driver-periodic-verification .camera-capture-tile.camera-sequence-active .camera-sequence-next{grid-column:1/-1!important}
+.driver-periodic-verification .camera-sequence-progress{flex:0 0 auto}
+@media(max-width:520px){
+ .driver-periodic-verification:has(#driverPeriodicVerificationForm),
+ .driver-periodic-verification:has(#driverSelfieVerificationForm){padding:10px 10px max(12px,env(safe-area-inset-bottom))!important;}
+ .driver-periodic-verification .camera-capture-tile.camera-sequence-active .camera-example-guide{min-height:85px;max-height:19vh}
+ .driver-periodic-verification .camera-capture-tile.camera-sequence-active .camera-capture-video,
+ .driver-periodic-verification .camera-capture-tile.camera-sequence-active .camera-capture-preview{min-height:110px!important;max-height:25vh!important}
+}
