@@ -512,3 +512,11 @@ body.driver-user-mode #dashboard .driver-availability-actions button{display:fle
 body.driver-user-mode #dashboard .driver-availability-actions button strong{font-size:10px!important;line-height:1.1!important}
 body.driver-user-mode #dashboard .driver-availability-actions button small{font-size:8px!important;font-weight:500!important;line-height:1.2!important;color:inherit!important;opacity:.9!important}
 body.driver-user-mode #dashboard .driver-availability-bar>small.driver-availability-current{font-size:8px!important;line-height:1.35!important;color:#e5d3b3!important}
+
+
+/* Make the selected driver status unmistakable */
+body.driver-user-mode #dashboard .driver-availability-actions button.active.online,body.driver-portal-mode #dashboard .driver-availability-actions button.active.online{background:#176b3b!important;border:2px solid #65f09a!important;color:#fff!important;box-shadow:0 0 0 2px rgba(101,240,154,.22),0 0 13px rgba(50,220,120,.28)!important;transform:translateY(-1px)!important}
+body.driver-user-mode #dashboard .driver-availability-actions button.active.busy,body.driver-portal-mode #dashboard .driver-availability-actions button.active.busy{background:#922b25!important;border:2px solid #ff8278!important;color:#fff!important;box-shadow:0 0 0 2px rgba(255,130,120,.22),0 0 13px rgba(255,80,70,.25)!important;transform:translateY(-1px)!important}
+body.driver-user-mode #dashboard .driver-availability-actions button:not(.active),body.driver-portal-mode #dashboard .driver-availability-actions button:not(.active){background:#17191d!important;border:1px solid #555!important;color:#aaa!important;box-shadow:none!important;opacity:.62!important}
+body.driver-user-mode #dashboard .driver-availability-actions button.active strong,body.driver-portal-mode #dashboard .driver-availability-actions button.active strong{font-weight:900!important;color:#fff!important}
+body.driver-user-mode #dashboard .driver-availability-actions button.active small,body.driver-portal-mode #dashboard .driver-availability-actions button.active small{color:#fff!important;font-weight:700!important}
