@@ -127,3 +127,40 @@ body.driver-portal-mode .logout-bottom button,body.driver-user-mode .logout-bott
  body.driver-portal-mode #appPanel,body.driver-user-mode #appPanel{padding:5px!important}
  body.driver-portal-mode #dashboard .driver-bottom-dock button span,body.driver-user-mode #dashboard .driver-bottom-dock button span{font-size:5.5px!important}
 }
+
+
+/* Final compact header and controls: keep only the verified-driver status */
+body.driver-portal-mode #dashboard .driver-screen-heading,body.driver-user-mode #dashboard .driver-screen-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;padding:0 0 5px!important;margin:0!important;border-bottom:1px solid rgba(200,166,107,.16)!important;min-height:20px!important}
+body.driver-portal-mode #dashboard .driver-screen-brand,body.driver-user-mode #dashboard .driver-screen-brand{font-size:6px!important;letter-spacing:1.4px!important;line-height:1!important}
+body.driver-portal-mode #dashboard .driver-screen-heading>strong,body.driver-user-mode #dashboard .driver-screen-heading>strong{display:none!important}
+body.driver-portal-mode #dashboard .driver-verified-pill,body.driver-user-mode #dashboard .driver-verified-pill{margin-left:auto!important;padding:2px 5px!important;font-size:6px!important;line-height:1.1!important;border-radius:99px!important;white-space:nowrap!important}
+body.driver-portal-mode #dashboard .driver-profile-summary,body.driver-user-mode #dashboard .driver-profile-summary{display:grid!important;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,.8fr))!important;align-items:center!important;gap:4px!important;padding:4px 5px!important;margin:0!important;border-radius:7px!important;min-width:0!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-heading,body.driver-user-mode #dashboard .driver-profile-summary-heading{display:contents!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-heading>span,body.driver-user-mode #dashboard .driver-profile-summary-heading>span{display:none!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-heading>strong,body.driver-user-mode #dashboard .driver-profile-summary-heading>strong{grid-column:1!important;grid-row:1!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:9px!important;line-height:1.1!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-stats,body.driver-user-mode #dashboard .driver-profile-summary-stats{display:contents!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-stats article,body.driver-user-mode #dashboard .driver-profile-summary-stats article{min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:3px 4px!important;border:1px solid rgba(200,166,107,.16)!important;border-radius:5px!important;background:#0b0c0f!important;white-space:nowrap!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-stats small,body.driver-user-mode #dashboard .driver-profile-summary-stats small{font-size:5px!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important}
+body.driver-portal-mode #dashboard .driver-profile-summary-stats strong,body.driver-user-mode #dashboard .driver-profile-summary-stats strong{font-size:8px!important;line-height:1!important;margin:0!important;white-space:nowrap!important}
+body.driver-portal-mode #dashboard .driver-pending-toggle,body.driver-user-mode #dashboard .driver-pending-toggle{padding:5px!important;gap:1px 4px!important;border-radius:6px!important}
+body.driver-portal-mode #dashboard .driver-pending-toggle>span,body.driver-user-mode #dashboard .driver-pending-toggle>span{font-size:6px!important}
+body.driver-portal-mode #dashboard .driver-pending-toggle>b,body.driver-user-mode #dashboard .driver-pending-toggle>b{font-size:11px!important}
+body.driver-portal-mode #dashboard .driver-pending-toggle small,body.driver-user-mode #dashboard .driver-pending-toggle small{font-size:6px!important}
+body.driver-portal-mode #dashboard button.action,body.driver-user-mode #dashboard button.action,body.driver-portal-mode #dashboard .order-filters button,body.driver-user-mode #dashboard .order-filters button{min-height:21px!important;height:auto!important;padding:3px 5px!important;font-size:6px!important;line-height:1.1!important;border-radius:5px!important}
+body.driver-portal-mode #dashboard .driver-bottom-dock,body.driver-user-mode #dashboard .driver-bottom-dock{gap:1px!important;padding:2px!important;margin-top:4px!important;border-radius:7px!important}
+body.driver-portal-mode #dashboard .driver-bottom-dock button,body.driver-user-mode #dashboard .driver-bottom-dock button{min-height:27px!important;height:27px!important;gap:0!important;padding:1px 0!important;border-radius:4px!important}
+body.driver-portal-mode #dashboard .driver-bottom-dock button b,body.driver-user-mode #dashboard .driver-bottom-dock button b{font-size:9px!important;line-height:1!important}
+body.driver-portal-mode #dashboard .driver-bottom-dock button span,body.driver-user-mode #dashboard .driver-bottom-dock button span{font-size:5px!important;line-height:1!important}
+body.driver-portal-mode #dashboard .driver-compact-section,body.driver-user-mode #dashboard .driver-compact-section,body.driver-portal-mode #dashboard .driver-compact-panel,body.driver-user-mode #dashboard .driver-compact-panel{padding:5px!important;border-radius:6px!important}
+body.driver-portal-mode #dashboard .driver-compact-section h3,body.driver-user-mode #dashboard .driver-compact-section h3,body.driver-portal-mode #dashboard .driver-panel-title h3,body.driver-user-mode #dashboard .driver-panel-title h3{font-size:11px!important}
+body.driver-portal-mode #dashboard .driver-balance-overview article,body.driver-user-mode #dashboard .driver-balance-overview article{padding:3px!important}
+body.driver-portal-mode #dashboard .driver-balance-overview small,body.driver-user-mode #dashboard .driver-balance-overview small{font-size:5px!important}
+body.driver-portal-mode #dashboard .driver-balance-overview strong,body.driver-user-mode #dashboard .driver-balance-overview strong{font-size:8px!important}
+body.driver-portal-mode #dashboard .driver-open-orders-list>*,body.driver-user-mode #dashboard .driver-open-orders-list>*,body.driver-portal-mode #dashboard #driverReadyOrder>*,body.driver-user-mode #dashboard #driverReadyOrder>*,body.driver-portal-mode #dashboard #driverAcceptedOrders>*,body.driver-user-mode #dashboard #driverAcceptedOrders>*,body.driver-portal-mode #dashboard #driverOrderHistoryList>*,body.driver-user-mode #dashboard #driverOrderHistoryList>*{padding:6px!important;border-radius:6px!important}
+@media(max-width:380px){
+ body.driver-portal-mode #dashboard .driver-profile-summary,body.driver-user-mode #dashboard .driver-profile-summary{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,.72fr))!important;gap:2px!important;padding:3px!important}
+ body.driver-portal-mode #dashboard .driver-profile-summary-heading>strong,body.driver-user-mode #dashboard .driver-profile-summary-heading>strong{font-size:8px!important}
+ body.driver-portal-mode #dashboard .driver-profile-summary-stats small,body.driver-user-mode #dashboard .driver-profile-summary-stats small{font-size:4.5px!important}
+ body.driver-portal-mode #dashboard .driver-profile-summary-stats strong,body.driver-user-mode #dashboard .driver-profile-summary-stats strong{font-size:7px!important}
+ body.driver-portal-mode #dashboard .driver-bottom-dock button span,body.driver-user-mode #dashboard .driver-bottom-dock button span{font-size:4.5px!important}
+}
