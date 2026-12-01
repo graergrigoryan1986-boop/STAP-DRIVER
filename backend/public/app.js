@@ -709,7 +709,7 @@ async function driverView(){
  const isDriverBusy=availabilityData.status==='BUSY';
  const periodicRequired=Boolean(u.periodicVehicleVerificationRequired||open.periodicVerificationRequired);
  const periodicStatus=open.periodicVerificationStatus||u.periodicVehicleVerificationStatus||'NOT_DUE';
- const periodicMode=u.periodicVehicleVerificationMode||'FULL';
+ const periodicMode=u.periodicVehicleVerificationMode||'VEHICLE_ONLY';
  const manualVehicleRequest=Boolean(u.manualVehicleVerificationRequired);
  const selfieRequired=Boolean(availabilityData.selfieVerificationRequired||open.selfieVerificationRequired||u.driverSelfieVerificationRequired);
  const selfieStatus=availabilityData.selfieVerificationStatus||u.driverSelfieVerificationStatus||'NOT_DUE';
