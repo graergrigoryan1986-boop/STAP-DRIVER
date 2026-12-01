@@ -393,3 +393,10 @@ body.driver-user-mode #appPanel .logout-bottom{margin:4px 0!important;padding:0!
  body.driver-portal-mode #dashboard .driver-bottom-dock button,
  body.driver-user-mode #dashboard .driver-bottom-dock button{min-height:38px!important}
 }
+
+body.driver-portal-mode #appPanel #logout,
+body.driver-user-mode #appPanel #logout{
+  width:auto!important;min-width:0!important;min-height:23px!important;height:23px!important;
+  padding:3px 8px!important;margin:0!important;font-size:8px!important;line-height:1!important;
+  border-radius:6px!important;white-space:nowrap!important;
+}
