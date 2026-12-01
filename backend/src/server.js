@@ -921,6 +921,17 @@ function maskDriverOrderContacts(order,now=new Date()){
  if(!contactHidden)return order;
  return {...order,phonePrimary:null,phoneSecondary:null,note:null,pickupNote:closedContactsExpired?order.pickupNote:null,destinationNote:closedContactsExpired?order.destinationNote:null,customer:order.customer?{...order.customer,phone:null}:order.customer,contactHidden:true,contactRevealAt:closedContactsExpired?null:revealAt?.toISOString()||null,contactHiddenReason:closedContactsExpired?'CLOSED_RETENTION_EXPIRED':isOpen?'WAITING_FOR_ACCEPTANCE':'SCHEDULED'};
 }
+async function dispatchDueDailySelfieChecks(){
+ const now=new Date();
+ const dueDrivers=await prisma.user.findMany({where:{role:'DRIVER',isVerified:true,driverSelfieVerificationStatus:'NOT_DUE',driverSelfieVerificationDueAt:{lte:now}},select:{id:true,name:true,phone:true}});
+ for(const driver of dueDrivers){
+  const claimed=await prisma.user.updateMany({where:{id:driver.id,driverSelfieVerificationStatus:'NOT_DUE',driverSelfieVerificationDueAt:{lte:now}},data:{driverSelfieVerificationStatus:'REQUIRED'}});
+  if(claimed.count)await sendUserNotification(driver.id,{title:'ՊԱՏԱՀԱԿԱՆ ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄ',message:'Ժամանակն է անցնել ամենօրյա պատահական սելֆիի ստուգումը։ Բացեք վարորդի հավելվածը և նկարեք ձեզ ուղիղ տեսախցիկով։ Մինչև հաստատումը նոր պատվերները ժամանակավորապես փակ են։',type:'DRIVER_SELFIE_REQUIRED'});
+ }
+}
+dispatchDueDailySelfieChecks().catch(error=>console.error('Initial daily selfie check dispatch failed:',error));
+setInterval(()=>dispatchDueDailySelfieChecks().catch(error=>console.error('Daily selfie check dispatch failed:',error)),60*1000).unref();
+
 app.get('/api/drivers/availability', auth, only('DRIVER'), (req,res) => {
   const availableAt=req.user.driverOnlineAvailableAt?new Date(req.user.driverOnlineAvailableAt):null;
   const cooldownSeconds=availableAt?Math.max(0,Math.ceil((availableAt.getTime()-Date.now())/1000)):0;
@@ -939,7 +950,7 @@ app.patch('/api/drivers/availability', auth, only('DRIVER'), verifiedDriver, asy
   const data={driverAvailability:status,driverOnlineAvailableAt:availableAt};
   if(shiftEnded){
    data.driverLastShiftEndedAt=now;
-   if(req.user.driverSelfieVerificationStatus!=='PENDING_REVIEW'){
+   if(req.user.driverSelfieVerificationStatus!=='PENDING_REVIEW'&&(!req.user.driverSelfieVerificationDueAt||new Date(req.user.driverSelfieVerificationDueAt).getTime()>now.getTime())){
     data.driverSelfieVerificationDueAt=randomSelfieVerificationDueAt(now);
     data.driverSelfieVerificationStatus='NOT_DUE';
    }
@@ -1837,7 +1848,7 @@ app.patch('/api/admin/drivers/:id/verify',auth,only('ADMIN'),asyncRoute(async(re
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել'});
  if(verified&&(!driver.driverLicenseFront||!driver.driverLicenseBack||!driver.driverLicenseSelfie||!driver.passportFront||!driver.passportBack||!driver.driverProfilePhoto||!driver.passportNumberEncrypted||!driver.driverLicenseIssuedAt||!driver.driverLicenseExpiresAt||!driver.driverLicenseCategories.length))return res.status(409).json({error:'Հաստատման համար լրացրեք բոլոր փաստաթղթերը և լուսանկարները։'});
- const verifiedAt=verified?new Date():null;const user=await prisma.user.update({where:{id:driver.id},data:{isVerified:verified,driverDocumentsStatus:verified?'APPROVED':'REJECTED',driverVerifiedAt:verifiedAt,periodicVehicleVerificationDueAt:verified?new Date(verifiedAt.getTime()+DRIVER_PERIODIC_VERIFICATION_MS):null,periodicVehicleVerificationStatus:'NOT_DUE',driverVerificationMessage:verified?'Ադմինը հաստատել է փաստաթղթերը։':'Փաստաթղթերը մերժվել են․ պահանջվում է կրկին ուղարկել։'}});
+ const verifiedAt=verified?new Date():null;const user=await prisma.user.update({where:{id:driver.id},data:{isVerified:verified,driverDocumentsStatus:verified?'APPROVED':'REJECTED',driverVerifiedAt:verifiedAt,periodicVehicleVerificationDueAt:verified?randomVehicleVerificationDueAt(verifiedAt):null,periodicVehicleVerificationStatus:'NOT_DUE',periodicVehicleVerificationMode:'VEHICLE_ONLY',driverSelfieVerificationStatus:'NOT_DUE',driverSelfieVerificationDueAt:null,driverLastShiftEndedAt:null,driverVerificationMessage:verified?'Ադմինը հաստատել է փաստաթղթերը։':'Փաստաթղթերը մերժվել են․ պահանջվում է կրկին ուղարկել։'}});
  await sendUserNotification(driver.id,{title:verified?'Վարորդի պրոֆիլը հաստատված է':'Վարորդի հաստատումը մերժվել է',message:user.driverVerificationMessage,type:verified?'DRIVER_APPROVED':'DRIVER_REJECTED'});
  res.json({driver:publicUser(user)});
 }));
