@@ -607,3 +607,17 @@ body.driver-portal-mode #authPanel,
 body.driver-portal-mode #appPanel {width:100%!important;max-width:100%!important;margin:0 auto!important}
 body.driver-portal-mode #authPanel {display:block!important}
 body.driver-portal-mode #authPanel .auth-account-label {color:#e3c994!important}
+
+
+/* Driver APK must never render the customer-facing home/order pages. */
+body.driver-portal-mode main > section:not(#account){display:none!important}
+body.driver-portal-mode .stap-home-shell,
+body.driver-portal-mode .guest-order-overlay,
+body.driver-portal-mode .guest-order-page,
+body.driver-portal-mode #tariffs,
+body.driver-portal-mode #services,
+body.driver-portal-mode #contacts,
+body.driver-portal-mode #about,
+body.driver-portal-mode #legal,
+body.driver-portal-mode #privacy-policy{display:none!important}
+body.driver-portal-mode #account{display:block!important}
