@@ -664,6 +664,7 @@ async function driverView(){
  const u=currentUser;
  const priorWallet=document.querySelector('#driverBalanceHistoryPanel');const walletWasOpen=Boolean(priorWallet&&!priorWallet.hidden);priorWallet?.remove();
  currentUser.driverAvailability=availabilityData.status||currentUser.driverAvailability||'OFFLINE';
+ const driverPresence=document.createElement('span');driverPresence.id='driverPresenceDot';driverPresence.className='driver-presence-dot '+(availabilityData.status==='ONLINE'?'is-online':availabilityData.status==='BUSY'?'is-busy':'is-offline');driverPresence.title=availabilityData.status==='ONLINE'?'Օնլայն':availabilityData.status==='BUSY'?'Զբաղված':'Օֆլայն';driverPresence.setAttribute('aria-label',driverPresence.title);const driverWelcome=$('#welcome');driverWelcome?.querySelector('#driverPresenceDot')?.remove();driverWelcome?.appendChild(driverPresence);
  const isDriverBusy=availabilityData.status==='BUSY';
  const periodicRequired=Boolean(u.periodicVehicleVerificationRequired||open.periodicVerificationRequired);
  const periodicStatus=open.periodicVerificationStatus||u.periodicVehicleVerificationStatus||'NOT_DUE';
@@ -816,7 +817,7 @@ document.querySelectorAll('[data-driver-close]').forEach(button=>button.addEvent
  setDriverScreen('home');
  document.querySelectorAll('[data-driver-availability]').forEach(button=>button.addEventListener('click',async()=>{
   const status=button.dataset.driverAvailability;
-  document.querySelectorAll('[data-driver-availability]').forEach(control=>{control.classList.remove('active','online','busy');control.setAttribute('aria-pressed','false');});button.classList.add('active',status==='ONLINE'?'online':'busy');button.setAttribute('aria-pressed','true');
+  document.querySelectorAll('[data-driver-availability]').forEach(control=>{control.classList.remove('active','online','busy');control.setAttribute('aria-pressed','false');});const presence=$('#driverPresenceDot');if(presence){presence.className='driver-presence-dot '+(status==='ONLINE'?'is-online':'is-busy');presence.title=status==='ONLINE'?'Օնլայն':'Զբաղված';presence.setAttribute('aria-label',presence.title);}button.classList.add('active',status==='ONLINE'?'online':'busy');button.setAttribute('aria-pressed','true');
   document.querySelectorAll('[data-driver-availability]').forEach(control=>control.disabled=true);
   try{const result=await api('/api/drivers/availability',{method:'PATCH',body:JSON.stringify({status})});currentUser.driverAvailability=result.status;await driverView();if(status==='ONLINE'&&Number(result.cooldownSeconds)>0)setTimeout(()=>driverView().catch(()=>{}),61000);}
   catch(error){message('#appMessage',error.message||'Չհաջողվեց փոխել աշխատանքի կարգավիճակը։',true);document.querySelectorAll('[data-driver-availability]').forEach(control=>{control.disabled=false;const active=control.dataset.driverAvailability===currentUser.driverAvailability;control.classList.toggle('active',active);control.classList.toggle('online',active&&control.dataset.driverAvailability==='ONLINE');control.classList.toggle('busy',active&&control.dataset.driverAvailability==='BUSY');control.setAttribute('aria-pressed',String(active));});}
