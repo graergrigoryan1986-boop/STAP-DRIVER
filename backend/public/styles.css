@@ -5846,3 +5846,18 @@ body.driver-portal-mode .driver-compact-panel .action{
  body.driver-portal-mode .driver-bottom-dock button{min-height:52px;padding:5px 1px}
  body.driver-portal-mode .driver-bottom-dock button span{font-size:8px}
 }
+
+
+/* FIX: the public logged-out rule has higher specificity than the old driver rule.
+   Keep the driver login screen visible before authentication in the DRIVER APK. */
+body.driver-portal-mode:not(.authenticated):not(.account-open) #account{
+  display:block!important;
+  min-height:100vh!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+body.driver-portal-mode:not(.authenticated):not(.account-open) #account #authPanel{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
