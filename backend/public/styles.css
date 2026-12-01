@@ -6066,3 +6066,11 @@ body.driver-portal-mode .driver-availability-actions button.active.busy{backgrou
 #dashboard .admin-overview .metric-card strong{font-size:22px}
 .admin-welcome-public-view{display:inline-flex;margin:5px 0 0 12px;padding:5px 10px;border:1px solid #b99b63;border-radius:8px;color:#d9bd83;font-size:11px;vertical-align:middle}
 @media(max-width:560px){#dashboard .admin-main-nav{gap:5px}#dashboard .admin-main-nav>button,#dashboard .admin-more-tools>summary{font-size:11px;padding:7px 9px;min-height:35px}#roleLegalDocuments .role-legal-item>summary{font-size:9px;padding:6px 8px}}
+
+.admin-photo-reason-overlay{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
+.admin-photo-reason-dialog{width:min(440px,100%);padding:18px;border:1px solid rgba(200,166,107,.55);border-radius:16px;background:#111317;color:#f4f1ea;box-shadow:0 20px 60px #000b}
+.admin-photo-reason-dialog h3{margin:0 0 12px;color:#e3c994;font-size:17px}
+.admin-photo-reason-dialog select,.admin-photo-reason-dialog textarea{width:100%;margin:0 0 10px;padding:11px;border:1px solid rgba(200,166,107,.4);border-radius:9px;background:#191b20;color:#fff}
+.admin-photo-reason-dialog>div{display:flex;justify-content:flex-end;gap:8px}
+.admin-photo-reason-dialog button{padding:9px 12px;border:1px solid #b99b63;border-radius:8px;background:#1b1b1b;color:#f4dfb5;font-size:11px;font-weight:800}
+.admin-photo-reason-dialog [data-confirm]{background:#c8a66b;color:#171717}
