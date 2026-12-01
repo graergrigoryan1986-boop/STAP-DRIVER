@@ -768,6 +768,7 @@ function setDriverScreen(tab){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 async function driverView(){
+ document.body.classList.remove('photo-verification-open');
  const [openData,mineData,walletData,ratingTrendData,availabilityData]=await Promise.all([
   api('/api/orders/open').catch(error=>({orders:[],error:error.message||'Պատվերների բեռնումը ձախողվեց'})),
   api('/api/orders/mine').catch(error=>({orders:[],error:error.message||'Պատմության և ընթացիկ պատվերների բեռնումը ձախողվեց'})),
