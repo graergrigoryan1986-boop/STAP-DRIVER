@@ -1576,6 +1576,21 @@ app.patch('/api/admin/drivers/:id/vehicle/review',auth,only('ADMIN'),asyncRoute(
  await sendUserNotification(d.id,{title:decision==='APPROVED'?'Մեքենան հաստատված է':'Մեքենայի փաստաթղթերը մերժվել են',message:note,type:'VEHICLE_'+decision});
  res.json({success:true,message:note,user:publicUser(user)});
 }));
+app.post('/api/drivers/selfie-verification',auth,only('DRIVER'),verifiedDriver,asyncRoute(async(req,res)=>{
+ const state=selfieVerificationState(req.user);
+ if(!state.required)return res.status(409).json({error:'Սելֆիի ստուգման ժամկետը դեռ չի լրացել։'});
+ if(state.status==='PENDING_REVIEW')return res.status(409).json({error:'Սելֆին արդեն ուղարկված է ադմինին։ Սպասեք ստուգմանը։'});
+ const input=z.object({selfie:z.string().min(100).max(3500000)}).parse(req.body);
+ const match=input.selfie.match(/^data:image\\/jpeg;base64,([A-Za-z0-9+/=]+)$/i);
+ if(!match)return res.status(400).json({error:'Սելֆին պետք է նկարահանվի և ուղարկվի JPEG ձևաչափով։'});
+ const bytes=Buffer.from(match[1],'base64');
+ if(!bytes.length||bytes.length>2500000)return res.status(400).json({error:'Սելֆիի չափը պետք է լինի առավելագույնը 2.5 ՄԲ։'});
+ const user=await prisma.user.update({where:{id:req.user.id},data:{driverSelfieVerificationPhoto:encryptPrivate(bytes),driverSelfieVerificationStatus:'PENDING_REVIEW',driverSelfieVerificationSubmittedAt:new Date()}});
+ const admins=await prisma.user.findMany({where:{role:'ADMIN'},select:{id:true}});
+ const note='Վարորդ '+req.user.name+' ('+req.user.phone+') ուղարկել է պատահական ամենօրյա սելֆիի ստուգման լուսանկարը։';
+ if(admins.length){await prisma.notification.createMany({data:admins.map(a=>({userId:a.id,title:'ՎԱՐՈՐԴԻ ՊԱՏԱՀԱԿԱՆ ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄ',message:note,type:'DRIVER_SELFIE_REVIEW'}))});for(const admin of admins)io.to('user:'+admin.id).emit('notification:new',{title:'ՎԱՐՈՐԴԻ ՊԱՏԱՀԱԿԱՆ ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄ',message:note,type:'DRIVER_SELFIE_REVIEW',createdAt:new Date()});}
+ res.json({success:true,user:publicUser(user),message:'Սելֆին ուղարկվել է ադմինին։ Մինչև ստուգման ավարտը նոր պատվերներ ստանալ հնարավոր չէ։'});
+}));
 app.post('/api/drivers/periodic-verification',auth,only('DRIVER'),verifiedDriver,asyncRoute(async(req,res)=>{
  const state=periodicVerificationState(req.user);
  if(!state.required)return res.status(409).json({error:'Պարբերական ստուգման ժամկետը դեռ չի լրացել։'});
@@ -1610,6 +1625,23 @@ app.get('/api/admin/drivers/:id/periodic-verification',auth,only('ADMIN'),asyncR
  const submittedAt=d.periodicVehicleVerificationSubmittedAt?new Date(d.periodicVehicleVerificationSubmittedAt).getTime():0;
  const within72Hours=Boolean(submittedAt&&submittedAt<=Date.now()&&Date.now()-submittedAt<=72*60*60*1000);
  res.json({verification:{id:d.id,name:d.name,status:d.periodicVehicleVerificationStatus,mode:d.periodicVehicleVerificationMode||'FULL',manualRequired:Boolean(d.manualVehicleVerificationRequired),dueAt:d.periodicVehicleVerificationDueAt,submittedAt:d.periodicVehicleVerificationSubmittedAt,photos:within72Hours?{front:image(d.periodicVehicleFront),back:image(d.periodicVehicleBack),left:image(d.periodicVehicleLeft),right:image(d.periodicVehicleRight),selfie:image(d.periodicFaceSelfie)}:{front:null,back:null,left:null,right:null,selfie:null},approvedPhotos:{front:image(d.approvedPeriodicVehicleFront),back:image(d.approvedPeriodicVehicleBack),left:image(d.approvedPeriodicVehicleLeft),right:image(d.approvedPeriodicVehicleRight),selfie:image(d.approvedPeriodicFaceSelfie)}}});
+}));
+app.patch('/api/admin/drivers/:id/selfie-verification/review',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+ const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
+ const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
+ if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
+ if(driver.driverSelfieVerificationStatus!=='PENDING_REVIEW'||!driver.driverSelfieVerificationPhoto)return res.status(409).json({error:'Սելֆիի ստուգման սպասող հայտ չկա։'});
+ if(decision==='REJECTED'&&!reason)return res.status(400).json({error:'Մերժման պատճառը պարտադիր է։'});
+ const approved=decision==='APPROVED';
+ const note=approved?'Ամենօրյա սելֆիի ստուգումը հաստատվել է։':('Ամենօրյա սելֆիի ստուգումը մերժվել է։ Պատճառ՝ '+reason+'։ Խնդրում ենք կրկին նկարել և ուղարկել։');
+ const user=await prisma.user.update({where:{id:driver.id},data:{
+  driverSelfieVerificationStatus:approved?'APPROVED':'REJECTED',
+  driverSelfieVerificationDueAt:approved?null:new Date(),
+  approvedDriverSelfieVerificationPhoto:approved?driver.driverSelfieVerificationPhoto:driver.approvedDriverSelfieVerificationPhoto,
+  driverSelfieVerificationPhoto:null
+ }});
+ await sendUserNotification(driver.id,{title:approved?'ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄԸ ՀԱՍՏԱՏՎԵԼ Է':'ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄԸ ՄԵՐԺՎԵԼ Է',message:note,type:'DRIVER_SELFIE_REVIEW_RESULT'});
+ res.json({success:true,user:publicUser(user),message:note});
 }));
 app.patch('/api/admin/drivers/:id/periodic-verification/review',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
