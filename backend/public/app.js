@@ -615,7 +615,7 @@ function bindCameraCaptureForm(form,fieldNames){
  const captured={};let activeStream=null;
  const sideNames=['front','back','left','right'];
  const sequential=true;
- const orderedNames=sideNames.every(name=>fieldNames.includes(name))?[...sideNames,...fieldNames.filter(name=>!sideNames.includes(name))]:fieldNames.slice();
+ const orderedNames=form.id==='driverDocsForm'?['front','back','passportFront','passportBack','selfie']:sideNames.every(name=>fieldNames.includes(name))?[...sideNames,...fieldNames.filter(name=>!sideNames.includes(name))]:fieldNames.slice();
  const tiles=Array.from(form.querySelectorAll('[data-camera-field]'));
  let stepIndex=0;
  let grid=form.querySelector('.camera-capture-grid');
@@ -646,7 +646,7 @@ function bindCameraCaptureForm(form,fieldNames){
   }
   return '<svg viewBox="0 0 320 170" role="img" aria-label="Փաստաթղթի լուսանկարի օրինակ"><rect x="78" y="12" width="164" height="146" rx="12" fill="rgba(201,164,95,.10)" stroke="#e8d4aa" stroke-width="4"/><circle cx="119" cy="65" r="17" fill="none" stroke="#c9a45f" stroke-width="3"/><path d="M94 111q25-32 50 0M157 54h58M157 76h58M94 133h122" fill="none" stroke="#e8d4aa" stroke-width="3" stroke-linecap="round"/></svg>';
  };
- const names={front:'Մեքենայի առջևից',back:'Մեքենայի հետևից',left:'Մեքենայի ձախ կողմից',right:'Մեքենայի աջ կողմից',selfie:'Դեմքի սելֆի'};
+ const names={front:form.id==='driverDocsForm'?'Վարորդական վկայականի դիմային կողմը':'Մեքենայի առջևի հատվածը',back:form.id==='driverDocsForm'?'Վարորդական վկայականի հետևի կողմը':'Մեքենայի հետևի հատվածը',left:'Մեքենայի ձախ կողմը',right:'Մեքենայի աջ կողմը',passportFront:'Անձնագրի լուսանկարով էջը',passportBack:'Անձնագրի գրանցման էջը',selfie:'Սելֆի'};
  tiles.forEach(tile=>{
   const name=tile.dataset.cameraField,video=tile.querySelector('video'),preview=tile.querySelector('img'),status=tile.querySelector('.camera-capture-status');
   const start=tile.querySelector('[data-camera-start]'),take=tile.querySelector('[data-camera-take]'),retake=tile.querySelector('[data-camera-retake]');
