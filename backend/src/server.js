@@ -924,9 +924,15 @@ app.patch('/api/drivers/availability', auth, only('DRIVER'), verifiedDriver, asy
   if(status==='ONLINE'&&previous==='BUSY'&&!availableAt)availableAt=new Date(Date.now()+60*1000);
   if(status==='ONLINE'&&availableAt&&new Date(availableAt).getTime()<=Date.now())availableAt=null;
   const updated=await prisma.user.update({where:{id:req.user.id},data:{driverAvailability:status,driverOnlineAvailableAt:availableAt}});
+  const settingsRow=status==='ONLINE'?await prisma.siteContent.findUnique({where:{id:'main'}}):null;
+  const rawMinimum=settingsRow?.content?.minDriverBalanceAmd;
+  const adminMinimum=Number.isInteger(Number(rawMinimum))&&Number(rawMinimum)>=0?Number(rawMinimum):0;
+  const personalLimit=Number.isInteger(req.user.driverNegativeBalanceLimitAmd)?req.user.driverNegativeBalanceLimitAmd:0;
+  const minimumAllowed=personalLimit>0?-personalLimit:adminMinimum;
+  const balanceInsufficient=status==='ONLINE'&&Number(req.user.balanceAmd||0)<minimumAllowed;
   const cooldownSeconds=updated.driverOnlineAvailableAt?Math.max(0,Math.ceil((new Date(updated.driverOnlineAvailableAt).getTime()-Date.now())/1000)):0;
   const message=cooldownSeconds?'ՕՆԼԱՅՆ եք․ պատվերները կհասանելի լինեն '+cooldownSeconds+' վայրկյանից։':status==='ONLINE'?'Դուք առցանց եք և կարող եք ստանալ նոր պատվերներ։':status==='BUSY'?'Դուք զբաղված եք․ նոր պատվերներ չեք ստանա։':'Դուք անցանց եք։';
-  res.json({status,availableAt:updated.driverOnlineAvailableAt?.toISOString()||null,cooldownSeconds,message});
+  res.json({status,availableAt:updated.driverOnlineAvailableAt?.toISOString()||null,cooldownSeconds,balanceInsufficient,message});
 }));
 
 app.get('/api/orders/open', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req, res) => {
@@ -938,6 +944,12 @@ app.get('/api/orders/open', auth, only('DRIVER'), verifiedDriver, asyncRoute(asy
   if(availability!=='ONLINE')return res.json({orders:[],availabilityStatus:availability,openOrderCount:0});
   const availableAt=req.user.driverOnlineAvailableAt?new Date(req.user.driverOnlineAvailableAt):null;
   if(availableAt&&availableAt.getTime()>Date.now())return res.json({orders:[],availabilityStatus:availability,openOrderCount:0,cooldownSeconds:Math.ceil((availableAt.getTime()-Date.now())/1000)});
+  const settingsRow=await prisma.siteContent.findUnique({where:{id:'main'}});
+  const rawMinimum=settingsRow?.content?.minDriverBalanceAmd;
+  const adminMinimum=Number.isInteger(Number(rawMinimum))&&Number(rawMinimum)>=0?Number(rawMinimum):0;
+  const personalLimit=Number.isInteger(req.user.driverNegativeBalanceLimitAmd)?req.user.driverNegativeBalanceLimitAmd:0;
+  const minimumAllowed=personalLimit>0?-personalLimit:adminMinimum;
+  if(Number(req.user.balanceAmd||0)<minimumAllowed)return res.json({orders:[],availabilityStatus:availability,balanceInsufficient:true,openOrderCount:0});
   const periodic = periodicVerificationState(req.user);
   if (periodic.required) return res.json({orders:[],periodicVerificationRequired:true,periodicVerificationStatus:periodic.status,periodicVerificationDueAt:periodic.dueAt});
   const categories=req.user.driverLicenseCategories||[];
@@ -1105,7 +1117,7 @@ app.post('/api/orders/:id/accept', auth, only('DRIVER'), verifiedDriver, asyncRo
       return { order, balanceAmd: driver.balanceAmd, commissionAmd, baseCommissionAmd, surchargeCommissionAmd, previousUrgentOrdersToday };
     });
   } catch (error) {
-    if (error.message === 'WALLET_MINIMUM_NOT_MET') return res.status(409).json({ error: 'Հաշվեկշիռը բավարար չէ։ Պատվերի միջնորդավճարը կգանձվի՝ հաշվի առնելով ձեր անհատական բացասական լիմիտը։' });
+    if (error.message === 'WALLET_MINIMUM_NOT_MET') return res.status(409).json({ error: 'Հաշվեկշիռը ցածր է սահմանված նվազագույնից։ Խնդրում ենք լիցքավորել հաշիվը։' });
     console.error('[ORDER_ACCEPT_FAILED]', { orderId: req.params.id, driverId: req.user.id, code: error.code || null, message: error.message, meta: error.meta || null });
     throw error;
   }
