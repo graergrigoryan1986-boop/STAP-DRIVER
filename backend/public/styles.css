@@ -5994,3 +5994,24 @@ body.driver-portal-mode #dashboard .driver-trip-step.done small,body.driver-port
 body.driver-portal-mode #dashboard .driver-map-navigation{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:9px 12px;border:1px solid rgba(216,179,108,.55);border-radius:9px;color:#f0d49b;font-size:9px;font-weight:900;letter-spacing:.6px}
 body.driver-portal-mode #dashboard .driver-map-navigation:hover{background:rgba(216,179,108,.12)}
 @media(max-width:380px){body.driver-portal-mode #dashboard .driver-trip-step small{font-size:7px}body.driver-portal-mode #dashboard .driver-trip-progress-head{align-items:flex-start;flex-direction:column}}
+
+/* Final driver dock layout: all five approved sections stay on one row on phones. */
+body.driver-portal-mode #dashboard .driver-bottom-dock,
+body.driver-user-mode #dashboard .driver-bottom-dock{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:4px!important;
+  width:calc(100% - 12px)!important;
+  max-width:790px!important;
+}
+body.driver-portal-mode #dashboard .driver-bottom-dock button,
+body.driver-user-mode #dashboard .driver-bottom-dock button{
+  min-width:0!important;
+  min-height:48px!important;
+  padding:5px 2px!important;
+}
+body.driver-portal-mode #dashboard .driver-bottom-dock button span,
+body.driver-user-mode #dashboard .driver-bottom-dock button span{
+  font-size:clamp(7px,2.2vw,9px)!important;
+  white-space:nowrap!important;
+}
