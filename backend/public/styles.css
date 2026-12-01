@@ -6317,3 +6317,50 @@ body:has(#driverVehicleForm) #driverVehicleForm{
 }
 #vehicleCameraVideo[hidden]{display:none!important}
 @media(max-width:600px){body:has(#driverVehicleForm) #driverVehicleForm{top:2vh!important;width:96vw!important;max-height:96vh!important;min-height:60vh!important;padding:12px!important}}
+
+
+/* STAP DRIVER — focused, large live camera and photo preview */
+body:has(#driverDocsForm),
+body:has(#driverPeriodicVerificationForm),
+body:has(#driverSelfieVerificationForm),
+body:has(#driverVehicleForm){overflow:hidden!important}
+body:has(#driverDocsForm)::before,
+body:has(#driverPeriodicVerificationForm)::before,
+body:has(#driverSelfieVerificationForm)::before,
+body:has(#driverVehicleForm)::before{
+ position:fixed!important;inset:0!important;z-index:9998!important;
+ background:rgba(0,0,0,.88)!important;pointer-events:auto!important
+}
+body:has(#driverDocsForm) .driver-docs-compact,
+body:has(#driverPeriodicVerificationForm) .driver-periodic-verification,
+body:has(#driverSelfieVerificationForm) .driver-periodic-verification,
+body:has(#driverVehicleForm) #driverVehicleForm{
+ min-height:50vh!important;max-height:92vh!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;z-index:9999!important
+}
+.camera-capture-grid:has(.camera-focus-active),
+.docs-upload-grid:has(.camera-focus-active),
+.driver-periodic-verification .camera-capture-grid:has(.camera-focus-active){
+ grid-template-columns:minmax(0,1fr)!important
+}
+.camera-capture-tile.camera-focus-active{
+ grid-column:1/-1!important;width:100%!important;min-height:0!important;
+ padding:clamp(14px,2.2vw,24px)!important;
+ border-color:rgba(227,201,148,.95)!important;
+ box-shadow:0 0 0 2px rgba(227,201,148,.16),0 12px 36px rgba(0,0,0,.38)!important
+}
+.camera-capture-tile.camera-focus-active .camera-capture-video,
+.camera-capture-tile.camera-focus-active .camera-capture-preview{
+ width:100%!important;max-width:none!important;
+ aspect-ratio:16/10!important;min-height:clamp(340px,54vh,680px)!important;
+ max-height:68vh!important;object-fit:contain!important;background:#030303!important
+}
+.camera-capture-tile.camera-focus-active .camera-capture-actions .action{
+ min-height:54px!important;font-size:14px!important
+}
+@media(max-width:600px){
+ .camera-capture-tile.camera-focus-active .camera-capture-video,
+ .camera-capture-tile.camera-focus-active .camera-capture-preview{
+  aspect-ratio:4/3!important;min-height:46vh!important;max-height:64vh!important
+ }
+}
