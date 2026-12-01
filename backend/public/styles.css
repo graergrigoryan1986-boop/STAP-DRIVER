@@ -6225,3 +6225,5 @@ body.driver-portal-mode #dashboard .driver-availability-actions .driver-delivery
 body.driver-portal-mode #dashboard .driver-selfie-check{margin:12px 0;padding:15px;border:1px solid rgba(216,179,108,.65);border-radius:14px;background:linear-gradient(145deg,#171a1c,#0d1011);color:#f1e5cd}
 body.driver-portal-mode #dashboard .driver-selfie-check h3{color:#e8c77f;font-size:14px}
 body.driver-portal-mode #dashboard .driver-selfie-check p{color:#d6cbb7;font-size:12px;line-height:1.5}
+
+body.driver-portal-mode .driver-availability-actions button.active.offline{background:#3b3426!important;border-color:#c5a45f!important;color:#f2d99d!important;box-shadow:0 0 0 1px rgba(197,164,95,.18)!important}
