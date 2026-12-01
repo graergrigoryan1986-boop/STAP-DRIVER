@@ -72,7 +72,7 @@ model User {
   driverSelfieVerificationPhoto Bytes?
   approvedDriverSelfieVerificationPhoto Bytes?
   periodicVehicleVerificationStatus String @default("NOT_DUE")
-  periodicVehicleVerificationMode String @default("FULL")
+  periodicVehicleVerificationMode String @default("VEHICLE_ONLY")
   manualVehicleVerificationRequired Boolean @default(false)
   periodicVehicleVerificationDueAt DateTime?
   periodicVehicleVerificationSubmittedAt DateTime?
