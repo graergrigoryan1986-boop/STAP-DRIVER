@@ -1589,6 +1589,8 @@ app.post('/api/drivers/vehicle',auth,only('DRIVER'),asyncRoute(async(req,res)=>{
 }));
 app.patch('/api/drivers/delivery-mode',auth,only('DRIVER'),verifiedDriver,asyncRoute(async(req,res)=>{
  const enabled=z.object({enabled:z.boolean()}).parse(req.body).enabled;
+ const photoLock=driverPhotoVerificationLock(req.user);
+ if(photoLock.locked){await prisma.user.update({where:{id:req.user.id},data:{driverAvailability:'BUSY',driverOnlineAvailableAt:null,driverDeliveryEnabled:false}});return res.status(409).json({error:'Ֆոտոստուգման ընթացքում առաքիչ ռեժիմը փակ է մինչև ադմինի հաստատումը։',photoVerificationLocked:true});}
  if(enabled&&(!req.user.vehicleMake||!req.user.vehicleModel||!req.user.vehiclePlate))return res.status(409).json({error:'Առաքիչ ռեժիմը միացնելու համար լրացրեք մեքենայի տվյալները։'});
  const user=await prisma.user.update({where:{id:req.user.id},data:{driverDeliveryEnabled:enabled}});
  res.json({success:true,user:publicUser(user),message:enabled?'Առաքիչ ռեժիմն ակտիվ է։':'Առաքիչ ռեժիմն անջատված է։'});
@@ -1597,6 +1599,7 @@ app.patch('/api/admin/drivers/:id/delivery-mode',auth,only('ADMIN'),asyncRoute(a
  const enabled=z.object({enabled:z.boolean()}).parse(req.body).enabled;
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
+ if(enabled&&driverPhotoVerificationLock(driver).locked)return res.status(409).json({error:'Վարորդի ֆոտոստուգումը դեռ հաստատված չէ․ առաքիչ ռեժիմը չի կարող միացվել։'});
  if(enabled&&(!driver.vehicleMake||!driver.vehicleModel||!driver.vehiclePlate))return res.status(409).json({error:'Նախ լրացրեք վարորդի մեքենայի տվյալները։'});
  const user=await prisma.user.update({where:{id:driver.id},data:{driverDeliveryEnabled:enabled}});
  await sendUserNotification(driver.id,{title:enabled?'Առաքիչ ծառայությունն ակտիվացվել է':'Առաքիչ ծառայությունն անջատվել է',message:enabled?'Ադմինը միացրել է ձեր Առաքիչ ծառայությունը։':'Ադմինը անջատել է ձեր Առաքիչ ծառայությունը։',type:'DELIVERY_MODE'});
