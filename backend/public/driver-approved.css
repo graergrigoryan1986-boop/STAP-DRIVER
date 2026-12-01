@@ -591,3 +591,19 @@ body.driver-portal-mode #dashboard .driver-availability-actions button.active.bu
  background:#8b2525!important;border:2px solid #ff7777!important;color:#fff!important;
  box-shadow:0 0 0 2px rgba(255,100,100,.2),0 0 13px rgba(220,55,55,.25)!important;
 }
+
+/* Dedicated driver APK: never show the customer marketing/order landing page. */
+body.driver-portal-mode #stapPublicHome,
+body.driver-portal-mode .guest-order-section,
+body.driver-portal-mode #tariffs,
+body.driver-portal-mode #about,
+body.driver-portal-mode #contacts,
+body.driver-portal-mode #legal,
+body.driver-portal-mode #privacy-policy,
+body.driver-portal-mode .important-info-section {display:none!important}
+body.driver-portal-mode .booking-section {display:block!important;padding:24px 0 40px!important;min-height:calc(100vh - 90px)!important}
+body.driver-portal-mode .booking-layout {display:block!important;max-width:560px!important;margin:0 auto!important}
+body.driver-portal-mode #authPanel,
+body.driver-portal-mode #appPanel {width:100%!important;max-width:100%!important;margin:0 auto!important}
+body.driver-portal-mode #authPanel {display:block!important}
+body.driver-portal-mode #authPanel .auth-account-label {color:#e3c994!important}
