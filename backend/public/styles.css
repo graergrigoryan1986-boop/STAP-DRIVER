@@ -6243,15 +6243,18 @@ body.driver-user-mode #dashboard .driver-selfie-check p{color:#d6cbb7;font-size:
 /* Mandatory driver photo verification: a persistent, full-screen blocking workspace. */
 body:has(#driverDocsForm),
 body:has(#driverPeriodicVerificationForm),
-body:has(#driverSelfieVerificationForm){overflow:hidden!important}
+body:has(#driverSelfieVerificationForm),
+body:has(#driverVehicleForm){overflow:hidden!important}
 body:has(#driverDocsForm)::before,
 body:has(#driverPeriodicVerificationForm)::before,
-body:has(#driverSelfieVerificationForm)::before{
+body:has(#driverSelfieVerificationForm)::before,
+body:has(#driverVehicleForm)::before{
  content:"";position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.86);pointer-events:auto
 }
 body:has(#driverDocsForm) .driver-docs-compact,
 body:has(#driverPeriodicVerificationForm) .driver-periodic-verification,
-body:has(#driverSelfieVerificationForm) .driver-periodic-verification{
+body:has(#driverSelfieVerificationForm) .driver-periodic-verification,
+body:has(#driverVehicleForm) #driverVehicleForm{
  position:fixed!important;z-index:9999!important;top:4vh!important;left:50%!important;transform:translateX(-50%)!important;
  width:min(1040px,96vw)!important;max-height:92vh!important;min-height:52vh!important;overflow-y:auto!important;
  margin:0!important;padding:clamp(16px,3vw,30px)!important;border:2px solid rgba(218,184,111,.9)!important;
@@ -6292,9 +6295,25 @@ body:has(#driverDocsForm) .driver-docs-compact .docs-form{display:block!importan
 @media(max-width:600px){
  body:has(#driverDocsForm) .driver-docs-compact,
  body:has(#driverPeriodicVerificationForm) .driver-periodic-verification,
- body:has(#driverSelfieVerificationForm) .driver-periodic-verification{
+ body:has(#driverSelfieVerificationForm) .driver-periodic-verification,
+ body:has(#driverVehicleForm) #driverVehicleForm{
   top:2vh!important;width:96vw!important;max-height:96vh!important;min-height:60vh!important;padding:12px!important
  }
  .camera-capture-grid,.driver-periodic-verification .camera-capture-grid,.docs-upload-grid{grid-template-columns:1fr!important}
  .camera-capture-tile::before,.camera-capture-video,.camera-capture-preview{min-height:300px!important;max-height:none!important}
 }
+
+body:has(#driverVehicleForm) #driverVehicleForm{
+ position:fixed!important;z-index:9999!important;top:4vh!important;left:50%!important;transform:translateX(-50%)!important;
+ width:min(1040px,96vw)!important;max-height:92vh!important;min-height:52vh!important;overflow-y:auto!important;
+ margin:0!important;padding:clamp(16px,3vw,30px)!important;border:2px solid rgba(218,184,111,.9)!important;
+ border-radius:18px!important;background:linear-gradient(145deg,#17191d,#262015)!important;
+ box-shadow:0 18px 70px rgba(0,0,0,.72)!important
+}
+#vehicleCameraVideo{
+ display:block;width:100%!important;max-width:100%!important;aspect-ratio:4/3!important;
+ min-height:300px!important;max-height:560px!important;object-fit:contain!important;
+ border:1px solid rgba(218,184,111,.5);border-radius:12px;background:#050505
+}
+#vehicleCameraVideo[hidden]{display:none!important}
+@media(max-width:600px){body:has(#driverVehicleForm) #driverVehicleForm{top:2vh!important;width:96vw!important;max-height:96vh!important;min-height:60vh!important;padding:12px!important}}
