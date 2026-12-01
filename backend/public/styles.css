@@ -6759,3 +6759,5 @@ body:has(#driverPeriodicVerificationForm) #driverVerificationSubmit{min-height:4
 }
 
 body.photo-verification-open #welcome{position:relative;z-index:45}
+
+body.photo-verification-open{overflow:hidden}
