@@ -6757,3 +6757,5 @@ body:has(#driverPeriodicVerificationForm) #driverVerificationSubmit{min-height:4
  .driver-periodic-verification:has(#driverSelfieVerificationForm){top:var(--photo-panel-top,178px);padding:10px 10px max(12px,env(safe-area-inset-bottom))}
  .camera-example-guide{min-height:100px}
 }
+
+body.photo-verification-open #welcome{position:relative;z-index:45}
