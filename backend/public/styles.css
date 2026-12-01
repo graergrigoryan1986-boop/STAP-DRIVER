@@ -2633,6 +2633,11 @@ body.customer-user-mode #orderForm .service-select-field{display:none!important}
 .camera-capture-actions{display:flex;flex-wrap:wrap;gap:8px}
 .camera-capture-actions .action{flex:1 1 130px;min-height:42px;font-size:12px}
 .camera-capture-hint{padding:12px 14px;border-radius:10px;background:rgba(200,166,107,.12);color:#e8ddc7;font-size:13px;line-height:1.55}
+.camera-sequence-progress{position:sticky;top:8px;z-index:5;margin:12px 0;padding:14px 16px;border:1px solid rgba(215,166,75,.65);background:#17130d;color:#f0c875;font-weight:900;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.camera-capture-tile.camera-sequence-active{width:100%;min-height:50vh;justify-content:center;border-color:#d7a64b;box-shadow:0 0 0 1px rgba(215,166,75,.16),0 14px 34px rgba(0,0,0,.3)}
+.camera-capture-tile.camera-sequence-active .camera-capture-video,.camera-capture-tile.camera-sequence-active .camera-capture-preview{max-height:42vh;min-height:180px}
+.camera-capture-tile.camera-sequence-active .camera-capture-actions{display:grid;grid-template-columns:1fr;gap:10px}
+.camera-capture-tile.camera-sequence-active .camera-capture-actions .action{min-height:48px;font-size:14px}
 @media(max-width:520px){.camera-capture-grid{grid-template-columns:1fr}.camera-capture-tile{padding:12px}.camera-capture-video,.camera-capture-preview{max-height:280px}}
 
 
