@@ -6101,3 +6101,20 @@ body.driver-portal-mode .driver-availability-actions button.active.busy{backgrou
 #legal .legal-policy-details[open]>summary{border-bottom:1px solid rgba(200,166,107,.22)}
 #legal .legal-policy-details .legal-policy-close{display:block;margin:8px 12px 12px auto;padding:6px 12px;border:1px solid #b99b63;border-radius:8px;background:#171717;color:#f2dfb8;font-size:11px}
 @media(max-width:560px){#legal .legal-policy-details>summary{font-size:9px;padding:7px 9px}}
+
+/* Compact role legal links: tiny icon controls, full text only after opening */
+#roleLegalDocuments.role-legal-documents{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:10px 0 6px;padding:7px 0 2px;border:0;border-top:1px solid rgba(200,166,107,.18);border-radius:0;background:transparent}
+#roleLegalDocuments .role-legal-heading{flex:0 0 100%;margin:0 0 2px;font-size:9px;line-height:1.2;letter-spacing:.04em;color:#a99570;font-weight:600}
+#roleLegalDocuments .role-legal-item{display:inline-flex;flex:0 0 auto;width:auto;max-width:34px;min-width:30px;height:30px;margin:0;padding:0;border:1px solid rgba(200,166,107,.22);border-radius:8px;background:#111317;overflow:hidden}
+#roleLegalDocuments .role-legal-item>summary{display:grid;place-items:center;width:30px;height:28px;min-height:28px;padding:0;gap:0;color:#d9c49b;font-size:0;line-height:1;cursor:pointer}
+#roleLegalDocuments .role-legal-icon{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:rgba(200,166,107,.10);font-size:12px;line-height:1}
+#roleLegalDocuments .role-legal-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#roleLegalDocuments .role-legal-item[open]{display:block;flex:1 0 100%;width:100%;max-width:none;height:auto;margin:3px 0 5px;border-color:rgba(200,166,107,.48)}
+#roleLegalDocuments .role-legal-item[open]>summary{display:flex;width:100%;height:auto;min-height:34px;justify-content:flex-start;padding:7px 9px;font-size:11px;gap:7px}
+#roleLegalDocuments .role-legal-item[open] .role-legal-label{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal}
+#roleLegalDocuments .role-legal-item .legal-document-content{max-height:42vh;overflow:auto;padding:8px 10px 10px;font-size:11px;line-height:1.55}
+#roleLegalDocuments .role-legal-close{margin:0 9px 8px auto;padding:4px 9px;font-size:10px;min-height:28px}
+/* Hide the redundant STAP Driver brand caption above driver availability controls */
+.driver-screen-heading .driver-screen-brand,.driver-availability-bar .driver-screen-brand{display:none!important}
+/* Admin profile is not a driver record: never show an age field in admin's own summary */
+body.admin-user-mode #accountMeta .admin-age,body.admin-user-mode [data-admin-profile-age]{display:none!important}
