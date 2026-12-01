@@ -6192,3 +6192,17 @@ body.driver-user-mode #appPanel #welcome{display:flex;align-items:center;flex-wr
 #dashboard .admin-unified-photo-profile .admin-personal-edit-status{grid-column:1/-1;color:#e8c77f;font-size:13px}
 #dashboard .admin-unified-photo-profile .admin-vehicle-editor input{background:#090b0e!important;color:#f8f3e9!important;border-color:rgba(211,177,112,.42)!important}
 @media(max-width:640px){#dashboard .admin-unified-photo-profile .admin-personal-editor button{width:100%;justify-self:stretch}}
+
+
+/* Admin tools stay visible together in one horizontal navigation row. */
+#dashboard .admin-main-nav{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;overflow-x:auto;overflow-y:hidden;padding:9px 2px 12px;margin:8px 0 14px;scrollbar-width:thin;scrollbar-color:rgba(205,170,105,.55) transparent;-webkit-overflow-scrolling:touch}
+#dashboard .admin-main-nav>button{flex:0 0 auto;white-space:nowrap}
+#dashboard .admin-main-nav::-webkit-scrollbar{height:5px}
+#dashboard .admin-main-nav::-webkit-scrollbar-thumb{background:rgba(205,170,105,.5);border-radius:8px}
+#dashboard .admin-more-tools{display:none!important}
+/* Driver's history and wallet are explicit actions beside the profile header. */
+#driverOrderHistoryQuickButton,#driverWalletQuickButton{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;margin:7px 6px 0 0;border:1px solid rgba(205,170,105,.58);border-radius:10px;background:linear-gradient(135deg,#17191d,#29241c);color:#f3dfb6;font-size:12px;font-weight:800;cursor:pointer}
+#driverOrderHistoryQuickButton>span:first-child,#driverWalletQuickButton>span:first-child{font-size:15px;color:#dfbd79}
+#driverWalletQuickButton strong{color:#fff;font-size:12px}
+#driverOrderHistoryQuickButton:focus-visible,#driverWalletQuickButton:focus-visible{outline:2px solid #dfbd79;outline-offset:3px}
+@media(max-width:560px){#dashboard .admin-main-nav{gap:5px}#dashboard .admin-main-nav>button{font-size:10px;padding:7px 9px;min-height:35px}#driverOrderHistoryQuickButton,#driverWalletQuickButton{font-size:11px;padding:7px 9px}}
