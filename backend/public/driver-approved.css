@@ -439,3 +439,29 @@ body.driver-user-mode #appPanel #welcome .driver-verified-check{
   font:900 21px/1 Arial,sans-serif!important;vertical-align:middle!important;
   box-shadow:none!important;
 }
+
+
+/* Animated status emphasis: only the selected driver state is animated. */
+@keyframes stapOnlineGlow{
+  0%,100%{box-shadow:0 0 0 1px rgba(62,220,125,.28),0 0 5px rgba(62,220,125,.22),inset 0 0 5px rgba(62,220,125,.08);filter:brightness(1)}
+  50%{box-shadow:0 0 0 2px rgba(62,220,125,.62),0 0 13px rgba(62,220,125,.62),0 0 22px rgba(62,220,125,.2),inset 0 0 9px rgba(62,220,125,.18);filter:brightness(1.22)}
+}
+@keyframes stapBusyGlow{
+  0%,100%{box-shadow:0 0 0 1px rgba(255,91,91,.26),0 0 5px rgba(255,91,91,.2),inset 0 0 5px rgba(255,91,91,.07);filter:brightness(1)}
+  50%{box-shadow:0 0 0 2px rgba(255,91,91,.65),0 0 13px rgba(255,75,75,.6),0 0 22px rgba(255,75,75,.2),inset 0 0 9px rgba(255,91,91,.18);filter:brightness(1.22)}
+}
+.driver-availability-actions button.active.online{
+  background:linear-gradient(110deg,rgba(31,112,66,.34),rgba(40,190,100,.2),rgba(31,112,66,.34))!important;
+  border-color:#48d47d!important;color:#a5ffc0!important;
+  animation:stapOnlineGlow 1.8s ease-in-out infinite!important;
+}
+.driver-availability-actions button.active.busy{
+  background:linear-gradient(110deg,rgba(125,36,36,.36),rgba(220,65,65,.22),rgba(125,36,36,.36))!important;
+  border-color:#ff6969!important;color:#ffb0a8!important;
+  animation:stapBusyGlow 1.8s ease-in-out infinite!important;
+}
+.driver-availability-actions button:not(.active){animation:none!important;box-shadow:none!important;filter:none!important}
+@media(prefers-reduced-motion:reduce){
+ .driver-availability-actions button.active.online,
+ .driver-availability-actions button.active.busy{animation:none!important}
+}
