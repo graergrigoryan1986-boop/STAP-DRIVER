@@ -465,3 +465,61 @@ body.driver-user-mode #appPanel #welcome .driver-verified-check{
  .driver-availability-actions button.active.online,
  .driver-availability-actions button.active.busy{animation:none!important}
 }
+
+
+/* High-visibility continuous status glow while selected. */
+@keyframes stapOnlineBeacon{
+  0%,100%{box-shadow:0 0 5px 2px rgba(44,255,125,.72),0 0 16px 7px rgba(44,255,125,.48),0 0 30px 12px rgba(44,255,125,.22),inset 0 0 12px rgba(44,255,125,.28);filter:brightness(1.16) saturate(1.2)}
+  50%{box-shadow:0 0 9px 4px rgba(44,255,125,.98),0 0 25px 12px rgba(44,255,125,.72),0 0 44px 18px rgba(44,255,125,.38),inset 0 0 18px rgba(44,255,125,.45);filter:brightness(1.5) saturate(1.55)}
+}
+@keyframes stapBusyBeacon{
+  0%,100%{box-shadow:0 0 5px 2px rgba(255,62,62,.72),0 0 16px 7px rgba(255,62,62,.48),0 0 30px 12px rgba(255,62,62,.22),inset 0 0 12px rgba(255,62,62,.28);filter:brightness(1.16) saturate(1.2)}
+  50%{box-shadow:0 0 9px 4px rgba(255,62,62,.98),0 0 25px 12px rgba(255,62,62,.72),0 0 44px 18px rgba(255,62,62,.38),inset 0 0 18px rgba(255,62,62,.45);filter:brightness(1.5) saturate(1.55)}
+}
+body.driver-portal-mode .driver-availability-actions button.active.online,
+body.driver-user-mode .driver-availability-actions button.active.online{
+ background:linear-gradient(115deg,#087b38,#18e76a,#087b38)!important;border-color:#65ff9c!important;color:#fff!important;
+ animation:stapOnlineBeacon 1.15s ease-in-out infinite!important;position:relative;z-index:1;
+}
+body.driver-portal-mode .driver-availability-actions button.active.busy,
+body.driver-user-mode .driver-availability-actions button.active.busy{
+ background:linear-gradient(115deg,#9e1717,#ff4242,#9e1717)!important;border-color:#ff9999!important;color:#fff!important;
+ animation:stapBusyBeacon 1.15s ease-in-out infinite!important;position:relative;z-index:1;
+}
+
+/* Compact balance summary and a contained bottom-sheet wallet. */
+body.driver-portal-mode #appPanel #welcome .driver-wallet-quick-button,
+body.driver-user-mode #appPanel #welcome .driver-wallet-quick-button{
+ display:inline-flex!important;flex-direction:row!important;gap:7px!important;align-items:center!important;
+ min-height:25px!important;padding:3px 8px!important;font-size:9px!important;
+}
+#driverWalletQuickButton strong{font-size:11px!important;color:#f0d39a!important;white-space:nowrap}
+body.driver-portal-mode #dashboard #driverBalanceHistoryPanel.wallet-sheet,
+body.driver-user-mode #dashboard #driverBalanceHistoryPanel.wallet-sheet{
+ position:fixed!important;inset:0!important;z-index:9999!important;display:flex!important;
+ align-items:flex-end!important;justify-content:center!important;margin:0!important;padding:0!important;
+ border:0!important;background:transparent!important;max-width:none!important;width:100%!important;
+}
+#driverBalanceHistoryPanel[hidden]{display:none!important}
+.wallet-sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.76);backdrop-filter:blur(5px)}
+.wallet-sheet-card{position:relative;z-index:1;width:min(100%,560px);max-height:min(82dvh,720px);overflow:auto;
+ padding:16px 14px calc(18px + env(safe-area-inset-bottom));border:1px solid rgba(200,166,107,.42);
+ border-radius:20px 20px 0 0;background:linear-gradient(160deg,#191b20,#090a0d);
+ box-shadow:0 -12px 40px rgba(0,0,0,.65);overscroll-behavior:contain}
+.wallet-sheet-head{display:flex!important;align-items:center!important;gap:8px!important}
+.wallet-sheet-head h3{flex:1!important;font-size:16px!important}
+.wallet-sheet-head .driver-balance-current{font-size:15px!important;color:#f0d39a!important;font-weight:900}
+.wallet-period-options{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:12px 0!important}
+.wallet-period-options button{min-width:0!important;text-align:left!important;padding:11px 10px!important;border:1px solid rgba(200,166,107,.3)!important;border-radius:11px!important;background:#101216!important;color:#eee!important}
+.wallet-period-options button:last-child{grid-column:1/-1}
+.wallet-period-options small{display:block!important;font-size:8px!important;line-height:1.3!important;color:#c8a66b!important}
+.wallet-period-options strong{display:block!important;margin-top:5px!important;font-size:14px!important;color:#f3d9a7!important;overflow-wrap:anywhere}
+.wallet-ledger-detail{margin-top:12px;padding-top:10px;border-top:1px solid rgba(200,166,107,.2)}
+.wallet-ledger-detail[hidden]{display:none!important}
+.wallet-sheet-card .ledger-list{max-height:42dvh;overflow:auto}
+@media(prefers-reduced-motion:reduce){
+ body.driver-portal-mode .driver-availability-actions button.active.online,
+ body.driver-user-mode .driver-availability-actions button.active.online,
+ body.driver-portal-mode .driver-availability-actions button.active.busy,
+ body.driver-user-mode .driver-availability-actions button.active.busy{animation:none!important}
+}
