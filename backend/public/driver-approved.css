@@ -465,3 +465,40 @@ body.driver-portal-mode #dashboard .driver-pending-toggle,
 body.driver-user-mode #dashboard .driver-pending-toggle{
   border-color:#d1ad65!important;box-shadow:0 0 0 1px rgba(209,173,101,.12)!important;
 }
+
+/* Compact one-line delivery mode switch */
+body.driver-portal-mode #dashboard .driver-delivery-toggle-panel,
+body.driver-user-mode #dashboard .driver-delivery-toggle-panel{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;gap:10px!important;
+ min-height:42px!important;height:auto!important;padding:7px 11px!important;
+ margin:6px 0!important;border-radius:10px!important;
+}
+body.driver-portal-mode #dashboard .driver-delivery-toggle-panel h3,
+body.driver-portal-mode #dashboard .driver-delivery-toggle-panel p,
+body.driver-user-mode #dashboard .driver-delivery-toggle-panel h3,
+body.driver-user-mode #dashboard .driver-delivery-toggle-panel p{display:none!important}
+body.driver-portal-mode #dashboard .driver-delivery-label,
+body.driver-user-mode #dashboard .driver-delivery-label{
+ font-size:11px!important;white-space:nowrap!important;margin:0!important;flex:0 0 auto!important
+}
+body.driver-portal-mode #dashboard .driver-delivery-switch,
+body.driver-user-mode #dashboard .driver-delivery-switch{
+ position:relative!important;display:inline-flex!important;align-items:center!important;
+ width:42px!important;min-width:42px!important;height:23px!important;min-height:23px!important;
+ padding:2px!important;margin:0!important;border:1px solid #777!important;border-radius:20px!important;
+ background:#555!important;cursor:pointer!important;flex:0 0 42px!important;
+}
+body.driver-portal-mode #dashboard .driver-delivery-switch span,
+body.driver-user-mode #dashboard .driver-delivery-switch span{
+ display:block!important;width:17px!important;height:17px!important;border-radius:50%!important;
+ background:white!important;transition:transform .18s ease!important;
+}
+body.driver-portal-mode #dashboard .driver-delivery-switch.is-on,
+body.driver-user-mode #dashboard .driver-delivery-switch.is-on{background:#218b4d!important;border-color:#55c77c!important}
+body.driver-portal-mode #dashboard .driver-delivery-switch.is-on span,
+body.driver-user-mode #dashboard .driver-delivery-switch.is-on span{transform:translateX(18px)!important}
+body.driver-portal-mode #dashboard .driver-delivery-state,
+body.driver-user-mode #dashboard .driver-delivery-state{
+ font-size:9px!important;white-space:nowrap!important;margin:0!important;opacity:.8!important
+}
