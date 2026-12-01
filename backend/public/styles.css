@@ -6166,3 +6166,8 @@ body.driver-user-mode #appPanel #welcome{display:flex;align-items:center;flex-wr
 #roleLegalDocuments .role-legal-item:not([open])>.legal-document-content{display:none!important}
 #roleLegalDocuments .role-legal-item[open]>.legal-document-content{display:block!important;max-height:58vh!important;overflow:auto!important;padding:12px 14px 16px!important;color:#f0ede6!important;font-size:15px!important;line-height:1.9!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
 #roleLegalDocuments .role-legal-close{display:block!important;margin:0 12px 12px auto!important;padding:7px 12px!important;font-size:13px!important;min-height:34px!important}
+
+.driver-docs-request-alert{margin:12px 0 18px;padding:14px 16px;border:1px solid rgba(218,174,91,.65);border-left:4px solid #d8ad5e;border-radius:12px;background:rgba(216,173,94,.12);color:#f4ead7}
+.driver-docs-request-alert strong{display:block;margin-bottom:7px;color:#f0c978;font-size:14px;letter-spacing:.04em}
+.driver-docs-request-alert p{margin:6px 0;font-size:14px;line-height:1.65}
+.driver-docs-compact details[open]>.docs-form{display:block}
