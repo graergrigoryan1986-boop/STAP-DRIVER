@@ -802,7 +802,7 @@ const periodicForm=$('#driverPeriodicVerificationForm');if(periodicForm){const f
 
 
 document.querySelectorAll('[data-driver-close]').forEach(button=>button.addEventListener('click',()=>{const panel=$('#'+button.dataset.driverClose);if(panel){panel.hidden=true;panel.classList.remove('wallet-sheet-open');panel.removeAttribute('aria-modal');}}));
- const walletSheet=$('#driverBalanceHistoryPanel');if(walletSheet){let walletTouchStart=0;walletSheet.addEventListener('touchstart',event=>{walletTouchStart=event.touches[0]?.clientY||0},{passive:true});walletSheet.addEventListener('touchend',event=>{const delta=(event.changedTouches[0]?.clientY||0)-walletTouchStart;if(delta>90){walletSheet.hidden=true;walletSheet.classList.remove('wallet-sheet-open');walletSheet.removeAttribute('aria-modal');}},{passive:true});}
+ const walletSheet=$('#driverBalanceHistoryPanel');if(walletSheet){let walletTouchStart=0;walletSheet.addEventListener('touchstart',event=>{walletTouchStart=event.touches[0]?.clientY||0},{passive:true});walletSheet.addEventListener('touchend',event=>{const delta=(event.changedTouches[0]?.clientY||0)-walletTouchStart;if(delta>90){if(typeof closeWallet==='function')closeWallet();else{walletSheet.hidden=true;walletSheet.classList.remove('wallet-sheet-open');walletSheet.removeAttribute('aria-modal');}}},{passive:true});}
  document.querySelectorAll('[data-driver-bottom-tab]').forEach(button=>button.addEventListener('click',()=>{
   const tab=button.dataset.driverBottomTab;
   if(tab==='history'){drawOrders('ALL');$('#driverOrdersPanelTitle').textContent='Պատվերների ամբողջական պատմություն';}
@@ -834,6 +834,7 @@ document.querySelectorAll('[data-driver-close]').forEach(button=>button.addEvent
  $('[data-wallet-detail-close]')?.addEventListener('click',()=>walletDetail.hidden=true);
  const closeWallet=()=>{if(balanceHistoryPanel){balanceHistoryPanel.hidden=true;balanceHistoryPanel.classList.remove('wallet-sheet-open');balanceHistoryPanel.removeAttribute('aria-modal');walletDetail.hidden=true;}if(history.state?.stapWallet){const clean={...history.state};delete clean.stapWallet;history.replaceState(clean,'',location.pathname+location.search);}};
  document.querySelectorAll('[data-wallet-close]').forEach(b=>b.addEventListener('click',closeWallet));
+ document.querySelectorAll('[data-driver-close="driverBalanceHistoryPanel"]').forEach(b=>b.addEventListener('click',closeWallet));
  window.addEventListener('popstate',()=>{if(balanceHistoryPanel&&!balanceHistoryPanel.hidden)closeWallet()});
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&balanceHistoryPanel&&!balanceHistoryPanel.hidden)closeWallet()});
 
