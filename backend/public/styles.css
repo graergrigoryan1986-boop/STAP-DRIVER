@@ -6145,3 +6145,11 @@ body.driver-user-mode #appPanel #welcome{display:flex;align-items:center;flex-wr
 .driver-presence-dot.is-online{background:#20c76b;box-shadow:0 0 0 3px rgba(32,199,107,.16)}
 .driver-presence-dot.is-busy{background:#e2a43b;box-shadow:0 0 0 3px rgba(226,164,59,.15)}
 .driver-presence-dot.is-offline{background:#777;box-shadow:0 0 0 2px rgba(120,120,120,.12)}
+
+/* Readable but compact legal information on customer and driver profiles. */
+#roleLegalDocuments .role-legal-heading{font-size:11px!important;line-height:1.35!important}
+#roleLegalDocuments .role-legal-item{min-width:34px!important;max-width:40px!important;height:34px!important}
+#roleLegalDocuments .role-legal-item>summary{width:38px!important;height:32px!important;font-size:11px!important}
+#roleLegalDocuments .role-legal-item[open]>summary{width:100%!important;min-height:38px!important;font-size:12px!important;padding:8px 11px!important}
+#roleLegalDocuments .role-legal-item .legal-document-content{font-size:12px!important;line-height:1.65!important;padding:10px 12px 12px!important;max-height:48vh!important}
+#roleLegalDocuments .role-legal-close{font-size:11px!important;min-height:30px!important}
