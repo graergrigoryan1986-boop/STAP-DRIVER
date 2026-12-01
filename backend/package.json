@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "prisma db push && node src/server.js",
+    "start": "npm run db:sync && node src/server.js",
     "dev": "node --watch src/server.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "db:push": "prisma db push"
+    "db:push": "prisma db push",
+    "db:sync": "prisma db push"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
