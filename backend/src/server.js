@@ -744,7 +744,7 @@ app.get('/api/admin/orders/archive',auth,only('ADMIN'),asyncRoute(async(req,res)
   customer:{select:{id:true,name:true,email:true,phone:true,rating:true}},
   driver:{select:{id:true,name:true,phone:true,isVerified:true}}
  }});
- const orderCodeDigits=String(req.query.code||'').replace(/\\D/g,'');const filtered=orders.filter(order=>{const phoneMatch=!phoneDigits||[order.phonePrimary,order.phoneSecondary,order.customer?.phone,order.driver?.phone].some(value=>String(value||'').replace(/\\D/g,'').includes(phoneDigits));const emailMatch=!emailQuery||String(order.customer?.email||'').toLowerCase().includes(emailQuery);const codeMatch=!orderCodeDigits||String(order.orderCode||'').includes(orderCodeDigits);return phoneMatch&&emailMatch&&codeMatch;});
+ const orderCodeDigits=String(req.query.code||'').replace(/\D/g,'');const filtered=orders.filter(order=>{const phoneMatch=!phoneDigits||[order.phonePrimary,order.phoneSecondary,order.customer?.phone,order.driver?.phone].some(value=>String(value||'').replace(/\\D/g,'').includes(phoneDigits));const emailMatch=!emailQuery||String(order.customer?.email||'').toLowerCase().includes(emailQuery);const codeMatch=!orderCodeDigits||String(order.orderCode||'').includes(orderCodeDigits);return phoneMatch&&emailMatch&&codeMatch;});
  res.json({orders:await withCustomerOrderNumbers(filtered),total:filtered.length,phoneSearch:phoneDigits||null,status});
 }));
 app.post('/api/admin/orders/:id/cancel', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
