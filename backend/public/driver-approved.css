@@ -398,3 +398,24 @@ body.driver-user-mode #appPanel .logout-bottom{margin:4px 0!important;padding:0!
 body.driver-portal-mode #dashboard .driver-bottom-dock,body.driver-user-mode #dashboard .driver-bottom-dock{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 body.driver-portal-mode #appPanel #welcome .driver-wallet-quick-button,body.driver-user-mode #appPanel #welcome .driver-wallet-quick-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-height:27px!important;margin:3px 4px 3px 0!important;padding:5px 9px!important;border:1px solid rgba(200,166,107,.55)!important;border-radius:8px!important;background:rgba(200,166,107,.08)!important;color:#e3c994!important;font:600 9px/1.15 Manrope,sans-serif!important;letter-spacing:.03em!important;white-space:nowrap!important}
 body.driver-portal-mode #appPanel #welcome .driver-history-quick-button,body.driver-user-mode #appPanel #welcome .driver-history-quick-button{opacity:.82!important}
+
+
+/* Correct driver bottom navigation: only Order history and Income remain visible. */
+body.driver-portal-mode #dashboard .driver-bottom-dock,
+body.driver-user-mode #dashboard .driver-bottom-dock{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:5px!important;
+}
+body.driver-portal-mode #dashboard .driver-bottom-dock>button:nth-child(1),
+body.driver-user-mode #dashboard .driver-bottom-dock>button:nth-child(1),
+body.driver-portal-mode #dashboard .driver-bottom-dock>button:nth-child(2),
+body.driver-user-mode #dashboard .driver-bottom-dock>button:nth-child(2),
+body.driver-portal-mode #dashboard .driver-bottom-dock>button:nth-child(5),
+body.driver-user-mode #dashboard .driver-bottom-dock>button:nth-child(5){
+  display:none!important;
+}
+body.driver-portal-mode #dashboard .driver-bottom-dock>button:nth-child(4),
+body.driver-user-mode #dashboard .driver-bottom-dock>button:nth-child(4){order:1!important}
+body.driver-portal-mode #dashboard .driver-bottom-dock>button:nth-child(3),
+body.driver-user-mode #dashboard .driver-bottom-dock>button:nth-child(3){order:2!important}
