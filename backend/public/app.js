@@ -622,7 +622,7 @@ function bindCameraCaptureForm(form,fieldNames){
     activeStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:selfie?'user':'environment'},width:{ideal:1600},height:{ideal:1200}}});
     video.srcObject=activeStream;video.hidden=false;preview.hidden=true;take.hidden=false;retake.hidden=true;status.textContent='Տեսախցիկը միացված է․ դիրքավորեք և նկարեք։';
     await video.play();
-   }catch(error){stopCamera();status.textContent=error.message||'Տեսախցիկը բացել չհաջողվեց։';start.disabled=false}
+   }catch(error){stopCamera();tile.classList.remove('camera-live-active');status.textContent=error.message||'Տեսախցիկը բացել չհաջողվեց։';start.disabled=false}
   });
   take.addEventListener('click',()=>{
    if(!video.videoWidth||!video.videoHeight){status.textContent='Սպասեք՝ տեսախցիկի պատկերը պատրաստվի։';return}
