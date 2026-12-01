@@ -1345,13 +1345,16 @@ app.patch('/api/admin/drivers/:id/profile', auth, only('ADMIN'), asyncRoute(asyn
     driverTransmission: z.enum(['AUTOMATIC','MANUAL']).optional(),
     driverExperienceMonths: z.number().int().min(0).max(1200).optional(),
     dateOfBirth: z.iso.date().optional().or(z.literal('')),
+    passportDocumentType:z.enum(['PASSPORT','ID_CARD']).optional(),passportNumber:z.string().trim().max(60).optional().or(z.literal('')),passportIssuedBy:z.string().trim().max(120).optional().or(z.literal('')),passportIssueDate:z.iso.date().optional().or(z.literal('')),passportExpiryDate:z.iso.date().optional().or(z.literal('')),
     rating: z.number().min(0).max(5).optional(),
     driverNegativeBalanceLimitAmd: z.number().int().min(0).max(100000).optional()
   }).strict().refine(v=>Object.keys(v).length>0,'Փոփոխության տվյալներ չկան').parse(req.body);
   const driver = await prisma.user.findFirst({ where: { id: req.params.id, role: 'DRIVER' } });
   if (!driver) return res.status(404).json({ error: 'Վարորդը չի գտնվել' });
   const data={...input};
-  for(const key of ['driverLicenseExpiresAt','driverLicenseIssuedAt','dateOfBirth']) if(key in data){data[key]=data[key]?new Date(data[key]+'T00:00:00.000Z'):null;}
+  if('passportNumber' in data){data.passportNumberEncrypted=data.passportNumber?encryptPrivate(data.passportNumber):null;delete data.passportNumber;}
+  if('passportIssuedBy' in data){data.passportIssuedByEncrypted=data.passportIssuedBy?encryptPrivate(data.passportIssuedBy):null;delete data.passportIssuedBy;}
+  for(const key of ['driverLicenseExpiresAt','driverLicenseIssuedAt','dateOfBirth','passportIssueDate','passportExpiryDate']) if(key in data){data[key]=data[key]?new Date(data[key]+'T00:00:00.000Z'):null;}
   const user = await prisma.user.update({ where: { id: driver.id }, data });
   await sendUserNotification(driver.id,{title:'Վարորդի պրոֆիլը թարմացվել է',message:'Ադմինիստրատորը թարմացրել է ձեր անձնական կամ վարորդական տվյալները։ Խնդրում ենք ստուգել պրոֆիլը։',type:'DRIVER_PROFILE_UPDATED'});
   res.json({ user: publicUser(user), message: 'Վարորդի տվյալները թարմացվեցին ադմինի կողմից։' });
@@ -1472,8 +1475,8 @@ app.delete('/api/admin/users/by-email', auth, only('ADMIN'), asyncRoute(async (r
 }));
 
 app.get('/api/admin/drivers', auth, only('ADMIN'), asyncRoute(async (_req, res) => {
-  const drivers = await prisma.user.findMany({ where: { role: 'DRIVER' }, orderBy: { createdAt: 'desc' }, select: { id: true, name: true, email: true, phone: true, isBlocked: true, isVerified: true, balanceAmd: true, driverFirstNameLatin: true, driverLastNameLatin: true, driverPatronymicLatin: true, driverLicenseSeries: true, driverLicenseExpiresAt: true, driverLicenseIssuedAt: true, driverExperienceMonths: true, driverLicenseCategories: true, driverTransmission: true, vehicleMake:true, vehicleModel:true, vehicleYear:true, vehiclePlate:true, vehicleDocumentsStatus:true, vehicleVerificationMessage:true, driverDeliveryEnabled:true, driverAvailability:true, driverProfilePhotoStatus:true, periodicVehicleVerificationStatus:true, periodicVehicleVerificationDueAt:true, periodicVehicleVerificationSubmittedAt:true, driverDocumentsStatus: true, driverVerificationMessage: true, driverVerifiedAt: true, dateOfBirth:true, rating:true, driverNegativeBalanceLimitAmd:true, createdAt: true } });
-  res.json({ drivers });
+  const drivers = await prisma.user.findMany({ where: { role: 'DRIVER' }, orderBy: { createdAt: 'desc' }, select: { id: true, name: true, email: true, phone: true, isBlocked: true, isVerified: true, balanceAmd: true, driverFirstNameLatin: true, driverLastNameLatin: true, driverPatronymicLatin: true, driverLicenseSeries: true, driverLicenseExpiresAt: true, driverLicenseIssuedAt: true, driverExperienceMonths: true, driverLicenseCategories: true, driverTransmission: true, vehicleMake:true, vehicleModel:true, vehicleYear:true, vehiclePlate:true, vehicleDocumentsStatus:true, vehicleVerificationMessage:true, driverDeliveryEnabled:true, driverAvailability:true, driverProfilePhotoStatus:true, periodicVehicleVerificationStatus:true, periodicVehicleVerificationDueAt:true, periodicVehicleVerificationSubmittedAt:true, driverDocumentsStatus: true, driverVerificationMessage: true, driverVerifiedAt: true, dateOfBirth:true, passportDocumentType:true, passportNumberEncrypted:true, passportIssuedByEncrypted:true, passportIssueDate:true, passportExpiryDate:true, rating:true, driverNegativeBalanceLimitAmd:true, createdAt: true } });
+  res.json({ drivers:drivers.map(({passportNumberEncrypted,passportIssuedByEncrypted,...driver})=>({...driver,passportNumber:decryptPrivate(passportNumberEncrypted)?.toString('utf8')||null,passportIssuedBy:decryptPrivate(passportIssuedByEncrypted)?.toString('utf8')||null})) });
 }));
 
 app.post('/api/drivers/documents', auth, only('DRIVER'), asyncRoute(async (req, res) => {
