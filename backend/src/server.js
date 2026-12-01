@@ -734,16 +734,17 @@ app.get('/api/admin/orders/history', auth, only('ADMIN'), asyncRoute(async (req,
 
 app.get('/api/admin/orders/archive',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
  const phoneDigits=String(req.query.phone||'').replace(/\D/g,'');
+ const emailQuery=String(req.query.email||'').trim().toLowerCase();
  const status=String(req.query.status||'ARCHIVE').toUpperCase();
  const allowed=['ARCHIVE','ALL','COMPLETED','CANCELLED','OPEN','ACCEPTED','IN_PROGRESS'];
  if(!allowed.includes(status))return res.status(400).json({error:'Ընտրեք ճիշտ կարգավիճակ։'});
  if(phoneDigits&&phoneDigits.length<3)return res.status(400).json({error:'Հեռախոսահամարի որոնման համար մուտքագրեք առնվազն 3 թվանշան։'});
- const where=status==='ARCHIVE'?{status:{in:['COMPLETED','CANCELLED']}}:status==='ALL'?{}:{status};
+ const where=status==='ARCHIVE'?{status:{in:['COMPLETED','CANCELLED']},createdAt:{gte:new Date(Date.now()-183*24*60*60*1000)}}:status==='ALL'?{}:{status};
  const orders=await prisma.order.findMany({where,orderBy:{createdAt:'desc'},take:500,include:{
-  customer:{select:{id:true,name:true,phone:true,rating:true}},
+  customer:{select:{id:true,name:true,email:true,phone:true,rating:true}},
   driver:{select:{id:true,name:true,phone:true,isVerified:true}}
  }});
- const orderCodeDigits=String(req.query.code||'').replace(/\\D/g,'');const filtered=orderCodeDigits.length===4?orders.filter(order=>String(order.orderCode||'')===orderCodeDigits):phoneDigits?orders.filter(order=>[order.phonePrimary,order.phoneSecondary,order.customer?.phone,order.driver?.phone].some(value=>String(value||'').replace(/\\D/g,'').includes(phoneDigits))):orders;
+ const orderCodeDigits=String(req.query.code||'').replace(/\\D/g,'');const filtered=orders.filter(order=>{const phoneMatch=!phoneDigits||[order.phonePrimary,order.phoneSecondary,order.customer?.phone,order.driver?.phone].some(value=>String(value||'').replace(/\\D/g,'').includes(phoneDigits));const emailMatch=!emailQuery||String(order.customer?.email||'').toLowerCase().includes(emailQuery);const codeMatch=!orderCodeDigits||String(order.orderCode||'').includes(orderCodeDigits);return phoneMatch&&emailMatch&&codeMatch;});
  res.json({orders:await withCustomerOrderNumbers(filtered),total:filtered.length,phoneSearch:phoneDigits||null,status});
 }));
 app.post('/api/admin/orders/:id/cancel', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
@@ -1470,7 +1471,7 @@ app.delete('/api/admin/users/by-email', auth, only('ADMIN'), asyncRoute(async (r
 }));
 
 app.get('/api/admin/drivers', auth, only('ADMIN'), asyncRoute(async (_req, res) => {
-  const drivers = await prisma.user.findMany({ where: { role: 'DRIVER' }, orderBy: { createdAt: 'desc' }, select: { id: true, name: true, email: true, phone: true, isBlocked: true, isVerified: true, balanceAmd: true, driverFirstNameLatin: true, driverLastNameLatin: true, driverPatronymicLatin: true, driverLicenseSeries: true, driverLicenseExpiresAt: true, driverLicenseIssuedAt: true, driverExperienceMonths: true, driverLicenseCategories: true, driverTransmission: true, vehicleMake:true, vehicleModel:true, vehicleYear:true, vehiclePlate:true, vehicleDocumentsStatus:true, vehicleVerificationMessage:true, driverDeliveryEnabled:true, driverProfilePhotoStatus:true, periodicVehicleVerificationStatus:true, periodicVehicleVerificationDueAt:true, periodicVehicleVerificationSubmittedAt:true, driverDocumentsStatus: true, driverVerificationMessage: true, driverVerifiedAt: true, dateOfBirth:true, rating:true, driverNegativeBalanceLimitAmd:true, createdAt: true } });
+  const drivers = await prisma.user.findMany({ where: { role: 'DRIVER' }, orderBy: { createdAt: 'desc' }, select: { id: true, name: true, email: true, phone: true, isBlocked: true, isVerified: true, balanceAmd: true, driverFirstNameLatin: true, driverLastNameLatin: true, driverPatronymicLatin: true, driverLicenseSeries: true, driverLicenseExpiresAt: true, driverLicenseIssuedAt: true, driverExperienceMonths: true, driverLicenseCategories: true, driverTransmission: true, vehicleMake:true, vehicleModel:true, vehicleYear:true, vehiclePlate:true, vehicleDocumentsStatus:true, vehicleVerificationMessage:true, driverDeliveryEnabled:true, driverAvailability:true, driverProfilePhotoStatus:true, periodicVehicleVerificationStatus:true, periodicVehicleVerificationDueAt:true, periodicVehicleVerificationSubmittedAt:true, driverDocumentsStatus: true, driverVerificationMessage: true, driverVerifiedAt: true, dateOfBirth:true, rating:true, driverNegativeBalanceLimitAmd:true, createdAt: true } });
   res.json({ drivers });
 }));
 
@@ -1651,7 +1652,7 @@ app.delete('/api/drivers/gallery/:photoId',auth,only('DRIVER'),asyncRoute(async(
 
 app.get('/api/admin/drivers/:id/verification-profile',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{
-  id:true,name:true,email:true,phone:true,role:true,isVerified:true,isBlocked:true,createdAt:true,driverVerifiedAt:true,rating:true,balanceAmd:true,driverDeliveryEnabled:true,driverTransmission:true,
+  id:true,name:true,email:true,phone:true,role:true,isVerified:true,isBlocked:true,createdAt:true,driverVerifiedAt:true,rating:true,balanceAmd:true,driverDeliveryEnabled:true, driverAvailability:true,driverTransmission:true,
   driverFirstNameLatin:true,driverLastNameLatin:true,driverPatronymicLatin:true,driverLicenseSeries:true,driverLicenseIssuedAt:true,driverLicenseExpiresAt:true,driverLicenseCategories:true,driverExperienceMonths:true,driverDocumentsStatus:true,driverVerificationMessage:true,driverLicenseFront:true,driverLicenseBack:true,driverLicenseSelfie:true,
   dateOfBirth:true,passportDocumentType:true,passportNumberEncrypted:true,passportIssuedByEncrypted:true,passportIssueDate:true,passportExpiryDate:true,passportFront:true,passportBack:true,
   driverProfilePhoto:true,pendingDriverProfilePhoto:true,driverProfilePhotoStatus:true,driverPhotos:{orderBy:{createdAt:'asc'}},
