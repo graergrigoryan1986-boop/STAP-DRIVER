@@ -618,26 +618,30 @@ function bindCameraCaptureForm(form,fieldNames){
  const orderedNames=sequential?[...sideNames,...fieldNames.filter(name=>!sideNames.includes(name))]:fieldNames.slice();
  const tiles=Array.from(form.querySelectorAll('[data-camera-field]'));
  let stepIndex=0;
+ const grid=form.querySelector('.camera-capture-grid');
  const progress=document.createElement('p');progress.className='camera-capture-hint camera-sequence-progress';progress.setAttribute('aria-live','polite');
- if(sequential){const grid=form.querySelector('.camera-capture-grid');grid?.before(progress);const submit=form.querySelector('button[type="submit"]');if(submit)submit.hidden=true;}
+ if(sequential){grid?.before(progress);const submit=form.querySelector('button[type="submit"]');if(submit)submit.hidden=true;}
  const stopCamera=()=>{if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null}form.querySelectorAll('video').forEach(video=>{video.pause?.();video.srcObject=null;video.hidden=true})};
  const currentTile=()=>tiles.find(tile=>tile.dataset.cameraField===orderedNames[stepIndex]);
  const updateSequence=()=>{
   if(!sequential)return;
-  tiles.forEach(tile=>{const active=tile===currentTile();tile.style.display=active?'flex':'none';tile.classList.toggle('camera-sequence-active',active);tile.setAttribute('aria-current',active?'step':'false')});
-  const names={front:'Մեքենայի առջևը',back:'Մեքենայի հետևը',left:'Մեքենայի ձախ կողմը',right:'Մեքենայի աջ կողմը',selfie:'Վարորդի սելֆին'};
-  progress.textContent='ՔԱՅԼ '+Math.min(stepIndex+1,orderedNames.length)+' / '+orderedNames.length+' · '+(names[orderedNames[stepIndex]]||'Լուսանկար');
-  const submit=form.querySelector('button[type="submit"]');if(submit)submit.hidden=stepIndex<orderedNames.length;
+  const active=currentTile();
+  tiles.forEach(tile=>{tile.classList.toggle('camera-sequence-active',tile===active);tile.setAttribute('aria-current',tile===active?'step':'false')});
+  if(grid&&active&&active.parentElement!==grid)grid.replaceChildren(active);
+  else if(grid&&active&&grid.children.length!==1)grid.replaceChildren(active);
+  const names={front:'Մեքենայի առջևից',back:'Մեքենայի հետևից',left:'Մեքենայի ձախ կողմից',right:'Մեքենայի աջ կողմից',selfie:'Վարորդի սելֆի'};
+  progress.textContent=names[orderedNames[stepIndex]]||'Լուսանկար';
+  const submit=form.querySelector('button[type="submit"]');if(submit)submit.hidden=true;
  };
  const showNextButton=(tile,name)=>{
   if(!sequential)return;
   let next=tile.querySelector('[data-camera-next]');
   if(!next){next=document.createElement('button');next.type='button';next.className='action camera-sequence-next';next.dataset.cameraNext='';tile.querySelector('.camera-capture-actions')?.append(next)}
-  next.textContent=stepIndex===orderedNames.length-1?'✓ ԲՈԼՈՐ ՆԿԱՐՆԵՐԸ ՊԱՏՐԱՍՏ ԵՆ':'ՀԱՋՈՐԴԸ՝ '+({front:'ՄԵՔԵՆԱՅԻ ՀԵՏԵՎԸ',back:'ՁԱԽ ԿՈՂՄԸ',left:'ԱՋ ԿՈՂՄԸ',right:'ՎԱՐՈՐԴԻ ՍԵԼՖԻՆ'}[name]||'ՀԱՋՈՐԴԸ');
+  next.textContent=stepIndex===orderedNames.length-1?'ՈՒՂԱՐԿԵԼ':'ՀԱՋՈՐԴԸ';
   next.hidden=false;
   next.onclick=()=>{
    if(stepIndex<orderedNames.length-1){stepIndex++;updateSequence();currentTile()?.scrollIntoView({behavior:'smooth',block:'center'})}
-   else{const submit=form.querySelector('button[type="submit"]');if(submit){submit.hidden=false;submit.scrollIntoView({behavior:'smooth',block:'center'})}}
+   else{const submit=form.querySelector('button[type="submit"]');if(submit)form.requestSubmit(submit)}
   };
  };
  tiles.forEach(tile=>{
