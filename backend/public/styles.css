@@ -6088,3 +6088,16 @@ body.driver-portal-mode .driver-availability-actions button.active.busy{backgrou
 .admin-order-service-choice-grid strong{font-size:13px}
 .admin-order-service-choice-grid small{font-size:11px;color:#c5b38f}
 #adminTestOrderForm .admin-change-service{margin-bottom:8px}
+
+/* Legal sections stay compact until the user opens a document */
+#legal .section-head h2{font-size:15px;margin:0 0 6px}
+#legal .section-head p{display:none}
+#legal .legal-policy-details{display:inline-block;vertical-align:top;width:auto;max-width:100%;margin:4px 5px 4px 0;border:1px solid rgba(200,166,107,.34);border-radius:9px;background:#111317}
+#legal .legal-policy-details>summary{display:flex;align-items:center;gap:7px;padding:8px 11px;list-style:none;cursor:pointer;font-size:10px;line-height:1.3;color:#e4d0a6}
+#legal .legal-policy-details>summary::-webkit-details-marker{display:none}
+#legal .legal-policy-details>summary:before{content:'§';display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:rgba(200,166,107,.14);font-size:12px;color:#d7b875}
+#legal #privacy-policy>summary:before,#legal #privacy-policy-public>summary:before{content:'🔒';font-size:10px}
+#legal .legal-policy-details[open]{display:block;width:100%;margin:8px 0}
+#legal .legal-policy-details[open]>summary{border-bottom:1px solid rgba(200,166,107,.22)}
+#legal .legal-policy-details .legal-policy-close{display:block;margin:8px 12px 12px auto;padding:6px 12px;border:1px solid #b99b63;border-radius:8px;background:#171717;color:#f2dfb8;font-size:11px}
+@media(max-width:560px){#legal .legal-policy-details>summary{font-size:9px;padding:7px 9px}}
