@@ -777,7 +777,7 @@ app.post('/api/admin/orders/:id/cancel', auth, only('ADMIN'), asyncRoute(async (
 
 app.post('/api/admin/orders', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
   const input=z.object({
-    serviceId:z.string().trim().min(1).max(80).optional(),
+    serviceId:z.string().trim().min(1).max(80).optional(),customerName:z.string().trim().min(2).max(120).optional(),
     pickupAddress:z.string().trim().min(3).max(300).optional(),destinationAddress:z.string().trim().min(3).max(300).optional(),
     senderName:z.string().trim().max(120).optional(),senderPhone:z.string().trim().max(30).optional(),recipientName:z.string().trim().max(120).optional(),recipientPhone:z.string().trim().max(30).optional(),parcelAccepted:z.boolean().optional(),
     pickupDistrict:z.string().trim().min(2).max(80).optional(),
@@ -848,10 +848,11 @@ app.post('/api/admin/orders', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
     const email=guestEmailForPhone(customerPhone);
     customer=await prisma.user.findUnique({where:{email}});
     if(!customer)customer=await prisma.user.create({data:{
-      name:'Պատվիրատու '+customerPhone,email,phone:customerPhone,
+      name:input.customerName?.trim()||'Պատվիրատու '+customerPhone,email,phone:customerPhone,
       passwordHash:await bcrypt.hash(randomBytes(32).toString('hex'),12),role:'CUSTOMER'
     }});
   }
+  if(input.customerName?.trim()&&customer){customer=await prisma.user.update({where:{id:customer.id},data:{name:input.customerName.trim()}})}
   let order;
   try {
     order=await prisma.order.create({data:{
