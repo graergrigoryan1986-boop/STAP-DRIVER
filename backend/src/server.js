@@ -1664,6 +1664,8 @@ app.get('/api/admin/drivers/:id/verification-profile',auth,only('ADMIN'),asyncRo
  }});
  if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  const image=b=>b?'data:image/jpeg;base64,'+decryptPrivate(b).toString('base64'):null;
+ const periodicSubmittedAt=d.periodicVehicleVerificationSubmittedAt?new Date(d.periodicVehicleVerificationSubmittedAt).getTime():0;
+ const periodicPhotosRecent=Boolean(periodicSubmittedAt&&periodicSubmittedAt<=Date.now()&&Date.now()-periodicSubmittedAt<=72*60*60*1000);
  const {passportNumberEncrypted,passportIssuedByEncrypted,driverLicenseFront,driverLicenseBack,driverLicenseSelfie,passportFront,passportBack,driverProfilePhoto,pendingDriverProfilePhoto,driverPhotos,vehiclePhotosFront,vehiclePhotosBack,vehiclePhotosLeft,vehiclePhotosRight,vehicleRegistrationFront,vehicleRegistrationBack,periodicVehicleFront,periodicVehicleBack,periodicVehicleLeft,periodicVehicleRight,periodicFaceSelfie,approvedPeriodicVehicleFront,approvedPeriodicVehicleBack,approvedPeriodicVehicleLeft,approvedPeriodicVehicleRight,approvedPeriodicFaceSelfie,...safe}=d;
  res.json({profile:{
   ...safe,passportNumber:decryptPrivate(passportNumberEncrypted)?.toString('utf8')||null,passportIssuedBy:decryptPrivate(passportIssuedByEncrypted)?.toString('utf8')||null,
@@ -1671,7 +1673,7 @@ app.get('/api/admin/drivers/:id/verification-profile',auth,only('ADMIN'),asyncRo
   profilePhotos:{approved:image(d.driverProfilePhoto),pending:image(d.pendingDriverProfilePhoto)},
   gallery:(d.driverPhotos||[]).map(p=>({id:p.id,image:image(p.image)})),
   vehicle:{make:d.vehicleMake,model:d.vehicleModel,year:d.vehicleYear,plate:d.vehiclePlate,color:d.vehicleColor,status:d.vehicleDocumentsStatus,message:d.vehicleVerificationMessage,photos:{front:image(d.vehiclePhotosFront),back:image(d.vehiclePhotosBack),left:image(d.vehiclePhotosLeft),right:image(d.vehiclePhotosRight)},registration:{front:image(d.vehicleRegistrationFront),back:image(d.vehicleRegistrationBack)}},
-  periodic:{status:d.periodicVehicleVerificationStatus,dueAt:d.periodicVehicleVerificationDueAt,submittedAt:d.periodicVehicleVerificationSubmittedAt,pending:{front:image(d.periodicVehicleFront),back:image(d.periodicVehicleBack),left:image(d.periodicVehicleLeft),right:image(d.periodicVehicleRight),selfie:image(d.periodicFaceSelfie)},approved:{front:image(d.approvedPeriodicVehicleFront),back:image(d.approvedPeriodicVehicleBack),left:image(d.approvedPeriodicVehicleLeft),right:image(d.approvedPeriodicVehicleRight),selfie:image(d.approvedPeriodicFaceSelfie)}}
+  periodic:{status:d.periodicVehicleVerificationStatus,dueAt:d.periodicVehicleVerificationDueAt,submittedAt:d.periodicVehicleVerificationSubmittedAt,pending:periodicPhotosRecent?{front:image(d.periodicVehicleFront),back:image(d.periodicVehicleBack),left:image(d.periodicVehicleLeft),right:image(d.periodicVehicleRight),selfie:image(d.periodicFaceSelfie)}:{front:null,back:null,left:null,right:null,selfie:null},approved:periodicPhotosRecent?{front:image(d.approvedPeriodicVehicleFront),back:image(d.approvedPeriodicVehicleBack),left:image(d.approvedPeriodicVehicleLeft),right:image(d.approvedPeriodicVehicleRight),selfie:image(d.approvedPeriodicFaceSelfie)}:{front:null,back:null,left:null,right:null,selfie:null}}
  }});
 }));
 app.get('/api/admin/drivers/:id/documents', auth, only('ADMIN'), asyncRoute(async(req,res)=>{
