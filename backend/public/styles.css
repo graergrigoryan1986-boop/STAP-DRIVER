@@ -6401,3 +6401,20 @@ body:has(#driverVehicleForm) #driverVehicleForm{
  body:has(#driverPeriodicVerificationForm) .camera-capture-tile.camera-focus-active .camera-capture-video,
  body:has(#driverPeriodicVerificationForm) .camera-capture-tile.camera-focus-active .camera-capture-preview{min-height:145px!important;max-height:30dvh!important}
 }
+
+
+/* STAP ADMIN — refreshed compact dashboard navigation */
+.admin-dashboard-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;margin:0 0 14px;border:1px solid rgba(198,164,91,.34);border-radius:16px;background:linear-gradient(120deg,#111 0%,#242424 65%,#171717 100%);color:#fff}
+.admin-dashboard-header>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.admin-dashboard-header strong{font-size:clamp(17px,2vw,22px);font-weight:800;letter-spacing:.01em}
+.admin-dashboard-header span{font-size:12px;color:#c9c2b4}
+.admin-public-view{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border:1px solid #c6a45b;border-radius:10px;color:#f1d79c;text-decoration:none;font-weight:750;font-size:13px}
+.admin-public-view:hover{background:rgba(198,164,91,.14)}
+.admin-main-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.admin-main-nav button{min-height:52px;border:1px solid rgba(198,164,91,.42)!important;border-radius:12px!important;background:#171717!important;color:#f5f1e8!important;font-weight:800!important;font-size:14px!important}
+.admin-main-nav button.active{background:linear-gradient(120deg,#c6a45b,#e5cb8e)!important;color:#171717!important;border-color:#e5cb8e!important}
+.admin-tools-subnav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 12px;margin:0 0 14px;border:1px solid rgba(198,164,91,.25);border-radius:12px;background:#f2eee5}
+.admin-tools-subnav>span{font-size:10px;letter-spacing:.08em;font-weight:850;color:#75613a;margin:0 5px}
+.admin-tools-subnav button{min-height:34px;padding:6px 11px;border:1px solid #d4c7a8;border-radius:9px;background:#fff;color:#29251d;font-size:12px;font-weight:700}
+.admin-tools-subnav button.active{background:#27231b;color:#f5d995;border-color:#27231b}
+@media(max-width:600px){.admin-dashboard-header{padding:12px;gap:8px}.admin-dashboard-header strong{font-size:16px}.admin-dashboard-header span{font-size:10px}.admin-public-view{min-height:36px;padding:0 9px;font-size:11px}.admin-main-nav{gap:6px}.admin-main-nav button{min-height:46px;padding:7px 4px!important;font-size:11px!important;line-height:1.25}.admin-tools-subnav{gap:6px;padding:8px}.admin-tools-subnav>span{width:100%;margin:0 0 2px}.admin-tools-subnav button{font-size:11px;padding:5px 8px;min-height:32px}}
