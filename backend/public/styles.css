@@ -6433,3 +6433,22 @@ body:has(#driverSelfieVerificationForm) .driver-periodic-verification,
 body:has(#driverVehicleForm) #driverVehicleForm{
  pointer-events:auto!important;
 }
+
+
+/* STAP ADMIN — strict monochrome white workspace */
+body:has(#dashboard.admin-light){background:#fff!important;color:#000!important}
+#dashboard.admin-light,#dashboard.admin-light *{color:#000!important;background-color:#fff!important;background-image:none!important;border-color:#000!important;box-shadow:none!important;text-shadow:none!important}
+#dashboard.admin-light{min-height:100vh!important;padding:0!important}
+#dashboard.admin-light .admin-dashboard-header,#dashboard.admin-light .admin-overview,#dashboard.admin-light .metric-card,#dashboard.admin-light .admin-main-nav,#dashboard.admin-light .admin-drivers-panel,#dashboard.admin-light .admin-orders-panel,#dashboard.admin-light .admin-photo-review-queue,#dashboard.admin-light .site-cms,#dashboard.admin-light .cms-layout,#dashboard.admin-light .cms-sidebar,#dashboard.admin-light .cms-editor,#dashboard.admin-light article,#dashboard.admin-light section,#dashboard.admin-light header,#dashboard.admin-light nav{background:#fff!important;color:#000!important}
+#dashboard.admin-light button,#dashboard.admin-light .action,#dashboard.admin-light a,#dashboard.admin-light input,#dashboard.admin-light select,#dashboard.admin-light textarea{background:#fff!important;color:#000!important;border:1px solid #000!important}
+#dashboard.admin-light button.active,#dashboard.admin-light .active,#dashboard.admin-light .admin-main-nav button.active{background:#fff!important;color:#000!important;border:2px solid #000!important;font-weight:900!important}
+#dashboard.admin-light svg{color:#000!important;fill:none!important;stroke:#000!important}
+#dashboard.admin-light .admin-dashboard-header strong,#dashboard.admin-light .admin-dashboard-header span,#dashboard.admin-light .admin-public-view,#dashboard.admin-light .metric-card strong,#dashboard.admin-light .metric-card span{color:#000!important}
+#dashboard.admin-light .admin-main-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;margin:12px 0!important;padding:0!important}
+#dashboard.admin-light .admin-main-nav button{min-height:46px!important;padding:8px 10px!important;font-size:13px!important;font-weight:800!important;white-space:normal!important}
+#dashboard.admin-light .admin-tools-subnav{display:none!important}
+#dashboard.admin-light .admin-dashboard-header{border:1px solid #000!important;border-radius:0!important;margin:0 0 12px!important}
+#dashboard.admin-light .admin-dashboard-header .admin-public-view{border:1px solid #000!important}
+#dashboard.admin-light .admin-overview{gap:8px!important}
+#dashboard.admin-light .metric-card,#dashboard.admin-light .admin-drivers-panel{border:1px solid #000!important;border-radius:8px!important}
+@media(max-width:760px){#dashboard.admin-light .admin-main-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}#dashboard.admin-light .admin-main-nav button{min-height:42px!important;font-size:12px!important;padding:7px!important}#dashboard.admin-light .admin-overview{grid-template-columns:repeat(3,minmax(0,1fr))!important}#dashboard.admin-light .metric-card{padding:8px 5px!important}#dashboard.admin-light .metric-card span{font-size:9px!important}}
