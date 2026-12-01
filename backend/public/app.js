@@ -626,21 +626,16 @@ async function appendRoleLegalDocuments(role){
 
 function setDriverScreen(tab){
  const dashboard=$('#dashboard');if(!dashboard)return;
- const show=(selector,visible)=>dashboard.querySelectorAll(selector).forEach(node=>{node.hidden=!visible});
- dashboard.dataset.driverScreen=tab;
- document.querySelectorAll('[data-driver-bottom-tab]').forEach(button=>button.classList.toggle('active',button.dataset.driverBottomTab===tab));
- show('.driver-profile-summary',['home','balance','profile'].includes(tab));
- show('.driver-pending-compact',['home','orders'].includes(tab));
- show('.driver-current-orders',['home','orders'].includes(tab));
- show('#myOrders',tab==='history');
- show('#driverBalanceHistoryPanel',tab==='balance');
- show('#driverRatingHistoryPanel',false);
- show('.driver-vehicle-panel, .driver-delivery-toggle-panel, .driver-docs-compact, #roleLegalDocuments',tab==='profile');
- show('.driver-periodic-verification, .driver-onboarding',tab==='home'||tab==='profile');
- const title={home:'Գլխավոր վահանակ',orders:'Պատվերներ',balance:'Հաշվեկշիռ',history:'Պատվերների պատմություն',profile:'Իմ պրոֆիլը'}[tab]||'STAP DRIVER';
- const heading=dashboard.querySelector('.driver-screen-heading strong');if(heading)heading.textContent=title;
- window.scrollTo({top:0,behavior:'smooth'});
+ const panels={orders:$('#myOrders'),income:$('#driverBalanceHistoryPanel')};
+ const panel=panels[tab];
+ const currentlyOpen=panel&&!panel.hidden;
+ [$('#myOrders'),$('#driverBalanceHistoryPanel'),$('#driverRatingHistoryPanel')].forEach(node=>{if(node)node.hidden=true});
+ if(panel)panel.hidden=currentlyOpen;
+ dashboard.dataset.driverScreen=panel?(currentlyOpen?'home':tab):'home';
+ document.querySelectorAll('[data-driver-bottom-tab]').forEach(button=>button.classList.toggle('active',!currentlyOpen&&button.dataset.driverBottomTab===tab));
+ if(!currentlyOpen&&panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
+
 async function driverView(){
  const [openData,mineData,walletData,ratingTrendData,availabilityData]=await Promise.all([
   api('/api/orders/open').catch(error=>({orders:[],error:error.message||'Պատվերների բեռնումը ձախողվեց'})),
@@ -673,8 +668,8 @@ async function driverView(){
   <section class="driver-profile-summary" aria-label="Վարորդի պրոֆիլ">
    <div class="driver-profile-summary-heading"><span>ԻՄ ՊՐՈՖԻԼԸ</span><strong>${esc(u.name||'Վարորդ')}</strong></div>
    <div class="driver-profile-summary-stats">
-    <article><small>★ ՎԱՐԿԱՆԻՇ</small><strong>${Number(u.rating??u.averageRating??5).toFixed(2)} / 5</strong><button type="button" id="driverRatingHistoryButton" aria-expanded="false" hidden>Վարկանիշի պատմություն</button></article>
-    <article><small>₽ ՀԱՇՎԵԿՇԻՌ</small><strong id="driverBalanceAmount">${money(u.balanceAmd||0)}</strong><button type="button" id="driverBalanceMenuButton" hidden>Հաշվեկշռի պատմություն</button></article>
+    <article><small>★ ՎԱՐԿԱՆԻՇ</small><strong>${Number(u.rating??u.averageRating??5).toFixed(2)} / 5</strong><button type="button" id="driverRatingHistoryButton" aria-expanded="false">Պատմություն</button></article>
+    <article><small>₽ ՀԱՇՎԵԿՇԻՌ</small><strong id="driverBalanceAmount">${money(u.balanceAmd||0)}</strong><button type="button" id="driverBalanceMenuButton">Պատմություն</button></article>
    </div>
   </section>
   <section class="driver-pending-compact">
@@ -685,7 +680,7 @@ async function driverView(){
    <div class="driver-current-orders">
     <article class="driver-compact-section"><h3>Ընթացիկ պատվերներ</h3><div id="driverReadyOrder" class="stack"></div><div id="driverAcceptedOrders" class="stack"></div></article>
    </div>
-   <div id="driverBalanceHistoryPanel" class="driver-compact-panel driver-balance-screen" hidden><div class="driver-panel-title"><h3>Հաշվեկշիռ և գործարքներ</h3><span class="driver-balance-current">${money(u.balanceAmd||0)}</span></div><div class="driver-balance-overview"><article><small>ԸՆԴՀԱՆՈՒՐ ՄՈՒՏՔ</small><strong>${money(walletIncome)}</strong></article><article><small>ԳԱՆՁՈՒՄՆԵՐ</small><strong>${money(walletDeductions)}</strong></article><article><small>ԸՆԹԱՑԻԿ ՄՆԱՑՈՐԴ</small><strong>${money(u.balanceAmd||0)}</strong></article></div><div class="driver-panel-title driver-ledger-heading"><h3>Գործարքների պատմություն</h3></div><div class="ledger-list">${wallet.transactions.length?wallet.transactions.map(t=>'<article class="ledger-row"><div><strong>'+esc(t.description)+'</strong><small>'+new Date(t.createdAt).toLocaleString('hy-AM')+' · '+esc(t.type)+'</small>'+(t.orderDetails?'<div class="wallet-order-breakdown"><span>Պատվերի իրական արժեք՝ <b>'+money(t.orderDetails.actualFareAmd)+'</b></span><span>Հիմնական արժեքի 25%՝ <b>'+money(t.orderDetails.commissionBaseAmd||Math.max(0,(t.orderDetails.commissionAmd||Math.abs(t.amountAmd))-(t.orderDetails.commissionSurchargeAmd||0)))+'</b></span>'+(t.orderDetails.commissionSurchargeAmd>0?'<span>Հավելավճարի 1%՝ <b>'+money(t.orderDetails.commissionSurchargeAmd)+'</b></span>':'')+'<span>Ընդհանուր գանձում՝ <b>'+money(t.orderDetails.commissionAmd||Math.abs(t.amountAmd))+'</b></span></div>':'')+'</div><b class="'+(t.amountAmd>=0?'positive':'negative')+'">'+(t.amountAmd>0?'+':'')+money(t.amountAmd)+'</b></article>').join(''):'<p class="empty-state">Գործարքներ դեռ չկան։</p>'}</div></div>
+   <div id="driverBalanceHistoryPanel" class="driver-compact-panel driver-balance-screen" hidden><div class="driver-panel-title"><h3>Հաշվեկշիռ և գործարքներ</h3><button type="button" class="action" data-driver-close="driverBalanceHistoryPanel">Փակել ×</button><span class="driver-balance-current">${money(u.balanceAmd||0)}</span></div><div class="driver-balance-overview"><article><small>ԸՆԴՀԱՆՈՒՐ ՄՈՒՏՔ</small><strong>${money(walletIncome)}</strong></article><article><small>ԳԱՆՁՈՒՄՆԵՐ</small><strong>${money(walletDeductions)}</strong></article><article><small>ԸՆԹԱՑԻԿ ՄՆԱՑՈՐԴ</small><strong>${money(u.balanceAmd||0)}</strong></article></div><div class="driver-panel-title driver-ledger-heading"><h3>Գործարքների պատմություն</h3></div><div class="ledger-list">${wallet.transactions.length?wallet.transactions.map(t=>'<article class="ledger-row"><div><strong>'+esc(t.description)+'</strong><small>'+new Date(t.createdAt).toLocaleString('hy-AM')+' · '+esc(t.type)+'</small>'+(t.orderDetails?'<div class="wallet-order-breakdown"><span>Պատվերի իրական արժեք՝ <b>'+money(t.orderDetails.actualFareAmd)+'</b></span><span>Հիմնական արժեքի 25%՝ <b>'+money(t.orderDetails.commissionBaseAmd||Math.max(0,(t.orderDetails.commissionAmd||Math.abs(t.amountAmd))-(t.orderDetails.commissionSurchargeAmd||0)))+'</b></span>'+(t.orderDetails.commissionSurchargeAmd>0?'<span>Հավելավճարի 1%՝ <b>'+money(t.orderDetails.commissionSurchargeAmd)+'</b></span>':'')+'<span>Ընդհանուր գանձում՝ <b>'+money(t.orderDetails.commissionAmd||Math.abs(t.amountAmd))+'</b></span></div>':'')+'</div><b class="'+(t.amountAmd>=0?'positive':'negative')+'">'+(t.amountAmd>0?'+':'')+money(t.amountAmd)+'</b></article>').join(''):'<p class="empty-state">Գործարքներ դեռ չկան։</p>'}</div></div>
    <div id="driverRatingHistoryPanel" class="driver-compact-panel" hidden><div class="driver-panel-title"><h3>Վարկանիշի պատմություն</h3><button type="button" class="action" data-driver-close="driverRatingHistoryPanel">Փակել ×</button></div><div id="driverRatingHistoryContent"></div></div>
    <div id="myOrders" class="driver-compact-panel" hidden><div class="driver-panel-title"><h3 id="driverOrdersPanelTitle">Պատվերների պատմություն</h3><button type="button" class="action" data-driver-close="myOrders">Փակել ×</button></div><div class="order-filters"><button class="action" data-filter="ALL">Բոլորը</button><button class="action active" data-filter="COMPLETED">Կատարված</button><button class="action" data-filter="REJECTED">Չեղարկված</button></div><div id="driverOrderHistoryList" class="stack"></div></div>
    ${u.isVerified||u.driverDocumentsStatus==='PENDING_REVIEW'?'':`<section class="driver-docs-compact"><details><summary>Գրանցման փաստաթղթեր</summary>
@@ -706,11 +701,8 @@ async function driverView(){
    </details></section>`}
   </section>
   <nav class="driver-bottom-dock" aria-label="Վարորդի հիմնական բաժիններ">
-   <button type="button" data-driver-bottom-tab="home" class="active"><b>⌂</b><span>Գլխավոր</span></button>
+   <button type="button" data-driver-bottom-tab="income"><b>▣</b><span>Եկամուտ</span></button>
    <button type="button" data-driver-bottom-tab="orders"><b>▤</b><span>Պատվերներ</span></button>
-   <button type="button" data-driver-bottom-tab="balance"><b>▣</b><span>Եկամուտ</span></button>
-   <button type="button" data-driver-bottom-tab="history"><b>◷</b><span>Պատմություն</span></button>
-   <button type="button" data-driver-bottom-tab="profile"><b>♙</b><span>Պրոֆիլ</span></button>
   </nav>
   ${((u.vehicleMake&&u.vehicleModel&&u.vehiclePlate)&&u.vehicleDocumentsStatus!=='REJECTED')||['PENDING_REVIEW','APPROVED'].includes(u.vehicleDocumentsStatus)?'':`<section class="driver-vehicle-panel">
    <details open><summary>🚘 ԻՄ ՄԵՔԵՆԱՆ ԵՎ ՓԱՍՏԱԹՂԹԵՐԸ</summary>
@@ -812,12 +804,23 @@ const deliveryToggle=$('#driverDeliveryToggle');if(deliveryToggle)deliveryToggle
 const periodicForm=$('#driverPeriodicVerificationForm');if(periodicForm){const fields=periodicMode==='VEHICLE_ONLY'?['front','back','left','right']:['front','back','left','right','selfie'];const camera=bindCameraCaptureForm(periodicForm,fields);const button=$('#driverVerificationSubmit'),uploadStatus=$('#driverVerificationUploadStatus');const submitPhotos=async event=>{event?.preventDefault();if(button.disabled)return;const payload=camera.getPayload();if(fields.some(name=>!payload[name])){const missing=fields.find(name=>!payload[name]);const tile=periodicForm.querySelector('[data-camera-field="'+missing+'"]');tile?.scrollIntoView({behavior:'smooth',block:'center'});tile?.querySelector('.camera-capture-status')?.replaceChildren(document.createTextNode('⚠ Այս նկարը պարտադիր է․ նկարեք տեսախցիկով։'));message('#appMessage','Նախ նկարեք բոլոր պահանջվող լուսանկարները։',true);return}button.disabled=true;button.textContent='ՈՒՂԱՐԿՎՈՒՄ Է…';if(uploadStatus)uploadStatus.textContent='Լուսանկարներն ուղարկվում են։ Խնդրում ենք չփակել էջը։';message('#appMessage','Լուսանկարներն ուղարկվում են…');camera.stop();try{const r=await api('/api/drivers/periodic-verification',{method:'POST',body:JSON.stringify(payload)});currentUser=r.user;const confirmation='Լուսանկարներն ուղարկված են։ Սպասեք ադմինի ստուգմանն ու հաստատմանը․ գործընթացը կարող է տևել մինչև 4 ժամ։ Մինչև հաստատումը պատվերները փակ են։';message('#appMessage',confirmation);await driverView();message('#appMessage',confirmation)}catch(err){if(uploadStatus)uploadStatus.textContent='Չհաջողվեց ուղարկել․ '+err.message;message('#appMessage','Լուսանկարները չուղարկվեցին․ '+err.message,true);button.disabled=false;button.textContent='ԿՐԿԻՆ ՈՒՂԱՐԿԵԼ'}};periodicForm.addEventListener('submit',submitPhotos);button?.addEventListener('click',submitPhotos)}
 
 
-document.querySelectorAll('[data-driver-close]').forEach(button=>button.addEventListener('click',()=>{const panel=$('#'+button.dataset.driverClose);if(panel)panel.hidden=true}));
+document.querySelectorAll('[data-driver-close]').forEach(button=>button.addEventListener('click',()=>{const panel=$('#'+button.dataset.driverClose);if(panel){panel.hidden=true;dashboardPanelClosed(panel.id)}}));
+ const driverPanelIds=['myOrders','driverBalanceHistoryPanel','driverRatingHistoryPanel'];
+ let driverPanelHistoryOpen=false;
+ function dashboardPanelClosed(id){if(driverPanelHistoryOpen){driverPanelHistoryOpen=false;if(window.history.state?.driverHistoryPanel)window.history.back();}document.querySelectorAll('[data-driver-bottom-tab]').forEach(button=>button.classList.remove('active'));}
+ function closeDriverHistoryPanel(){const openPanel=driverPanelIds.map(id=>$('#'+id)).find(panel=>panel&&!panel.hidden);if(!openPanel)return;openPanel.hidden=true;dashboardPanelClosed(openPanel.id);}
  document.querySelectorAll('[data-driver-bottom-tab]').forEach(button=>button.addEventListener('click',()=>{
   const tab=button.dataset.driverBottomTab;
-  if(tab==='history'){drawOrders('ALL');$('#driverOrdersPanelTitle').textContent='Պատվերների ամբողջական պատմություն';}
+  if(tab==='orders'){drawOrders('ALL');$('#driverOrdersPanelTitle').textContent='Պատվերների ամբողջական պատմություն';}
   setDriverScreen(tab);
+  const activePanel=driverPanelIds.map(id=>$('#'+id)).find(panel=>panel&&!panel.hidden);
+  if(activePanel&&!driverPanelHistoryOpen){window.history.pushState({driverHistoryPanel:activePanel.id},'','#'+activePanel.id);driverPanelHistoryOpen=true;}
+  else if(!activePanel&&driverPanelHistoryOpen){driverPanelHistoryOpen=false;if(window.history.state?.driverHistoryPanel)window.history.back();}
  }));
+ window.addEventListener('popstate',()=>{const openPanel=driverPanelIds.map(id=>$('#'+id)).find(panel=>panel&&!panel.hidden);if(openPanel)openPanel.hidden=true;driverPanelHistoryOpen=false;document.querySelectorAll('[data-driver-bottom-tab]').forEach(button=>button.classList.remove('active'));});
+ let driverSwipeStart=null;
+ document.addEventListener('touchstart',event=>{if(event.touches.length===1)driverSwipeStart={x:event.touches[0].clientX,y:event.touches[0].clientY};},{passive:true});
+ document.addEventListener('touchend',event=>{if(!driverSwipeStart||!event.changedTouches.length)return;const dx=event.changedTouches[0].clientX-driverSwipeStart.x,dy=event.changedTouches[0].clientY-driverSwipeStart.y;const fromEdge=driverSwipeStart.x<34;driverSwipeStart=null;if(fromEdge&&dx>85&&Math.abs(dy)<75)closeDriverHistoryPanel();},{passive:true});
  setDriverScreen('home');
  document.querySelectorAll('[data-driver-availability]').forEach(button=>button.addEventListener('click',async()=>{
   const status=button.dataset.driverAvailability;
