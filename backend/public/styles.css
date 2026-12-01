@@ -6526,3 +6526,52 @@ body.admin-user-mode #dashboard.admin-light svg *{
 body.admin-user-mode #dashboard.admin-light :is([hidden]){
   display:none!important;
 }
+
+
+/* ADMIN GLOBAL CONTRAST — includes dynamically opened driver profiles and date fields */
+body.admin-user-mode #dashboard.admin-light,
+body.admin-user-mode #dashboard.admin-light *,
+body.admin-user-mode #dashboard.admin-light *::before,
+body.admin-user-mode #dashboard.admin-light *::after,
+body.admin-user-mode .admin-unified-photo-profile,
+body.admin-user-mode .admin-unified-photo-profile *,
+body.admin-user-mode .admin-unified-photo-profile *::before,
+body.admin-user-mode .admin-unified-photo-profile *::after{
+  color:#000!important;
+  text-shadow:none!important;
+}
+body.admin-user-mode #dashboard.admin-light :is(.unified-profile-data,.unified-profile-data *, .unified-data-grid,.unified-data-grid *, .admin-personal-editor,.admin-personal-editor *, .admin-driver-profile,.admin-driver-profile *, .admin-vehicle-editor,.admin-vehicle-editor *),
+body.admin-user-mode .admin-unified-photo-profile :is(.unified-profile-data,.unified-profile-data *, .unified-data-grid,.unified-data-grid *, .admin-personal-editor,.admin-personal-editor *, .admin-driver-profile,.admin-driver-profile *, .admin-vehicle-editor,.admin-vehicle-editor *){
+  background-color:#fff!important;
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+}
+body.admin-user-mode #dashboard.admin-light :is(input,select,textarea,option),
+body.admin-user-mode .admin-unified-photo-profile :is(input,select,textarea,option){
+  background:#fff!important;
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  border:1px solid #000!important;
+  caret-color:#000!important;
+  opacity:1!important;
+  color-scheme:light!important;
+}
+body.admin-user-mode #dashboard.admin-light :is(input[type="date"],input[type="datetime-local"],input[type="time"]),
+body.admin-user-mode .admin-unified-photo-profile :is(input[type="date"],input[type="datetime-local"],input[type="time"]){
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  color-scheme:light!important;
+}
+body.admin-user-mode #dashboard.admin-light :is(input,textarea)::placeholder,
+body.admin-user-mode .admin-unified-photo-profile :is(input,textarea)::placeholder{
+  color:#444!important;
+  -webkit-text-fill-color:#444!important;
+  opacity:1!important;
+}
+body.admin-user-mode #dashboard.admin-light :is(.admin-dashboard-header,.admin-dashboard-header *) ,
+body.admin-user-mode #dashboard.admin-light :is(.admin-main-nav button.active,.admin-main-nav button.active *){
+  background:#000!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border-color:#000!important;
+}
