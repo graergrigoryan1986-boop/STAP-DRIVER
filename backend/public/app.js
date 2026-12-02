@@ -806,6 +806,24 @@ async function driverView(){
   ${!u.isVerified?'<section class="driver-onboarding"><strong>ՎԱՐՈՐԴԻ ՀԱՇՎԻ ՀԱՍՏԱՏՈՒՄ</strong><p>'+(u.driverDocumentsStatus==='PENDING_REVIEW'?'Փաստաթղթերն ուղարկված են։ Սպասեք ադմինի հաստատմանը։':u.driverDocumentsStatus==='REJECTED'?'Փաստաթղթերը մերժվել են։ Ուղղեք և կրկին ուղարկեք։':'Լրացրեք վարորդական և անձը հաստատող փաստաթղթերը։')+'</p><small>Հաստատումից հետո կբացվեն պատվերները։</small></section>':''}
   ${selfieStatus==='PENDING_REVIEW'?'<section class="driver-periodic-verification driver-selfie-check"><h3>📸 ԱՄԵՆՕՐՅԱ ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄ</h3><p>Սելֆին ուղարկված է ադմինին։ Մինչև ստուգման ավարտը նոր պատվերներ ստանալ հնարավոր չէ։</p></section>':selfieRequired?'<section class="driver-periodic-verification driver-selfie-check"><h3>📸 ՊԱՏԱՀԱԿԱՆ ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄ</h3><p>Անհրաժեշտ է հաստատել, որ հաշիվն օգտագործում է հենց գրանցված վարորդը։ Նկարեք ձեզ ուղիղ տեսախցիկով։ Պատկերասրահից ընտրել հնարավոր չէ։</p><form id="driverSelfieVerificationForm"><div class="camera-capture-grid"><div class="camera-capture-tile" data-camera-field="selfie"><strong>Դեմքի ուղիղ սելֆի</strong><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Սելֆիի նախադիտում" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>ԲԱՑԵԼ ԱՌԱՋԱՅԻՆ ՏԵՍԱԽՑԻԿԸ</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ ՆԿԱՐԵԼ</button></div></div></div><button type="submit" class="action">ՈՒՂԱՐԿԵԼ ՍԵԼՖԻՆ</button></form></section>':''}
   <section class="driver-active-area">
+    <section class="driver-pending-compact" aria-label="Նոր հասանելի պատվերներ">
+      <div class="driver-pending-tools">
+        <strong>ՆՈՐ ՀԱՍԱՆԵԼԻ ՊԱՏՎԵՐՆԵՐ</strong>
+        <span id="openOrderCount" aria-live="polite">0</span>
+        <button type="button" class="action secondary" id="refreshOpenOrders">ԹԱՐՄԱՑՆԵԼ</button>
+      </div>
+      <div id="openOrders" class="driver-open-orders-list stack" aria-live="polite"></div>
+    </section>
+    <section class="driver-current-orders" aria-label="Ընթացիկ պատվերներ">
+      <div class="driver-compact-section">
+        <h3>ԸՆԴՈՒՆՎԱԾ ՊԱՏՎԵՐՆԵՐ</h3>
+        <div id="driverAcceptedOrders" class="stack"></div>
+      </div>
+      <div class="driver-compact-section">
+        <h3>ԸՆԹԱՑԻԿ ԵՐԹԵՎԵԿՈՒԹՅՈՒՆ</h3>
+        <div id="driverReadyOrder" class="stack"></div>
+      </div>
+    </section>
     <div id="driverBalanceHistoryPanel" class="driver-compact-panel driver-balance-screen wallet-sheet" hidden>
 <div class="wallet-sheet-backdrop" data-wallet-close></div><div class="wallet-sheet-card" role="dialog" aria-modal="true" aria-label="Հաշվեկշիռ">
 <div class="driver-panel-title wallet-sheet-head"><h3>Հաշվեկշիռ</h3><span class="driver-balance-current">${money(u.balanceAmd||0)}</span><button type="button" class="action" data-driver-close="driverBalanceHistoryPanel">Փակել ×</button></div>
