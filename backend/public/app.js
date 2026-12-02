@@ -5,8 +5,10 @@
  const style=document.createElement('style');style.id='stap-driver-swipe-orders-style';
  style.textContent=`
  .driver-pending-compact{min-width:0}
- .driver-open-orders-list{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:12px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:4px 2px 14px!important;scrollbar-width:thin}
- .driver-open-orders-list>.driver-swipe-order{display:flex!important;flex:0 0 min(86vw,390px)!important;width:min(86vw,390px)!important;max-width:390px!important;min-width:0!important;flex-direction:column;gap:10px;scroll-snap-align:start;box-sizing:border-box;padding:14px!important;margin:0!important;overflow:hidden}
+ #openOrders.driver-open-orders-list{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:12px!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x!important;padding:4px 2px 14px!important;scrollbar-width:thin;direction:ltr!important}
+ #openOrders.driver-open-orders-list>.driver-swipe-order{display:flex!important;flex:0 0 min(86vw,390px)!important;width:min(86vw,390px)!important;max-width:390px!important;min-width:0!important;flex-direction:column!important;gap:10px!important;scroll-snap-align:start;box-sizing:border-box;padding:14px!important;margin:0!important;overflow:hidden!important}
+ #openOrders.driver-open-orders-list>.driver-swipe-order>*{max-width:100%}
+ #openOrders.driver-open-orders-list:active{cursor:grabbing}
  .driver-swipe-top,.driver-swipe-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
  .driver-swipe-top{font-size:12px}
  .driver-swipe-time{font-weight:800;color:var(--gold,#d6b15c);text-align:right}
