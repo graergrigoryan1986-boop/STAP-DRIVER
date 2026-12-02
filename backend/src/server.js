@@ -1039,7 +1039,7 @@ function maskDriverOrderEvidence(order){
 app.get('/api/orders/mine', auth, asyncRoute(async (req, res) => {
   if (req.user.role === 'DRIVER') {
     const [assigned, skipped] = await Promise.all([
-      prisma.order.findMany({ where: { driverId: req.user.id }, orderBy: { createdAt: 'desc' }, include: { customer: { select: { id: true, name: true, phone: true, rating: true } } } }),
+      prisma.order.findMany({ where: { driverId: req.user.id }, orderBy: { createdAt: 'desc' }, include: { customer: { select: { id: true, name: true, phone: true, rating: true } }, ratings: { where: { fromUserId: req.user.id }, select: { id: true, score: true } } } }),
       prisma.skippedOrder.findMany({ where: { driverId: req.user.id }, include: { order: { include: { customer: { select: { id: true, name: true, phone: true, rating: true } } } } }, orderBy: { createdAt: 'desc' } })
     ]);
     const orders = [...assigned, ...skipped.map(x => ({ ...x.order, status: 'SKIPPED', skippedAt: x.createdAt }))].sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt));
@@ -1352,6 +1352,15 @@ app.post('/api/orders/:id/intermediate-community', auth, only('DRIVER'), verifie
   }
 }));
 
+app.post('/api/orders/:id/finish', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req,res)=>{
+  const changed=await prisma.order.updateMany({where:{id:req.params.id,driverId:req.user.id,status:'IN_PROGRESS'},data:{status:'COMPLETED',completedAt:new Date()}});
+  if(!changed.count)return res.status(409).json({error:'Պատվերը հնարավոր չէ ավարտել կամ այն արդեն ավարտված է։'});
+  const order=await prisma.order.findFirst({where:{id:req.params.id,driverId:req.user.id}});
+  io.emit('order:completed',{id:req.params.id});
+  emitOrderStatusChange({id:order.id,customerId:order.customerId,driverId:req.user.id},'COMPLETED','Վարորդը նշել է, որ ուղևորությունն ավարտվել է։');
+  res.json({success:true,message:'Պատվերն ավարտվեց։ Այժմ կարող եք գնահատել պատվիրատուին։'});
+}));
+
 app.post('/api/orders/:id/complete', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req, res) => {
   const input = z.object({
     score: z.number().int().min(1).max(5),
@@ -1361,14 +1370,10 @@ app.post('/api/orders/:id/complete', auth, only('DRIVER'), verifiedDriver, async
   }).parse(req.body);
   if(input.score<=3&&!input.reasonTags.length)return res.status(400).json({error:'Ցածր գնահատականի դեպքում պատճառ ընտրելը պարտադիր է։'});
   const result = await prisma.$transaction(async tx => {
-    const order = await tx.order.findFirst({ where: { id: req.params.id, driverId: req.user.id, status: 'IN_PROGRESS' } });
+    const order = await tx.order.findFirst({ where: { id: req.params.id, driverId: req.user.id, status: 'COMPLETED' } });
     if (!order) return null;
-    const feedbackText = [input.tags.join(', '), input.comment].filter(Boolean).join(' — ').slice(0, 500);
-    const changed = await tx.order.updateMany({
-      where: { id: order.id, driverId: req.user.id, status: 'IN_PROGRESS' },
-      data: { status: 'COMPLETED', completedAt: new Date(), driverFeedbackTags: input.tags, driverFeedbackComment: input.comment || null }
-    });
-    if (!changed.count) return null;
+    const existingRating=await tx.rating.findFirst({where:{orderId:order.id,fromUserId:req.user.id}});
+    if(existingRating)return {alreadyRated:true,customerId:order.customerId};
     await tx.rating.create({
       data: { orderId: order.id, fromUserId: req.user.id, toUserId: order.customerId, score: input.score, reasonTags: input.reasonTags, comment: [input.tags.join(', '),input.comment].filter(Boolean).join(' — ').slice(0,500)||null }
     });
@@ -1379,11 +1384,10 @@ app.post('/api/orders/:id/complete', auth, only('DRIVER'), verifiedDriver, async
     return { commissionAmd: order.isTest ? 0 : order.commissionAmd, driverEarningAmd: 0, fareAmd: order.fareAmd, isTest: order.isTest, balanceAmd: driver.balanceAmd, customerRating: updatedCustomerRating, customerId: order.customerId };
   });
   if (!result) return res.status(409).json({ error: 'Պատվերը հնարավոր չէ ավարտել' });
+  if(result.alreadyRated)return res.json({success:true,message:'Գնահատականն արդեն պահպանված է։'});
   io.to('user:'+req.user.id).emit('driver:balance-updated',{driverId:req.user.id,balanceAmd:result.balanceAmd,updatedAt:new Date().toISOString()});
-  io.emit('order:completed', { id: req.params.id });
-  emitOrderStatusChange({id:req.params.id,customerId:result.customerId,driverId:req.user.id},'COMPLETED','Ուղևորությունն ավարտվել է։');
   io.emit('rating:updated', { ratedUserId: result.customerId, fromUserId: req.user.id, updatedAt: new Date().toISOString() });
-  res.json({ success: true, settlement: result, balanceAmd: result.balanceAmd, message: 'Պատվերն ավարտվեց, պատվիրատուի գնահատականը պահպանվեց։' });
+  res.json({ success: true, settlement: result, balanceAmd: result.balanceAmd, message: 'Գնահատականը պահպանվեց։' });
 }));
 
 app.patch('/api/drivers/profile', auth, only('DRIVER'), asyncRoute(async (req, res) => {
