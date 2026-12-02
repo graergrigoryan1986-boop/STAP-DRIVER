@@ -23,14 +23,14 @@
  .driver-swipe-bottom{border-top:1px solid rgba(210,174,91,.25);padding-top:8px}
  .driver-swipe-bottom strong{font-size:22px;color:var(--gold,#d6b15c)}
  .driver-swipe-bottom>span{margin-left:auto}
- .driver-swipe-order .driver-pending-action-row{display:grid;grid-template-columns:1.15fr .85fr;gap:10px;margin-top:6px}
- .driver-swipe-order .driver-pending-action-row button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:56px;padding:12px 8px;margin:0;border-radius:13px;font-size:14px;font-weight:900;letter-spacing:.015em;line-height:1.15;white-space:normal;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 10px rgba(0,0,0,.18)}
- .driver-swipe-order .driver-pending-action-row .driver-accept-btn{background:linear-gradient(135deg,#f2d58a,#c99b3e)!important;border:1px solid #f5dfa5!important;color:#17130a!important}
- .driver-swipe-order .driver-pending-action-row .driver-reject-btn{background:rgba(145,35,35,.16)!important;border:1px solid rgba(225,85,85,.7)!important;color:#ff8585!important}
+ .driver-swipe-order .driver-pending-action-row{display:grid;grid-template-columns:1.45fr .75fr;gap:9px;margin-top:6px;align-items:stretch}
+ .driver-swipe-order .driver-pending-action-row button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:58px;padding:12px 8px;margin:0;border-radius:13px;font-size:14px;font-weight:900;letter-spacing:.015em;line-height:1.15;white-space:normal;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+ .driver-swipe-order .driver-pending-action-row .driver-accept-btn{min-height:64px;font-size:16px;padding:14px 10px;background:linear-gradient(135deg,#f2d58a,#c99b3e)!important;border:1px solid #f5dfa5!important;color:#17130a!important}
+ .driver-swipe-order .driver-pending-action-row .driver-reject-btn{min-height:48px;font-size:12px;padding:8px 5px;background:rgba(145,35,35,.16)!important;border:1px solid rgba(225,85,85,.7)!important;color:#ff8585!important}
  .driver-swipe-order .driver-pending-action-row button:active{transform:scale(.97);filter:brightness(.94)}
  .driver-swipe-order .driver-pending-action-row button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  .driver-swipe-order .driver-pending-action-row button:disabled{opacity:.5;box-shadow:none;cursor:not-allowed}
- @media(max-width:420px){.driver-swipe-order .driver-pending-action-row{gap:8px}.driver-swipe-order .driver-pending-action-row button{min-height:58px;font-size:13px;padding:10px 6px}}
+ @media(max-width:420px){.driver-swipe-order .driver-pending-action-row{gap:8px}.driver-swipe-order .driver-pending-action-row button{min-height:54px;font-size:13px;padding:10px 6px}.driver-swipe-order .driver-pending-action-row .driver-accept-btn{min-height:60px;font-size:15px}.driver-swipe-order .driver-pending-action-row .driver-reject-btn{min-height:44px;font-size:11px}}
  .driver-swipe-order .driver-accept-balance-hint{margin:0}
  .driver-pending-tools:after{content:'Սահեցրեք աջից ձախ՝ հաջորդ պատվերը տեսնելու համար';display:block;flex-basis:100%;font-size:10px;opacity:.62}
  .driver-pending-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
