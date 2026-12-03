@@ -1495,7 +1495,7 @@ app.patch('/api/drivers/profile', auth, only('DRIVER'), asyncRoute(async (req, r
   res.json({ user: publicUser(user), message: 'Վարորդական տվյալները պահպանվեցին։' });
 }));
 
-app.patch('/api/admin/drivers/:id/profile', auth, permit('drivers.manage')), asyncRoute(async (req, res) => {
+app.patch('/api/admin/drivers/:id/profile', auth, permit('drivers.manage'), asyncRoute(async (req, res) => {
   const input = z.object({
     name: z.string().trim().min(2).max(120).optional(),
     email: z.email().optional(),
@@ -1644,7 +1644,7 @@ app.get('/api/admin/drivers', auth, permit('drivers.read'), asyncRoute(async (_r
   res.json({ drivers:drivers.map(({passportNumberEncrypted,passportIssuedByEncrypted,...driver})=>({...driver,passportNumber:decryptPrivate(passportNumberEncrypted)?.toString('utf8')||null,passportIssuedBy:decryptPrivate(passportIssuedByEncrypted)?.toString('utf8')||null})) });
 }));
 
-app.post('/api/admin/drivers/:id/request-document-photos',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.post('/api/admin/drivers/:id/request-document-photos',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  if(driver.driverDocumentsStatus==='PENDING_REVIEW')return res.status(409).json({error:'Վարորդի փաստաթղթերն արդեն ստուգման են սպասում։'});
@@ -1685,7 +1685,7 @@ app.patch('/api/drivers/delivery-mode',auth,only('DRIVER'),verifiedDriver,asyncR
  const user=await prisma.user.update({where:{id:req.user.id},data:{driverDeliveryEnabled:enabled}});
  res.json({success:true,user:publicUser(user),message:enabled?'Առաքիչ ռեժիմն ակտիվ է։':'Առաքիչ ռեժիմն անջատված է։'});
 }));
-app.patch('/api/admin/drivers/:id/delivery-mode',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/delivery-mode',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const enabled=z.object({enabled:z.boolean()}).parse(req.body).enabled;
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1695,13 +1695,13 @@ app.patch('/api/admin/drivers/:id/delivery-mode',auth,permit('drivers.manage')),
  await sendUserNotification(driver.id,{title:enabled?'Առաքիչ ծառայությունն ակտիվացվել է':'Առաքիչ ծառայությունն անջատվել է',message:enabled?'Ադմինը միացրել է ձեր Առաքիչ ծառայությունը։':'Ադմինը անջատել է ձեր Առաքիչ ծառայությունը։',type:'DELIVERY_MODE'});
  res.json({success:true,driver:publicUser(user),message:enabled?'Առաքիչ ծառայությունը միացված է վարորդի համար։':'Առաքիչ ծառայությունն անջատված է։'});
 }));
-app.get('/api/admin/drivers/:id/vehicle',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.get('/api/admin/drivers/:id/vehicle',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{id:true,name:true,vehicleMake:true,vehicleModel:true,vehicleYear:true,vehiclePlate:true,vehicleColor:true,driverProfilePhotoStatus:true,vehicleDocumentsStatus:true,vehiclePhotosFront:true,vehiclePhotosBack:true,vehiclePhotosLeft:true,vehiclePhotosRight:true,vehicleRegistrationFront:true,vehicleRegistrationBack:true}});
  if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  const image=b=>b?'data:image/jpeg;base64,'+decryptPrivate(b).toString('base64'):null;
  res.json({vehicle:{...d,photos:{front:image(d.vehiclePhotosFront),back:image(d.vehiclePhotosBack),left:image(d.vehiclePhotosLeft),right:image(d.vehiclePhotosRight)},registration:{front:image(d.vehicleRegistrationFront),back:image(d.vehicleRegistrationBack)}}});
 }));
-app.patch('/api/admin/drivers/:id/vehicle/details',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/vehicle/details',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const input=z.object({make:z.string().trim().min(2).max(80),model:z.string().trim().min(1).max(80),year:z.number().int().min(1980).max(new Date().getFullYear()+1),plate:z.string().trim().min(4).max(20),color:z.string().trim().min(2).max(60)}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1710,7 +1710,7 @@ app.patch('/api/admin/drivers/:id/vehicle/details',auth,permit('drivers.manage')
  await sendUserNotification(driver.id,{title:'ՄԵՔԵՆԱՅԻ ՏՎՅԱԼՆԵՐԸ ԹԱՐՄԱՑՎԵԼ ԵՆ',message:note,type:'VEHICLE_DETAILS_UPDATED'});
  res.json({success:true,user:publicUser(user),message:'Վարորդի մեքենայի տվյալները պահպանվեցին և վարորդին ծանուցում ուղարկվեց։'});
 }));
-app.patch('/api/admin/drivers/:id/vehicle/review',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/vehicle/review',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1750,7 +1750,7 @@ app.post('/api/drivers/periodic-verification',auth,only('DRIVER'),verifiedDriver
  if(admins.length){await prisma.notification.createMany({data:admins.map(a=>({userId:a.id,title:reviewTitle,message,type:'PERIODIC_VEHICLE_REVIEW'}))});for(const admin of admins)io.to('user:'+admin.id).emit('notification:new',{title:reviewTitle,message,type:'PERIODIC_VEHICLE_REVIEW',createdAt:new Date()});}
  res.json({success:true,user:publicUser(user),message:'Լուսանկարներն ուղարկված են։ Սպասեք ադմինի ստուգմանն ու հաստատմանը․ գործընթացը կարող է տևել մինչև 4 ժամ։ Մինչև հաստատումը պատվերները փակ են։'});
 }));
-app.post('/api/admin/drivers/:id/request-vehicle-photos',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.post('/api/admin/drivers/:id/request-vehicle-photos',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  if(driver.periodicVehicleVerificationStatus==='PENDING_REVIEW')return res.status(409).json({error:'Վարորդն արդեն լուսանկարներ է ուղարկել, սպասեք ստուգման ավարտին։'});
@@ -1763,7 +1763,7 @@ app.post('/api/admin/drivers/:id/request-vehicle-photos',auth,permit('drivers.ma
  res.json({success:true,message:'Մեքենայի 4 նոր լուսանկարների պահանջն ուղարկվեց վարորդին։ Պատվերների հասանելիությունը սահմանափակված է մինչև հաստատումը։'});
 }));
 
-app.get('/api/admin/drivers/:id/periodic-verification',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.get('/api/admin/drivers/:id/periodic-verification',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{id:true,name:true,periodicVehicleVerificationStatus:true,periodicVehicleVerificationMode:true,manualVehicleVerificationRequired:true,periodicVehicleVerificationDueAt:true,periodicVehicleVerificationSubmittedAt:true,periodicVehicleFront:true,periodicVehicleBack:true,periodicVehicleLeft:true,periodicVehicleRight:true,periodicFaceSelfie:true,approvedPeriodicVehicleFront:true,approvedPeriodicVehicleBack:true,approvedPeriodicVehicleLeft:true,approvedPeriodicVehicleRight:true,approvedPeriodicFaceSelfie:true}});
  if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  const image=b=>b?'data:image/jpeg;base64,'+decryptPrivate(b).toString('base64'):null;
@@ -1771,7 +1771,7 @@ app.get('/api/admin/drivers/:id/periodic-verification',auth,permit('drivers.mana
  const within72Hours=Boolean(submittedAt&&submittedAt<=Date.now()&&Date.now()-submittedAt<=72*60*60*1000);
  res.json({verification:{id:d.id,name:d.name,status:d.periodicVehicleVerificationStatus,mode:d.periodicVehicleVerificationMode||'VEHICLE_ONLY',manualRequired:Boolean(d.manualVehicleVerificationRequired),dueAt:d.periodicVehicleVerificationDueAt,submittedAt:d.periodicVehicleVerificationSubmittedAt,photos:within72Hours?{front:image(d.periodicVehicleFront),back:image(d.periodicVehicleBack),left:image(d.periodicVehicleLeft),right:image(d.periodicVehicleRight),selfie:image(d.periodicFaceSelfie)}:{front:null,back:null,left:null,right:null,selfie:null},approvedPhotos:{front:image(d.approvedPeriodicVehicleFront),back:image(d.approvedPeriodicVehicleBack),left:image(d.approvedPeriodicVehicleLeft),right:image(d.approvedPeriodicVehicleRight),selfie:image(d.approvedPeriodicFaceSelfie)}}});
 }));
-app.patch('/api/admin/drivers/:id/selfie-verification/review',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/selfie-verification/review',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1789,7 +1789,7 @@ app.patch('/api/admin/drivers/:id/selfie-verification/review',auth,permit('drive
  await sendUserNotification(driver.id,{title:approved?'ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄԸ ՀԱՍՏԱՏՎԵԼ Է':'ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄԸ ՄԵՐԺՎԵԼ Է',message:note,type:'DRIVER_SELFIE_REVIEW_RESULT'});
  res.json({success:true,user:publicUser(user),message:note});
 }));
-app.patch('/api/admin/drivers/:id/periodic-verification/review',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/periodic-verification/review',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1829,7 +1829,7 @@ app.get('/api/drivers/profile-photo',auth,only('DRIVER'),asyncRoute(async(req,re
  const p=req.user.driverProfilePhoto;
  res.json({photo:p?'data:image/jpeg;base64,'+decryptPrivate(p).toString('base64'):null,status:req.user.driverProfilePhotoStatus||'NONE'});
 }));
-app.post('/api/admin/drivers/:id/profile-photo/upload',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.post('/api/admin/drivers/:id/profile-photo/upload',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const {photo}=z.object({photo:z.string().min(100).max(3500000)}).parse(req.body);
  const m=photo.match(/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
  if(!m)return res.status(400).json({error:'Ընտրեք JPG, PNG կամ WEBP լուսանկար։'});
@@ -1839,7 +1839,7 @@ app.post('/api/admin/drivers/:id/profile-photo/upload',auth,permit('drivers.mana
  await prisma.user.update({where:{id:driver.id},data:{pendingDriverProfilePhoto:encryptPrivate(data),driverProfilePhotoStatus:'PENDING_REVIEW'}});
  res.json({success:true,message:'Նկարը ներբեռնվեց որպես սպասող տարբերակ։ Հաստատեք այն՝ գլխավոր դարձնելու համար։'});
 }));
-app.patch('/api/admin/drivers/:id/profile-photo/review',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/profile-photo/review',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1868,7 +1868,7 @@ app.delete('/api/drivers/gallery/:photoId',auth,only('DRIVER'),asyncRoute(async(
  await prisma.driverPhoto.delete({where:{id:p.id}});res.json({success:true});
 }));
 
-app.delete('/api/admin/drivers/:id/photos',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.delete('/api/admin/drivers/:id/photos',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const {category}=z.object({category:z.enum(['documents','vehicle','periodic','profile','gallery'])}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{id:true}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1885,7 +1885,7 @@ app.delete('/api/admin/drivers/:id/photos',auth,permit('drivers.manage')),asyncR
  await prisma.user.update({where:{id:driver.id},data:fields[category]});
  res.json({message:'Ընտրված լուսանկարների խումբը հեռացվեց։'});
 }));
-app.get('/api/admin/drivers/:id/verification-profile',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.get('/api/admin/drivers/:id/verification-profile',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{
   id:true,name:true,email:true,phone:true,role:true,isVerified:true,isBlocked:true,createdAt:true,driverVerifiedAt:true,rating:true,balanceAmd:true,driverDeliveryEnabled:true, driverAvailability:true,driverTransmission:true,
   driverFirstNameLatin:true,driverLastNameLatin:true,driverPatronymicLatin:true,driverLicenseSeries:true,driverLicenseIssuedAt:true,driverLicenseExpiresAt:true,driverLicenseCategories:true,driverExperienceMonths:true,driverDocumentsStatus:true,driverVerificationMessage:true,driverLicenseFront:true,driverLicenseBack:true,driverLicenseSelfie:true,
@@ -1909,7 +1909,7 @@ app.get('/api/admin/drivers/:id/verification-profile',auth,permit('drivers.manag
   periodic:{status:d.periodicVehicleVerificationStatus,dueAt:d.periodicVehicleVerificationDueAt,submittedAt:d.periodicVehicleVerificationSubmittedAt,pending:periodicPhotosRecent?{front:image(d.periodicVehicleFront),back:image(d.periodicVehicleBack),left:image(d.periodicVehicleLeft),right:image(d.periodicVehicleRight),selfie:image(d.periodicFaceSelfie)}:{front:null,back:null,left:null,right:null,selfie:null},approved:periodicPhotosRecent?{front:image(d.approvedPeriodicVehicleFront),back:image(d.approvedPeriodicVehicleBack),left:image(d.approvedPeriodicVehicleLeft),right:image(d.approvedPeriodicVehicleRight),selfie:image(d.approvedPeriodicFaceSelfie)}:{front:null,back:null,left:null,right:null,selfie:null}}
  }});
 }));
-app.get('/api/admin/drivers/:id/documents', auth, permit('drivers.manage')), asyncRoute(async(req,res)=>{
+app.get('/api/admin/drivers/:id/documents', auth, permit('drivers.manage'), asyncRoute(async(req,res)=>{
   const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{
     id:true,name:true,email:true,phone:true,driverFirstNameLatin:true,driverLastNameLatin:true,driverPatronymicLatin:true,
     driverLicenseSeries:true,driverLicenseIssuedAt:true,driverLicenseExpiresAt:true,driverLicenseCategories:true,driverTransmission:true,
@@ -1969,7 +1969,7 @@ function makeDocumentsPdf(title, pages){
   return out;
 }
 
-app.get('/api/admin/drivers/:id/documents.pdf',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.get('/api/admin/drivers/:id/documents.pdf',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
   const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
   if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել'});
   const pages=[['Driver license front',d.driverLicenseFront],['Driver license back',d.driverLicenseBack],['Driver selfie',d.driverLicenseSelfie],['Passport or ID front',d.passportFront],['Passport or ID back',d.passportBack],['Driver profile photo',d.driverProfilePhoto]].filter(x=>x[1]).map(([label,data])=>({label,data}));
@@ -1978,7 +1978,7 @@ app.get('/api/admin/drivers/:id/documents.pdf',auth,permit('drivers.manage')),as
   res.setHeader('Content-Type','application/pdf');res.setHeader('Content-Disposition','attachment; filename="driver-'+d.id+'-documents.pdf"');res.send(pdf);
 }));
 
-app.patch('/api/admin/drivers/:id/verify',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/verify',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const {verified}=z.object({verified:z.boolean()}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել'});
@@ -2040,7 +2040,7 @@ app.delete('/api/admin/ratings/:id',auth,permit('ratings.manage'),asyncRoute(asy
  res.json({success:true,rating:updatedRating,message:'Գնահատականը հեռացվեց։ Վարորդի վարկանիշը թարմացվեց անմիջապես։'});
 }));
 
-app.patch('/api/admin/drivers/:id/documents/review',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/documents/review',auth,permit('drivers.manage'),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED','CANCELLED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել'});
