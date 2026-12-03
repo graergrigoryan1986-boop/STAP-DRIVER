@@ -7192,3 +7192,41 @@ body.driver-user-mode .driver-bottom-dock,body.driver-portal-mode .driver-bottom
  }
  .driver-open-orders-list{scroll-behavior:auto!important}
 }
+
+
+/* STAP festive season accents — subtle luxury Christmas treatment. */
+:root{--stap-holiday-gold:#e7c77f;--stap-holiday-green:#285b43;--stap-holiday-red:#a94343}
+#appPanel .dash-top,#dashboard .admin-section-title,.stap-chat-window>header{
+ position:relative;
+}
+#appPanel .dash-top:after{
+ content:"✦  ❄  ✦";position:absolute;right:4px;top:4px;color:rgba(231,199,127,.72);
+ font-size:13px;letter-spacing:7px;pointer-events:none;text-shadow:0 0 12px rgba(231,199,127,.25)
+}
+#dashboard.admin-light .admin-section-title:after{
+ content:"✧";display:inline-block;margin-left:8px;color:#b58a42;font-size:17px
+}
+.driver-pending-compact,.customer-panel,.admin-overview,.driver-overview{
+ border-color:rgba(215,180,105,.48)
+}
+.driver-pending-toggle>b{background:linear-gradient(145deg,#e8ca87,#b78b42)!important}
+.driver-accept-btn,.driver-swipe-order .driver-pending-action-row .driver-accept-btn{
+ min-height:58px!important;height:auto!important;padding:13px 12px!important;
+ font-size:15px!important;font-weight:950!important;letter-spacing:.025em!important;
+ color:#17130a!important;background:linear-gradient(135deg,#ffe7a4 0%,#e2b94f 48%,#b9822e 100%)!important;
+ border:2px solid #ffe7a4!important;box-shadow:0 0 0 2px rgba(218,184,112,.18),0 7px 22px rgba(205,157,55,.28)!important;
+}
+.driver-accept-btn:active{transform:scale(.985)}
+.stap-chat-record.recording{
+ background:linear-gradient(145deg,#d84c4c,#8f2020)!important;border:2px solid #ffb0a6!important;
+ color:#fff!important;animation:stapChatPulse .8s ease-in-out infinite!important;
+ box-shadow:0 0 0 5px rgba(229,76,76,.12),0 0 20px rgba(229,76,76,.35)!important;
+}
+.stap-chat-composer [data-chat-record-status]{
+ min-height:20px!important;font-size:11px!important;font-weight:850!important;letter-spacing:.015em
+}
+.stap-chat-composer [data-chat-record-status]:not(:empty){color:#f0d18e!important}
+.stap-chat-audio{width:min(320px,70vw)!important;min-width:220px!important;padding:9px 10px;border:1px solid rgba(218,184,112,.28);border-radius:12px;background:rgba(8,11,14,.4)}
+.stap-chat-audio audio{display:block!important;width:100%!important;min-width:0!important;height:42px!important;max-width:100%!important;opacity:1!important;visibility:visible!important}
+.stap-audio-fallback{display:block;color:#c3c8ce;font-size:9px;line-height:1.4}
+@media(max-width:520px){.stap-chat-audio{width:min(72vw,300px)!important;min-width:190px!important}}
