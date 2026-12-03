@@ -1976,6 +1976,26 @@ app.patch('/api/admin/users/:id/block', auth, only('ADMIN'), asyncRoute(async (r
   res.json({ user: publicUser(user) });
 }));
 
+
+// Shared order conversation for customer, assigned driver and administrators.
+function canAccessOrderChat(user,order){return Boolean(order&&(user.role==='ADMIN'||order.customerId===user.id||order.driverId===user.id));}
+app.get('/api/orders/:id/chat',auth,asyncRoute(async(req,res)=>{
+ const order=await prisma.order.findUnique({where:{id:req.params.id},select:{id:true,customerId:true,driverId:true}});
+ if(!order||!canAccessOrderChat(req.user,order))return res.status(403).json({error:'Այս պատվերի չաթը հասանելի չէ։'});
+ const messages=await prisma.chatMessage.findMany({where:{orderId:order.id},orderBy:{createdAt:'asc'},take:300,include:{sender:{select:{id:true,name:true,role:true}}}});
+ res.json({messages});
+}));
+app.post('/api/orders/:id/chat',auth,asyncRoute(async(req,res)=>{
+ const input=z.object({message:z.string().trim().min(1).max(2000)}).parse(req.body);
+ const order=await prisma.order.findUnique({where:{id:req.params.id},select:{id:true,customerId:true,driverId:true}});
+ if(!order||!canAccessOrderChat(req.user,order))return res.status(403).json({error:'Այս պատվերի չաթում հաղորդագրություն ուղարկելու իրավունք չունեք։'});
+ const message=await prisma.chatMessage.create({data:{orderId:order.id,senderId:req.user.id,senderRole:req.user.role,body:input.message},include:{sender:{select:{id:true,name:true,role:true}}}});
+ io.to('chat:'+order.id).emit('chat:message',message);
+ const recipients=[order.customerId,order.driverId,...(await prisma.user.findMany({where:{role:'ADMIN'},select:{id:true}})).map(x=>x.id)].filter(Boolean);
+ for(const id of new Set(recipients))io.to('user:'+id).emit('chat:message',message);
+ res.status(201).json({message});
+}));
+
 io.use(async (socket, next) => {
   try {
     const token = socket.handshake.auth?.token;
@@ -1988,6 +2008,8 @@ io.use(async (socket, next) => {
 });
 io.on('connection', socket => {
   socket.join('user:'+socket.user.id);
+  if(socket.user.role==='ADMIN')socket.join('admins');
+  socket.on('chat:subscribe',async orderId=>{const order=await prisma.order.findUnique({where:{id:String(orderId)},select:{id:true,customerId:true,driverId:true}});if(canAccessOrderChat(socket.user,order))socket.join('chat:'+order.id);});
   if (socket.user.role === 'DRIVER' && socket.user.isVerified && !periodicVerificationState(socket.user).required && !selfieVerificationState(socket.user).required) socket.join('drivers');
   socket.on('order:subscribe', async orderId => {
     const order = await prisma.order.findUnique({ where: { id: String(orderId) } });
