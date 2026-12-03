@@ -7093,3 +7093,92 @@ body.driver-user-mode .driver-bottom-dock,body.driver-portal-mode .driver-bottom
 .stap-global-chat-launcher b{display:none!important}
 .stap-global-chat-launcher span{display:block!important;margin:0!important;font-size:22px!important;line-height:1!important}
 .stap-global-chat-launcher .stap-chat-unread-badge{position:absolute!important;top:-6px!important;right:-6px!important}
+
+
+/* Refined STAP chat experience: clear surfaces, compact composer and voice notes. */
+.stap-chat-overlay{
+ align-items:center!important;justify-content:center!important;padding:16px!important;
+ background:rgba(5,7,10,.78)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+ pointer-events:auto!important;
+}
+.stap-chat-window{
+ width:min(520px,calc(100vw - 24px))!important;height:min(78dvh,740px)!important;min-height:360px;
+ margin:0!important;border:1px solid rgba(218,184,112,.52)!important;border-radius:22px!important;
+ background:linear-gradient(160deg,#1b2027 0%,#11151b 58%,#0d1116 100%)!important;
+ box-shadow:0 24px 80px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.045)!important;
+}
+.stap-chat-window>header{
+ flex:0 0 auto;padding:15px 17px!important;background:linear-gradient(110deg,rgba(213,174,97,.11),transparent 72%);
+ border-bottom:1px solid rgba(218,184,112,.2)!important;
+}
+.stap-chat-window>header strong{font-size:13px!important;letter-spacing:.045em!important}
+.stap-chat-window>header small{font-size:11px!important;color:#c4c8ce!important}
+.stap-chat-window>header button{
+ flex:0 0 36px;width:36px!important;height:36px!important;display:grid;place-items:center;
+ border:1px solid rgba(225,194,130,.36)!important;background:#272a2e!important;color:#f4dfb0!important;
+ font-size:23px!important;line-height:1;
+}
+.stap-chat-window [id$="ChatMessages"]{
+ display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:12px;overflow:auto;
+ padding:18px 14px!important;background:
+ radial-gradient(ellipse at 50% 0%,rgba(211,174,101,.065),transparent 60%),#131820!important;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#75613f transparent;
+}
+.stap-chat-message{
+ max-width:min(86%,430px)!important;padding:10px 13px!important;border:1px solid rgba(255,255,255,.075)!important;
+ border-radius:16px 16px 16px 5px!important;background:#272e37!important;color:#f4f5f6!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.16);
+}
+.stap-chat-message.own{
+ align-self:flex-end!important;border-color:rgba(215,180,105,.28)!important;
+ border-radius:16px 16px 5px 16px!important;background:linear-gradient(145deg,#403824,#302b21)!important;
+}
+.stap-chat-message>div{gap:7px!important}
+.stap-chat-message strong{font-size:11px!important;color:#f0d18e!important}
+.stap-chat-message small{font-size:10px!important;color:#b9c0c8!important}
+.stap-chat-message p{font-size:14px!important;line-height:1.55!important;color:#f6f6f3!important}
+.stap-chat-message.stap-admin-sender strong{color:#ff8c8c!important}
+.stap-chat-empty{padding:24px 14px!important;color:#c2c7cf!important;font-size:13px!important}
+.stap-chat-composer{
+ position:relative;display:grid!important;grid-template-columns:44px minmax(0,1fr) 46px!important;
+ align-items:end;gap:9px!important;padding:12px 13px 10px!important;
+ border-top:1px solid rgba(218,184,112,.2)!important;background:#1a2028!important;
+}
+.stap-chat-composer textarea{
+ width:100%;min-height:44px;max-height:120px;resize:vertical!important;box-sizing:border-box;
+ border:1px solid #d4d0c7!important;border-radius:15px!important;background:#f5f4f0!important;
+ color:#17191c!important;padding:12px 13px!important;font:inherit!important;font-size:14px!important;
+ line-height:1.4!important;outline:none!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.06);
+}
+.stap-chat-composer textarea::placeholder{color:#72777d!important;opacity:1}
+.stap-chat-composer textarea:focus{border-color:#d8b56d!important;box-shadow:0 0 0 3px rgba(216,181,109,.18)!important}
+.stap-chat-record,.stap-chat-send{
+ display:grid!important;place-items:center!important;flex:0 0 auto;width:44px!important;height:44px!important;
+ min-width:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;
+ border:1px solid rgba(220,187,119,.48)!important;background:#2b3037!important;color:#f3dba8!important;
+ font-size:20px!important;line-height:1!important;box-shadow:0 3px 10px rgba(0,0,0,.22);
+}
+.stap-chat-send{
+ width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;
+ border:0!important;background:linear-gradient(145deg,#f0d99f,#c59a4c)!important;color:#18140c!important;
+ font-size:23px!important;font-weight:900!important;padding:0 0 2px 2px!important;
+}
+.stap-chat-record.recording{background:#8f2e2e!important;border-color:#ff8989!important;color:#fff!important;animation:stapChatPulse 1.1s ease-in-out infinite}
+.stap-chat-composer button:disabled{opacity:.55!important}
+.stap-chat-composer [data-chat-record-status]{grid-column:1/-1;min-height:14px;padding:0 3px;color:#d7bd83;font-size:10px;line-height:1.35}
+.stap-chat-participants{flex:0 0 auto;padding:0 12px 10px!important;color:#aeb5bd!important;font-size:10px!important}
+.stap-chat-audio{display:grid;gap:6px;min-width:min(260px,65vw);margin-top:7px}
+.stap-chat-audio span{font-size:11px;color:#e4c987}
+.stap-chat-audio audio{width:100%;height:38px;max-width:320px}
+@keyframes stapChatPulse{50%{box-shadow:0 0 0 5px rgba(229,76,76,.17)}}
+@media(max-width:520px){
+ .stap-chat-overlay{align-items:flex-end!important;justify-content:center!important;padding:0!important}
+ .stap-chat-window{width:100%!important;height:min(82dvh,760px)!important;min-height:320px;border-radius:22px 22px 0 0!important}
+ .stap-chat-window [id$="ChatMessages"]{padding:15px 11px!important}
+ .stap-chat-message{max-width:91%!important}
+ .stap-chat-composer{grid-template-columns:42px minmax(0,1fr) 44px!important;gap:7px!important;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))!important}
+ .stap-chat-record{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
+ .stap-chat-send{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+ .stap-chat-composer textarea{min-height:42px!important;font-size:14px!important;padding:11px!important}
+ .stap-chat-participants{padding-bottom:8px!important}
+}
