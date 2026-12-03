@@ -1,72 +1,48 @@
-/* STAP DRIVER admin refresh — shared by browser and Android WebView */
-#dashboard.admin-light{
- --admin-bg:#e7e9ed;--admin-surface:#f7f8fa;--admin-card:#ffffff;--admin-ink:#202633;--admin-muted:#687386;
- --admin-line:#d8dde5;--admin-blue:#2563eb;--admin-teal:#0f766e;--admin-purple:#7c3aed;--admin-amber:#b45309;--admin-green:#15803d;--admin-rose:#be123c;
- background:var(--admin-bg)!important;color:var(--admin-ink)!important;
-}
-#dashboard.admin-light .admin-dashboard-header,
-#dashboard.admin-light .admin-overview,
-#dashboard.admin-light .admin-drivers-panel{color:var(--admin-ink)}
-#dashboard.admin-light .admin-dashboard-header{background:linear-gradient(115deg,#f8fafc,#e8edf5)!important;border:1px solid #d5dce7!important;border-radius:18px;padding:20px!important;box-shadow:0 8px 24px rgba(30,41,59,.06)}
-#dashboard.admin-light .admin-dashboard-header strong{color:#172033!important}
-#dashboard.admin-light .admin-dashboard-header span,
-#dashboard.admin-light .admin-panel-heading p{color:var(--admin-muted)!important}
-#dashboard.admin-light .admin-overview .metric-card{background:#f8fafc!important;border:1px solid #d7deea!important;border-radius:16px!important;box-shadow:0 5px 16px rgba(30,41,59,.05)}
-#dashboard.admin-light .admin-overview .metric-card:nth-child(1){border-top:4px solid var(--admin-blue)!important}
-#dashboard.admin-light .admin-overview .metric-card:nth-child(2){border-top:4px solid var(--admin-teal)!important}
-#dashboard.admin-light .admin-overview .metric-card:nth-child(3){border-top:4px solid var(--admin-purple)!important}
-#dashboard.admin-light .admin-tools-nav,
-#dashboard.admin-light .admin-tools-subnav{gap:9px!important}
-#dashboard.admin-light [data-admin-tab],
-#dashboard.admin-light [data-admin-tool-tab],
-#dashboard.admin-light .admin-tools-subnav button{
- color:#334155!important;background:#f8fafc!important;border:1px solid #d5dce7!important;border-radius:12px!important;
- box-shadow:0 2px 7px rgba(15,23,42,.045);font-weight:800!important;transition:transform .16s,box-shadow .16s,background .16s;
-}
-#dashboard.admin-light [data-admin-tab]:hover,
-#dashboard.admin-light [data-admin-tool-tab]:hover,
-#dashboard.admin-light .admin-tools-subnav button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(15,23,42,.1)}
-#dashboard.admin-light [data-admin-tab].active,
-#dashboard.admin-light [data-admin-tool-tab].active{background:#e8efff!important;border-color:#8fb0ff!important;color:#1d4ed8!important}
-#dashboard.admin-light [data-admin-tab][data-admin-tab="drivers"]{border-left:4px solid var(--admin-blue)!important}
-#dashboard.admin-light [data-admin-tab][data-admin-tab="orders"],
-#dashboard.admin-light [data-admin-tab][data-admin-tab="new-order"]{border-left:4px solid var(--admin-teal)!important}
-#dashboard.admin-light [data-admin-tab][data-admin-tab="customers"]{border-left:4px solid var(--admin-purple)!important}
-#dashboard.admin-light [data-admin-tab][data-admin-tab="photos"]{border-left:4px solid var(--admin-amber)!important}
-#dashboard.admin-light [data-admin-tab][data-admin-tab="balance"]{border-left:4px solid var(--admin-green)!important}
-#dashboard.admin-light [data-admin-tab][data-admin-tab="ratings"]{border-left:4px solid var(--admin-rose)!important}
-#dashboard.admin-light .admin-drivers-panel{background:var(--admin-surface)!important;border:1px solid var(--admin-line)!important;border-radius:18px!important;padding:clamp(14px,2.2vw,24px)!important;box-shadow:0 7px 22px rgba(30,41,59,.055)!important}
-#dashboard.admin-light .admin-panel-heading h3,
-#dashboard.admin-light .driver-status-group h3{color:#253247!important}
-#dashboard.admin-light .admin-panel-heading{border-bottom:1px solid #dce1e8;padding-bottom:12px;margin-bottom:16px}
-#dashboard.admin-light input:not([type=checkbox]):not([type=radio]),
-#dashboard.admin-light select,#dashboard.admin-light textarea{background:#fff!important;color:#202633!important;border:1px solid #cbd3df!important;border-radius:10px!important}
-#dashboard.admin-light input::placeholder,#dashboard.admin-light textarea::placeholder{color:#8792a3!important}
-#dashboard.admin-light .action{background:#2563eb!important;border:1px solid #1d4ed8!important;color:#fff!important;border-radius:10px!important;box-shadow:0 3px 9px rgba(37,99,235,.16)}
-#dashboard.admin-light .action.secondary{background:#eef2f7!important;color:#334155!important;border-color:#cbd5e1!important}
-#dashboard.admin-light .driver-status-group{background:#eef1f5;border:1px solid #d9dfe7;border-radius:15px;padding:13px;margin:14px 0}
-#dashboard.admin-light #drivers-approved>.driver-admin-card:nth-child(4n+1),
-#dashboard.admin-light #drivers-approved>[class*="driver"]:nth-child(4n+1){background:#eff6ff!important;border-left:5px solid #3b82f6!important}
-#dashboard.admin-light #drivers-approved>.driver-admin-card:nth-child(4n+2),
-#dashboard.admin-light #drivers-approved>[class*="driver"]:nth-child(4n+2){background:#ecfdf5!important;border-left:5px solid #10b981!important}
-#dashboard.admin-light #drivers-approved>.driver-admin-card:nth-child(4n+3),
-#dashboard.admin-light #drivers-approved>[class*="driver"]:nth-child(4n+3){background:#fff7ed!important;border-left:5px solid #f59e0b!important}
-#dashboard.admin-light #drivers-approved>.driver-admin-card:nth-child(4n),
-#dashboard.admin-light #drivers-approved>[class*="driver"]:nth-child(4n){background:#f5f3ff!important;border-left:5px solid #8b5cf6!important}
-#dashboard.admin-light #drivers-approved>.driver-admin-card,
-#dashboard.admin-light #drivers-approved>[class*="driver"]{border-radius:14px!important;box-shadow:0 4px 12px rgba(30,41,59,.07)!important;margin:10px 0!important;padding:15px!important;color:#253247!important}
-#dashboard.admin-light #drivers-approved article,
-#dashboard.admin-light #drivers-pending article,
-#dashboard.admin-light #drivers-rejected article{color:#253247}
-#dashboard.admin-light .admin-photo-review-queue{border-top:4px solid var(--admin-amber)!important}
-#dashboard.admin-light #adminOrdersPanel{border-top:4px solid var(--admin-teal)!important}
-#dashboard.admin-light #adminDriversPanel{border-top:4px solid var(--admin-blue)!important}
-#dashboard.admin-light #adminCustomersPanel{border-top:4px solid var(--admin-purple)!important}
-#dashboard.admin-light #adminBalancePanel{border-top:4px solid var(--admin-green)!important}
-#dashboard.admin-light #adminRatingsPanel{border-top:4px solid var(--admin-rose)!important}
-@media(max-width:700px){
- #dashboard.admin-light .admin-dashboard-header{padding:15px!important}
- #dashboard.admin-light .admin-overview{gap:8px!important}
- #dashboard.admin-light .admin-drivers-panel{padding:13px!important;border-radius:14px!important}
- #dashboard.admin-light [data-admin-tab]{font-size:11px!important;min-height:42px}
-}
+/* STAP DRIVER ADMIN — visible refreshed color system for web + Android WebView */
+body.admin-user-mode .account-head{display:none!important}
+body.admin-user-mode .account-card:has(#dashboard.admin-light){background:#e5e8ee!important;border:1px solid #d0d6e0!important;color:#202a3a!important}
+#dashboard.admin-light{display:block!important;width:100%;padding:clamp(12px,2vw,22px)!important;border-radius:18px!important;background:#e5e8ee!important;color:#202a3a!important;--a-bg:#e5e8ee;--a-card:#fff;--a-line:#cbd3df;--a-ink:#202a3a;--a-muted:#5d687a}
+#dashboard.admin-light .admin-dashboard-header{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:18px!important;margin:0 0 16px!important;border:1px solid #c7d3e3!important;border-left:6px solid #2563eb!important;border-radius:15px!important;background:linear-gradient(110deg,#f8fbff,#e6edf7)!important;color:#172033!important;box-shadow:0 5px 16px #23344d12!important}
+#dashboard.admin-light .admin-dashboard-header strong{display:block;color:#172033!important;font-size:clamp(18px,2vw,23px)!important;font-weight:850!important}
+#dashboard.admin-light .admin-dashboard-header span{color:#58677d!important;font-size:12px!important}
+#dashboard.admin-light .admin-overview{gap:10px!important}
+#dashboard.admin-light .admin-overview .metric-card{background:#fff!important;color:#1f2937!important;border:1px solid #d4dbe5!important;border-radius:13px!important;box-shadow:0 4px 14px #25334a12!important;padding:14px!important}
+#dashboard.admin-light .admin-overview .metric-card:nth-child(1){border-top:5px solid #2563eb!important}
+#dashboard.admin-light .admin-overview .metric-card:nth-child(2){border-top:5px solid #0f9d8a!important}
+#dashboard.admin-light .admin-overview .metric-card:nth-child(3){border-top:5px solid #8b5cf6!important}
+#dashboard.admin-light .admin-overview .metric-card span{color:#657187!important}
+#dashboard.admin-light .admin-overview .metric-card strong{color:#172033!important}
+#dashboard.admin-light .admin-tools-nav,#dashboard.admin-light .admin-section-nav,#dashboard.admin-light .admin-main-nav,#dashboard.admin-light .admin-tools-subnav{display:flex!important;flex-wrap:wrap!important;gap:8px!important;padding:10px!important;margin:12px 0 18px!important;background:#dce2eb!important;border:1px solid #cbd3df!important;border-radius:15px!important}
+#dashboard.admin-light [data-admin-tab],#dashboard.admin-light [data-admin-tool-tab],#dashboard.admin-light .admin-tools-subnav button{background:#fff!important;color:#273449!important;border:1px solid #cbd5e1!important;border-radius:10px!important;padding:10px 13px!important;font-weight:800!important;box-shadow:0 2px 7px #26354a12!important}
+#dashboard.admin-light [data-admin-tab="orders"]{border-left:5px solid #0f9d8a!important}
+#dashboard.admin-light [data-admin-tab="new-order"]{border-left:5px solid #0891b2!important}
+#dashboard.admin-light [data-admin-tab="drivers"]{border-left:5px solid #2563eb!important}
+#dashboard.admin-light [data-admin-tab="customers"]{border-left:5px solid #8b5cf6!important}
+#dashboard.admin-light [data-admin-tab="photos"]{border-left:5px solid #d97706!important}
+#dashboard.admin-light [data-admin-tab="ratings"]{border-left:5px solid #db2777!important}
+#dashboard.admin-light [data-admin-tab="balance"]{border-left:5px solid #16a34a!important}
+#dashboard.admin-light [data-admin-tab="ledger"]{border-left:5px solid #64748b!important}
+#dashboard.admin-light [data-admin-tab="tariffs"]{border-left:5px solid #ea580c!important}
+#dashboard.admin-light [data-admin-tab="site"]{border-left:5px solid #7c3aed!important}
+#dashboard.admin-light [data-admin-tab].active,#dashboard.admin-light [data-admin-tool-tab].active{background:#dbeafe!important;color:#1d4ed8!important;border-color:#60a5fa!important}
+#dashboard.admin-light .admin-drivers-panel{display:block!important;background:#f8fafc!important;color:#202a3a!important;border:1px solid #d1d9e4!important;border-radius:15px!important;padding:clamp(13px,2vw,21px)!important;margin:14px 0!important;box-shadow:0 5px 17px #25334a0d!important}
+#dashboard.admin-light .admin-panel-heading{border-bottom:1px solid #dbe1e9!important;padding-bottom:10px!important;margin-bottom:14px!important}
+#dashboard.admin-light .admin-panel-heading h3,#dashboard.admin-light .driver-status-group h3{color:#253247!important}
+#dashboard.admin-light .admin-panel-heading p{color:#657187!important}
+#dashboard.admin-light .driver-status-group{background:#e9edf3!important;border:1px solid #d0d8e3!important;border-radius:13px!important;padding:12px!important;margin:14px 0!important}
+#dashboard.admin-light #drivers-approved>.driver:nth-child(4n+1),#dashboard.admin-light #drivers-pending>.driver:nth-child(4n+1),#dashboard.admin-light #drivers-rejected>.driver:nth-child(4n+1){background:#eaf2ff!important;border-left:6px solid #3b82f6!important}
+#dashboard.admin-light #drivers-approved>.driver:nth-child(4n+2),#dashboard.admin-light #drivers-pending>.driver:nth-child(4n+2),#dashboard.admin-light #drivers-rejected>.driver:nth-child(4n+2){background:#e9f8f0!important;border-left:6px solid #16a36a!important}
+#dashboard.admin-light #drivers-approved>.driver:nth-child(4n+3),#dashboard.admin-light #drivers-pending>.driver:nth-child(4n+3),#dashboard.admin-light #drivers-rejected>.driver:nth-child(4n+3){background:#fff3e6!important;border-left:6px solid #ea8a16!important}
+#dashboard.admin-light #drivers-approved>.driver:nth-child(4n),#dashboard.admin-light #drivers-pending>.driver:nth-child(4n),#dashboard.admin-light #drivers-rejected>.driver:nth-child(4n){background:#f3edff!important;border-left:6px solid #8b5cf6!important}
+#dashboard.admin-light .driver-status-group .driver{display:block!important;color:#263449!important;border-radius:13px!important;padding:14px!important;margin:9px 0!important;box-shadow:0 4px 12px #26354a12!important}
+#dashboard.admin-light .driver-status-group .driver p,#dashboard.admin-light .driver-status-group .driver strong{color:#263449!important}
+#dashboard.admin-light input:not([type=checkbox]):not([type=radio]),#dashboard.admin-light select,#dashboard.admin-light textarea{background:#fff!important;color:#202a3a!important;border:1px solid #c6d0dd!important;border-radius:9px!important}
+#dashboard.admin-light input::placeholder,#dashboard.admin-light textarea::placeholder{color:#7b8798!important}
+#dashboard.admin-light .action{background:#2563eb!important;color:#fff!important;border:1px solid #1d4ed8!important;border-radius:9px!important}
+#dashboard.admin-light .action.secondary{background:#e9eef5!important;color:#334155!important;border-color:#cbd5e1!important}
+#dashboard.admin-light #adminOrdersPanel{border-top:5px solid #0f9d8a!important}
+#dashboard.admin-light #adminDriversPanel{border-top:5px solid #2563eb!important}
+#dashboard.admin-light #adminCustomersPanel{border-top:5px solid #8b5cf6!important}
+#dashboard.admin-light #adminBalancePanel{border-top:5px solid #16a34a!important}
+#dashboard.admin-light #adminRatingsPanel{border-top:5px solid #db2777!important}
+@media(max-width:700px){#dashboard.admin-light{padding:10px!important}#dashboard.admin-light .admin-dashboard-header{padding:14px!important}#dashboard.admin-light [data-admin-tab]{font-size:11px!important;padding:9px!important}}
