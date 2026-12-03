@@ -77,8 +77,11 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(dark);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
-        webView.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
         webView.getSettings().setLoadsImagesAutomatically(true);
+        webView.getSettings().setOffscreenPreRaster(true);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);
         webView.getSettings().setGeolocationEnabled(true);
         webView.setWebChromeClient(new WebChromeClient() {
@@ -160,8 +163,22 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                String scheme = request.getUrl().getScheme();
-                return !("https".equals(scheme) || "http".equals(scheme));
+                Uri uri=request.getUrl();
+                String scheme=uri.getScheme();
+                if ("google.navigation".equalsIgnoreCase(scheme)) {
+                    openGoogleMapsNavigation(uri.getQueryParameter("q"), uri.toString());
+                    return true;
+                }
+                if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+                    String host=uri.getHost()==null?"":uri.getHost().toLowerCase(Locale.ROOT);
+                    if ((host.equals("google.com") || host.endsWith(".google.com") || host.equals("maps.google.com"))
+                            && uri.getPath()!=null && uri.getPath().startsWith("/maps")) {
+                        openGoogleMapsNavigation(uri.getQueryParameter("destination"), uri.toString());
+                        return true;
+                    }
+                    return false;
+                }
+                return true;
             }
 
             @Override
@@ -240,6 +257,21 @@ public class MainActivity extends Activity {
         }
         prefs.edit().putBoolean("initial_permissions_requested", true).apply();
         if (!required.isEmpty()) requestPermissions(required.toArray(new String[0]), INITIAL_PERMISSION_REQUEST_CODE);
+    }
+
+    private void openGoogleMapsNavigation(String destination, String fallbackUrl) {
+        String target=destination==null||destination.trim().isEmpty()?"Երևան":destination.trim();
+        Uri navigation=Uri.parse("google.navigation:q="+Uri.encode(target)+"&mode=d");
+        Intent mapsIntent=new Intent(Intent.ACTION_VIEW,navigation);
+        mapsIntent.setPackage("com.google.android.apps.maps");
+        try { startActivity(mapsIntent); }
+        catch (Exception notInstalled) {
+            try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(fallbackUrl))); }
+            catch (Exception ignored) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("market://details?id=com.google.android.apps.maps"))); }
+                catch (Exception ignoredAgain) { }
+            }
+        }
     }
 
     private boolean isTrustedCameraOrigin(Uri origin) {
