@@ -272,7 +272,7 @@ model ChatMessage {
   orderId    String
   senderId   String
   senderRole Role
-  body       String   @db.VarChar(2000)
+  body       String   @db.Text
   createdAt  DateTime @default(now())
 
   order  Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -301,7 +301,7 @@ model ChatThreadMessage {
   id String @id @default(cuid())
   threadId String
   senderId String
-  body String @db.VarChar(2000)
+  body String @db.Text
   readAt DateTime?
   createdAt DateTime @default(now())
   thread ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
