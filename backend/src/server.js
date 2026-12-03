@@ -2033,7 +2033,8 @@ app.patch('/api/admin/users/:id/block', auth, only('ADMIN'), asyncRoute(async (r
    io.to('user:'+recipientId).emit('chat:thread-message',{...message,threadId:thread.id});
    res.status(201).json({message:{...message,threadId:thread.id}});
  }));
-\n// Shared order conversation for customer, assigned driver and administrators.
+
+// Shared order conversation for customer, assigned driver and administrators.
 
 app.get('/api/orders/:id/chat',auth,asyncRoute(async(req,res)=>{
  const order=await prisma.order.findUnique({where:{id:req.params.id},select:{id:true,customerId:true,driverId:true}});
@@ -2065,7 +2066,7 @@ io.use(async (socket, next) => {
 io.on('connection', socket => {
   socket.join('user:'+socket.user.id);
   if(socket.user.role==='ADMIN')socket.join('admins');
-  socket.on('chat-thread:subscribe',async threadId=>{const thread=await prisma.chatThread.findUnique({where:{id:String(threadId)},select:{id:true,userAId:true,userBId:true}});if(thread&&(thread.userAId===socket.user.id||thread.userBId===socket.user.id))socket.join('chat-thread:'+thread.id);});\n  socket.on('chat:subscribe',async orderId=>{const order=await prisma.order.findUnique({where:{id:String(orderId)},select:{id:true,customerId:true,driverId:true}});if(canAccessOrderChat(socket.user,order))socket.join('chat:'+order.id);});
+  socket.on('chat-thread:subscribe',async threadId=>{const thread=await prisma.chatThread.findUnique({where:{id:String(threadId)},select:{id:true,userAId:true,userBId:true}});if(thread&&(thread.userAId===socket.user.id||thread.userBId===socket.user.id))socket.join('chat-thread:'+thread.id);});\n  socket.on('chat:subscribe',async orderId=>{const order=await prisma.order.findUnique({where:{id:String(orderId)},select:{id:true,customerId:true,driverId:true,status:true}});if(canAccessOrderChat(socket.user,order))socket.join('chat:'+order.id);});
   if (socket.user.role === 'DRIVER' && socket.user.isVerified && !periodicVerificationState(socket.user).required && !selfieVerificationState(socket.user).required) socket.join('drivers');
   socket.on('order:subscribe', async orderId => {
     const order = await prisma.order.findUnique({ where: { id: String(orderId) } });
