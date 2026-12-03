@@ -46,6 +46,8 @@ public class MainActivity extends Activity {
     private static final int CAMERA_PERMISSION_REQUEST_CODE = 1002;
     private static final int INITIAL_PERMISSION_REQUEST_CODE = 1003;
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1004;
+    private static final int MEDIA_PERMISSION_REQUEST_CODE = 1005;
+    private String[] pendingMediaResources;
     private GeolocationPermissions.Callback pendingGeolocationCallback;
     private String pendingGeolocationOrigin;
     private PermissionRequest pendingCameraPermissionRequest;
@@ -100,14 +102,29 @@ public class MainActivity extends Activity {
             public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
                     boolean wantsCamera = false;
-                    for (String resource : request.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) wantsCamera = true;
-                    if (!wantsCamera || !isTrustedCameraOrigin(request.getOrigin())) { request.deny(); return; }
-                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                        request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    boolean wantsMicrophone = false;
+                    for (String resource : request.getResources()) {
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) wantsCamera = true;
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) wantsMicrophone = true;
+                    }
+                    if ((!wantsCamera && !wantsMicrophone) || !isTrustedCameraOrigin(request.getOrigin())) { request.deny(); return; }
+                    java.util.ArrayList<String> grantedResources = new java.util.ArrayList<>();
+                    java.util.ArrayList<String> missingPermissions = new java.util.ArrayList<>();
+                    if (wantsCamera) {
+                        grantedResources.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+                        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) missingPermissions.add(Manifest.permission.CAMERA);
+                    }
+                    if (wantsMicrophone) {
+                        grantedResources.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+                        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) missingPermissions.add(Manifest.permission.RECORD_AUDIO);
+                    }
+                    if (missingPermissions.isEmpty()) {
+                        request.grant(grantedResources.toArray(new String[0]));
                     } else {
                         if (pendingCameraPermissionRequest != null) pendingCameraPermissionRequest.deny();
                         pendingCameraPermissionRequest = request;
-                        requestCameraPermissionIfNeeded();
+                        pendingMediaResources = grantedResources.toArray(new String[0]);
+                        requestPermissions(missingPermissions.toArray(new String[0]), MEDIA_PERMISSION_REQUEST_CODE);
                     }
                 });
             }
@@ -226,8 +243,10 @@ public class MainActivity extends Activity {
     }
 
     private boolean isTrustedCameraOrigin(Uri origin) {
-        return origin != null && "https".equalsIgnoreCase(origin.getScheme())
-                && "stap-driver-api.onrender.com".equalsIgnoreCase(origin.getHost());
+        if (origin == null || !"https".equalsIgnoreCase(origin.getScheme())) return false;
+        String host = origin.getHost();
+        return "stap-driver-api.onrender.com".equalsIgnoreCase(host)
+                || "stap-driver-site.onrender.com".equalsIgnoreCase(host);
     }
 
     private void requestCameraPermissionIfNeeded() {
@@ -334,6 +353,17 @@ public class MainActivity extends Activity {
                 pendingGeolocationCallback.invoke(pendingGeolocationOrigin, granted, false);
                 pendingGeolocationCallback = null;
                 pendingGeolocationOrigin = null;
+            }
+            return;
+        }
+        if (requestCode == MEDIA_PERMISSION_REQUEST_CODE) {
+            boolean granted = grantResults.length > 0;
+            for (int result : grantResults) if (result != PackageManager.PERMISSION_GRANTED) granted = false;
+            if (pendingCameraPermissionRequest != null) {
+                if (granted && pendingMediaResources != null) pendingCameraPermissionRequest.grant(pendingMediaResources);
+                else pendingCameraPermissionRequest.deny();
+                pendingCameraPermissionRequest = null;
+                pendingMediaResources = null;
             }
             return;
         }
