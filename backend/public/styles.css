@@ -7028,3 +7028,24 @@ body.photo-verification-open{overflow:auto!important;height:auto!important;overs
 #dashboard.admin-light .driver-verification-admin-message.is-rejected{color:#c62828!important;background:rgba(220,38,38,.1)!important;border:1px solid rgba(220,38,38,.35)!important;border-radius:10px!important;padding:10px 12px!important;font-weight:800!important}
 #dashboard.admin-light button[data-driver-decision="APPROVED"],#dashboard.admin-light button[data-decision="APPROVED"]{background:linear-gradient(135deg,#35b96b,#168348)!important;color:#fff!important}
 #dashboard.admin-light button[data-driver-decision="REJECTED"],#dashboard.admin-light button[data-decision="REJECTED"]{background:linear-gradient(135deg,#f16a6a,#b91c1c)!important;color:#fff!important}
+
+/* Keep the driver's five primary navigation actions visible above Android/WebView bottom insets. */
+body.driver-user-mode .driver-bottom-dock{position:fixed!important;display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;left:50%!important;right:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;width:min(760px,calc(100vw - 16px))!important;z-index:10020!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+body.driver-user-mode #dashboard{padding-bottom:100px!important}
+body.driver-user-mode .driver-bottom-dock button{min-height:48px!important}
+.stap-global-chat-launcher{position:fixed!important;right:16px!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;z-index:10040!important;display:flex!important;align-items:center;justify-content:center;gap:7px;min-width:66px;min-height:54px;padding:9px 13px;border:1px solid #d5b36d;border-radius:999px;background:linear-gradient(145deg,#292116,#090909);color:#f2d58f;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:12px;font-weight:900}
+.stap-global-chat-launcher span{font-size:19px}
+.stap-global-chat-inbox{position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:10041;width:min(360px,calc(100vw - 28px));max-height:min(64vh,560px);overflow:hidden;border:1px solid rgba(214,177,96,.65);border-radius:16px;background:#111;color:#f6efdf;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.stap-global-chat-inbox[hidden]{display:none!important}
+.stap-global-chat-inbox>header{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid rgba(214,177,96,.25)}
+.stap-global-chat-inbox>header strong{color:#e7c77f;font-size:12px;letter-spacing:.08em}
+.stap-global-chat-inbox>header button{width:30px;height:30px;border:1px solid #80673d;border-radius:50%;background:#211d16;color:#f3d28a;font-size:22px}
+.stap-chat-inbox-list{max-height:calc(min(64vh,560px) - 55px);overflow:auto;padding:9px;display:grid;gap:7px}
+.stap-chat-inbox-list>button{display:grid;gap:4px;width:100%;padding:10px;border:1px solid rgba(214,177,96,.24);border-radius:10px;background:#1b1b1b;color:#f5efdf;text-align:left}
+.stap-chat-inbox-list>button strong{font-size:12px;color:#e7c77f}
+.stap-chat-inbox-list>button span{font-size:11px;overflow-wrap:anywhere}
+.stap-chat-inbox-list>button small{font-size:9px;color:#b8ad98}
+.stap-chat-overlay{align-items:flex-end!important;justify-content:flex-end!important;padding:18px!important;background:transparent!important;pointer-events:none!important}
+.stap-chat-window{pointer-events:auto!important;margin-right:0!important;margin-bottom:70px!important}
+@media(max-width:520px){.stap-chat-overlay{padding:8px!important}.stap-chat-window{width:min(100%,420px)!important;height:min(72vh,650px)!important;margin:0 0 64px!important}.stap-global-chat-launcher{right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}.stap-global-chat-inbox{right:10px!important;bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}}
+@media print{.stap-global-chat-launcher,.stap-global-chat-inbox{display:none!important}}
