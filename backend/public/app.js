@@ -230,7 +230,25 @@ async function openOrderChat(orderId,orderCode){
 }
 document.addEventListener('click',event=>{const button=event.target.closest('[data-order-chat]');if(button){event.preventDefault();openOrderChat(button.dataset.orderChat,button.dataset.orderCode);}});
 
-async function ensureGlobalChatLauncher(){
+
+let activeDirectChatThreadId=null;
+function directChatMessageMarkup(item){return '<article class="stap-chat-message '+(String(item.senderId)===String(currentUser?.id||'')?'own':'')+'"><div><strong>'+esc(item.sender?.name||'Օգտատեր')+'</strong><small>'+new Date(item.createdAt).toLocaleString('hy-AM')+'</small></div><p>'+esc(item.body||'')+'</p></article>';}
+async function openDirectChat(threadId,otherName){
+ activeDirectChatThreadId=String(threadId);
+ let modal=document.querySelector('#stapDirectChatModal');
+ if(!modal){
+  modal=document.createElement('div');modal.id='stapDirectChatModal';modal.className='stap-chat-overlay';
+  modal.innerHTML='<section class="stap-chat-window" role="dialog" aria-modal="true"><header><div><strong>ԱՆՀԱՏԱԿԱՆ ՉԱԹ</strong><small id="stapDirectChatTitle"></small></div><button type="button" data-direct-chat-close aria-label="Փակել">×</button></header><div id="stapDirectChatMessages" aria-live="polite"></div><form id="stapDirectChatForm"><textarea name="message" rows="2" maxlength="2000" placeholder="Գրեք հաղորդագրություն…" required></textarea><button type="submit">ՈՒՂԱՐԿԵԼ</button></form></section>';
+  document.body.appendChild(modal);
+  modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-direct-chat-close]')){modal.hidden=true;activeDirectChatThreadId=null;}});
+  modal.querySelector('#stapDirectChatForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,input=form.elements.message,button=form.querySelector('button');const body=input.value.trim();if(!body||!activeDirectChatThreadId)return;button.disabled=true;try{const result=await api('/api/chats/'+encodeURIComponent(activeDirectChatThreadId)+'/messages',{method:'POST',body:JSON.stringify({message:body})});appendDirectChatMessage(result.message);input.value='';}catch(error){message('#appMessage',error.message||'Հաղորդագրությունը չուղարկվեց։',true)}finally{button.disabled=false;input.focus();}});
+ }
+ modal.hidden=false;modal.querySelector('#stapDirectChatTitle').textContent=otherName||'Անհատական խոսակցություն';
+ const list=modal.querySelector('#stapDirectChatMessages');list.innerHTML='<p class="stap-chat-empty">Բեռնվում է…</p>';
+ try{const result=await api('/api/chats/'+encodeURIComponent(activeDirectChatThreadId)+'/messages');list.innerHTML=(result.messages||[]).map(directChatMessageMarkup).join('')||'<p class="stap-chat-empty">Հաղորդագրություններ դեռ չկան։</p>';list.scrollTop=list.scrollHeight;if(realtimeSocket?.connected)realtimeSocket.emit('chat-thread:subscribe',activeDirectChatThreadId);}catch(error){list.innerHTML='<p class="stap-chat-empty">'+esc(error.message||'Չհաջողվեց բեռնել չատը։')+'</p>';}
+}
+function appendDirectChatMessage(item){if(!item||String(item.threadId)!==String(activeDirectChatThreadId||''))return;const list=document.querySelector('#stapDirectChatMessages');if(!list)return;if(list.querySelector('.stap-chat-empty'))list.innerHTML='';if(!list.querySelector('[data-chat-message-id="'+item.id+'"]')){const holder=document.createElement('div');holder.innerHTML=directChatMessageMarkup(item);const node=holder.firstElementChild;if(node){node.dataset.chatMessageId=item.id;list.appendChild(node);list.scrollTop=list.scrollHeight;}}}
+\nasync function ensureGlobalChatLauncher(){
  if(!currentUser||!document.body.classList.contains('authenticated'))return;
  let launcher=document.querySelector('#stapGlobalChatLauncher');
  if(!launcher){
@@ -278,7 +296,7 @@ function connectRealtime(){
   ['order:cancelled','order:accepted','order:fare-updated','order:completed','site-content:updated'].forEach(eventName=>realtimeSocket.on(eventName,refresh));
   realtimeSocket.on('connect',async()=>{if(currentUser?.role==='CUSTOMER'&&activeCustomerTrackingOrderId)realtimeSocket.emit('order:subscribe',activeCustomerTrackingOrderId);if(activeChatOrderId)realtimeSocket.emit('chat:subscribe',activeChatOrderId);try{const result=currentUser?.role==='ADMIN'?await api('/api/admin/orders/history'):await api('/api/orders/mine');(result.orders||[]).forEach(order=>{if(order?.id)realtimeSocket.emit('chat:subscribe',order.id)})}catch(error){console.warn('Chat room subscriptions:',error.message)}});
   if(realtimeFallbackTimer){clearInterval(realtimeFallbackTimer);realtimeFallbackTimer=null;}
- realtimeSocket.on('chat:message',appendOrderChatMessage);
+ realtimeSocket.on('chat:message',appendOrderChatMessage);\n  realtimeSocket.on('chat:thread-message',item=>{if(String(item.threadId)===String(activeDirectChatThreadId||'')){appendDirectChatMessage(item);}else if(String(item.senderId||'')!==String(currentUser?.id||'')){const key='thread:'+item.threadId;unreadChatByOrder.set(key,(unreadChatByOrder.get(key)||0)+1);updateChatUnreadBadge();showLiveNotification({title:'ՆՈՐ ՆԱՄԱԿ · STAP ՉԱԹ',message:(item.sender?.name||'Նոր հաղորդագրություն')+': '+String(item.body||'').slice(0,150)});}});
  realtimeSocket.on('rating:updated',()=>{});
  realtimeSocket.on('connect_error',error=>console.warn('STAP live connection:',error.message));
 }
