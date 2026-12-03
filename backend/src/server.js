@@ -213,7 +213,7 @@ const only = (...roles) => (req, res, next) => {
 const STAFF_PERMISSION_CODES = ['orders.read','orders.create','orders.manage','drivers.read','drivers.manage','customers.read','customers.manage','finance.read','finance.manage','ratings.read','ratings.manage','content.manage','users.manage','reports.read'];
 const permit = permission => (req,res,next) => {
   if(req.user?.role==='ADMIN') return next();
-  if(req.user?.role!=='STAFF' || !(req.user.staffPermissions||[]).includes(permission)) return res.status(403).json({error:'Այս գործողության համար բավարար լիազորություն չունեք։'});
+  const granted=req.user?.staffPermissions||[],inherited=permission.endsWith('.read')&&granted.includes(permission.replace('.read','.manage'));if(req.user?.role!=='STAFF' || (!granted.includes(permission)&&!inherited)) return res.status(403).json({error:'Այս գործողության համար բավարար լիազորություն չունեք։'});
   if(req.method!=='GET' && req.method!=='HEAD') res.on('finish',()=>{
     if(res.statusCode<400) prisma.staffAuditLog.create({data:{actorId:req.user.id,action:'STAFF_API_ACTION',details:{method:req.method,path:req.originalUrl,status:res.statusCode}}}).catch(error=>console.error('[STAFF AUDIT]',error.message));
   });
