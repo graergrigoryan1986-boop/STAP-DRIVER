@@ -210,7 +210,7 @@ const only = (...roles) => (req, res, next) => {
   if (!roles.includes(req.user?.role)) return res.status(403).json({ error: 'Գործողությունն արգելված է' });
   next();
 };
-const STAFF_PERMISSION_CODES = ['orders.read','orders.create','orders.manage','drivers.read','drivers.manage','customers.read','customers.manage','finance.read','finance.manage','ratings.read','ratings.manage','content.manage','users.manage'];
+const STAFF_PERMISSION_CODES = ['orders.read','orders.create','orders.manage','drivers.read','drivers.manage','customers.read','finance.read','finance.manage','ratings.read','ratings.manage','content.manage','users.manage'];
 const permit = permission => (req,res,next) => {
   if(req.user?.role==='ADMIN') return next();
   const granted=req.user?.staffPermissions||[],inherited=permission.endsWith('.read')&&granted.includes(permission.replace('.read','.manage'));if(req.user?.role!=='STAFF' || (!granted.includes(permission)&&!inherited)) return res.status(403).json({error:'Այս գործողության համար բավարար լիազորություն չունեք։'});
@@ -392,6 +392,10 @@ app.get('/api/tariffs',asyncRoute(async(_req,res)=>{
  await prisma.siteContent.upsert({where:{id:'main'},create:{id:'main',content},update:{content}});
  io.emit('site-content:updated',{kind:'tariffs',updatedAt:new Date()});
  res.json({success:true,tariffs:input.tariffs,message:'Սակագների ցանկը պահպանվեց։'});
+}));
+app.get('/api/admin/finance/drivers',auth,permit('finance.read'),asyncRoute(async(_req,res)=>{
+ const drivers=await prisma.user.findMany({where:{role:'DRIVER'},orderBy:{createdAt:'desc'},select:{id:true,name:true,email:true,phone:true,balanceAmd:true}});
+ res.json({drivers});
 }));
 app.get('/api/admin/wallet-settings',auth,permit('finance.manage'),asyncRoute(async(_req,res)=>{const row=await prisma.siteContent.findUnique({where:{id:'main'}});const raw=row?.content?.minDriverBalanceAmd;const minimumBalanceAmd=Number.isInteger(Number(raw))&&Number(raw)>=0?Number(raw):0;res.json({minimumBalanceAmd});}));
 app.put('/api/admin/wallet-settings',auth,permit('finance.manage'),asyncRoute(async(req,res)=>{const {minimumBalanceAmd}=z.object({minimumBalanceAmd:z.number().int().min(0).max(100000000)}).parse(req.body);const row=await prisma.siteContent.findUnique({where:{id:'main'}});const content={...(row?.content&&typeof row.content==='object'?row.content:{}),minDriverBalanceAmd:String(minimumBalanceAmd)};await prisma.siteContent.upsert({where:{id:'main'},create:{id:'main',content},update:{content}});res.json({success:true,minimumBalanceAmd,message:'Վարորդի նվազագույն հաշվեկշռի սահմանաչափը պահպանվեց։'});}));
