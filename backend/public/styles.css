@@ -6924,3 +6924,20 @@ body.photo-verification-open{overflow:auto!important;height:auto!important;overs
 .driver-rating-phase textarea{width:100%;min-height:64px;background:#111;color:#fff;border:1px solid #665331;border-radius:10px;padding:10px}
 .driver-rating-phase .driver-complete-btn{width:100%;min-height:54px;border-radius:12px;background:linear-gradient(135deg,#f1d58b,#bd9145);color:#17120a;font-weight:900}
 @media(max-width:480px){.driver-phase-card{padding:13px;border-radius:15px;gap:11px}.driver-phase-card>header{font-size:12px}.driver-phase-destination strong{font-size:15px}.driver-rating-phase .customer-star-picker label span{font-size:32px}}
+
+/* STAP ADMIN: individually colored navigation icons */
+#dashboard.admin-light .admin-main-nav>button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;text-align:left!important}
+#dashboard.admin-light .admin-nav-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 27px;width:27px;height:27px;font-size:19px;line-height:1;filter:saturate(1.25);text-shadow:0 1px 2px #0002}
+#dashboard.admin-light .admin-main-nav>button.active .admin-nav-icon{transform:scale(1.08)}
+#dashboard.admin-light .admin-main-nav>button[data-admin-tab="orders"] .admin-nav-icon{color:#0f9d8a}
+#dashboard.admin-light .admin-main-nav>button[data-admin-tab="new-order"] .admin-nav-icon{color:#0891b2}
+#dashboard.admin-light .admin-main-nav>button[data-admin-tab="drivers"] .admin-nav-icon{color:#2563eb}
+#dashboard.admin-light .admin-main-nav>button[data-admin-tab="customers"] .admin-nav-icon{color:#8b5cf6}
+#dashboard.admin-light .admin-main-nav>button[data-admin-tab="photos"] .admin-nav-icon{color:#d97706}
+#dashboard.admin-light .admin-main-nav>button[data-admin-tab="ratings"] .admin-nav-icon{color:#db2777}
+#dashboard.admin-light .admin-main-nav>button[data-admin-tab="balance"] .admin-nav-icon{color:#16a34a}
+#dashboard.admin-light .admin-main-nav>button[data-admin-tab="ledger"] .admin-nav-icon{color:#64748b}
+#dashboard.admin-light .admin-main-nav>button[data-admin-tab="tariffs"] .admin-nav-icon{color:#ea580c}
+#dashboard.admin-light .admin-main-nav>button[data-admin-tab="site"] .admin-nav-icon{color:#7c3aed}
+#dashboard.admin-light .admin-main-nav>button.active .admin-nav-icon{filter:saturate(1.5) drop-shadow(0 1px 2px #0002)}
+@media(max-width:560px){#dashboard.admin-light .admin-main-nav>button{gap:6px!important;padding:9px 7px!important;font-size:11px!important}#dashboard.admin-light .admin-nav-icon{flex-basis:22px;width:22px;height:22px;font-size:16px}}
