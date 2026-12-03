@@ -830,7 +830,7 @@ root.querySelectorAll('[data-rating-list]').forEach(b=>b.onclick=async()=>{try{c
 function bindCameraCaptureForm(form,fieldNames){
  const captured={};let activeStream=null;
  const sideNames=['front','back','left','right'];
- const sequential=true;
+ const sequential=form.id!=='driverPeriodicVerificationForm';
  const orderedNames=form.id==='driverDocsForm'?['front','back','passportFront','passportBack','selfie']:sideNames.every(name=>fieldNames.includes(name))?[...sideNames,...fieldNames.filter(name=>!sideNames.includes(name))]:fieldNames.slice();
  const tiles=Array.from(form.querySelectorAll('[data-camera-field]'));
  let stepIndex=0;
@@ -867,6 +867,7 @@ function bindCameraCaptureForm(form,fieldNames){
   const name=tile.dataset.cameraField,video=tile.querySelector('video'),preview=tile.querySelector('img'),status=tile.querySelector('.camera-capture-status');
   const start=tile.querySelector('[data-camera-start]'),take=tile.querySelector('[data-camera-take]'),retake=tile.querySelector('[data-camera-retake]');
   const selfie=name==='selfie';
+  if(form.id==='driverPeriodicVerificationForm'){start.textContent='＋';start.setAttribute('aria-label',names[name]+' լուսանկարել');}
   if(sequential){
    tile.querySelector(':scope > strong')?.setAttribute('hidden','');
    let guide=tile.querySelector('.camera-example-guide');
