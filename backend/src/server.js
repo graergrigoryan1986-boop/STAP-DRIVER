@@ -2069,7 +2069,8 @@ io.use(async (socket, next) => {
 io.on('connection', socket => {
   socket.join('user:'+socket.user.id);
   if(socket.user.role==='ADMIN')socket.join('admins');
-  socket.on('chat-thread:subscribe',async threadId=>{const thread=await prisma.chatThread.findUnique({where:{id:String(threadId)},select:{id:true,userAId:true,userBId:true}});if(thread&&(thread.userAId===socket.user.id||thread.userBId===socket.user.id))socket.join('chat-thread:'+thread.id);});\n  socket.on('chat:subscribe',async orderId=>{const order=await prisma.order.findUnique({where:{id:String(orderId)},select:{id:true,customerId:true,driverId:true,status:true}});if(canAccessOrderChat(socket.user,order))socket.join('chat:'+order.id);});
+  socket.on('chat-thread:subscribe',async threadId=>{const thread=await prisma.chatThread.findUnique({where:{id:String(threadId)},select:{id:true,userAId:true,userBId:true}});if(thread&&(thread.userAId===socket.user.id||thread.userBId===socket.user.id))socket.join('chat-thread:'+thread.id);});
+  socket.on('chat:subscribe',async orderId=>{const order=await prisma.order.findUnique({where:{id:String(orderId)},select:{id:true,customerId:true,driverId:true,status:true}});if(canAccessOrderChat(socket.user,order))socket.join('chat:'+order.id);});
   if (socket.user.role === 'DRIVER' && socket.user.isVerified && !periodicVerificationState(socket.user).required && !selfieVerificationState(socket.user).required) socket.join('drivers');
   socket.on('order:subscribe', async orderId => {
     const order = await prisma.order.findUnique({ where: { id: String(orderId) } });
