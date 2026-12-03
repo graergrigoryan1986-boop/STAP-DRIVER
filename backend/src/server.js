@@ -1983,12 +1983,15 @@ app.patch('/api/admin/users/:id/block', auth, only('ADMIN'), asyncRoute(async (r
  function canAccessOrderChat(user,order){
    if(!order)return false;
    if(user.role==='ADMIN')return true;
-   if(!isActiveOrderChatStatus(order.status))return false;
+   if(!isActiveOrderChatStatus(order.status)||!order.driverId)return false;
    return (user.role==='CUSTOMER'&&order.customerId===user.id)||(user.role==='DRIVER'&&order.driverId===user.id);
  }
  app.get('/api/chats/contacts',auth,asyncRoute(async(req,res)=>{
-   const where=req.user.role==='ADMIN'?{role:{in:['CUSTOMER','DRIVER']},isBlocked:false}:{role:'ADMIN',isBlocked:false};
-   const users=await prisma.user.findMany({where,select:{id:true,name:true,role:true,phone:true},orderBy:{name:'asc'},take:500});
+   const q=String(req.query.q||'').trim().slice(0,80);
+   const where=req.user.role==='ADMIN'
+     ?{role:{in:['CUSTOMER','DRIVER']},isBlocked:false,...(q?{OR:[{name:{contains:q,mode:'insensitive'}},{phone:{contains:q}}]}:{})}
+     :{role:'ADMIN',isBlocked:false};
+   const users=await prisma.user.findMany({where,select:{id:true,name:true,role:true,phone:true},orderBy:{name:'asc'},take:req.user.role==='ADMIN'?60:500});
    res.json({contacts:users});
  }));
  app.get('/api/chats',auth,asyncRoute(async(req,res)=>{
