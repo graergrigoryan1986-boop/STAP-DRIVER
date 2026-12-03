@@ -7295,3 +7295,40 @@ body.driver-user-mode .driver-bottom-dock,body.driver-portal-mode .driver-bottom
 .camera-capture-tile.camera-sequence-active .camera-capture-frame{width:100%;aspect-ratio:1/1;min-height:0;max-height:none}
 .camera-capture-tile.camera-sequence-active .camera-capture-video,.camera-capture-tile.camera-sequence-active .camera-capture-preview{max-height:none;min-height:0}
 @media(max-width:520px){.camera-capture-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.camera-capture-tile{padding:8px}.camera-capture-frame{border-width:2px;border-radius:12px}.camera-capture-tile>strong{font-size:12px}.camera-capture-actions .action{min-height:44px;font-size:13px}}
+
+
+/* STAP DRIVER staff access management */
+.staff-activation-toggle{display:block;margin:14px auto 0;max-width:360px}
+.staff-activation-form,.staff-create-form{display:grid;gap:12px;padding:16px;margin:14px 0;border:1px solid rgba(201,164,95,.42);border-radius:16px;background:linear-gradient(145deg,#171717,#0b0b0b);color:#f4ead7}
+.staff-activation-form h3,.staff-create-form h3{margin:0;color:#e7c47d}
+.staff-activation-form p,.staff-create-form .secure-note{margin:0;color:#c5b99f;font-size:13px;line-height:1.5}
+.staff-activation-form label,.staff-create-form label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.staff-activation-form input,.staff-create-form input,.staff-create-form select,.staff-edit-form select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #66583e;border-radius:10px;background:#111;color:#fff}
+.staff-activation-message{min-height:18px;color:#e7c47d;font-size:13px}
+#adminStaffPanel .admin-panel-heading{margin-bottom:14px}
+.staff-permissions-field{min-width:0;margin:0;padding:12px;border:1px solid rgba(201,164,95,.35);border-radius:12px}
+.staff-permissions-field legend{padding:0 7px;color:#e7c47d;font-weight:800}
+.staff-permissions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.staff-permission-option{display:flex!important;grid-template-columns:none!important;align-items:center;gap:8px!important;padding:9px;border-radius:9px;background:rgba(255,255,255,.055);font-size:12px!important}
+.staff-permission-option input{width:18px!important;min-width:18px;min-height:18px!important;accent-color:#d7a64b}
+.staff-code-result{display:grid;gap:8px;margin:16px 0;padding:16px;border:1px solid #c9a45f;border-radius:14px;background:#18140d;color:#f7e5bf}
+.staff-code-result code{display:block;padding:14px;border-radius:9px;background:#080808;color:#f5c96e;font-size:19px;font-weight:900;letter-spacing:2px;overflow-wrap:anywhere}
+.staff-code-result p{margin:0;color:#d8c9a9;font-size:12px}
+.staff-member-card{padding:14px;margin:12px 0;border:1px solid rgba(201,164,95,.35);border-radius:14px;background:linear-gradient(145deg,#fff,#f7f3eb);color:#201b12}
+.staff-member-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.staff-member-head strong{font-size:16px}
+.staff-member-head p{margin:4px 0;color:#685d4c}
+.staff-member-head small{color:#81745f}
+.staff-status{flex:none;padding:5px 8px;border-radius:999px;font-size:10px;font-weight:900}
+.staff-status.active{background:#e4f4e8;color:#176a32}
+.staff-status.inactive{background:#fbe7e5;color:#9b2b24}
+.staff-permission-summary{font-size:11px;line-height:1.6;color:#6e614d;overflow-wrap:anywhere}
+.staff-edit-details{padding:9px 0;border-top:1px solid #e5dccb;border-bottom:1px solid #e5dccb}
+.staff-edit-details summary{cursor:pointer;color:#795a21;font-size:12px;font-weight:900}
+.staff-edit-form{display:grid;gap:10px;padding-top:12px}
+.staff-member-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.staff-member-actions .action{min-height:38px;padding:8px 10px;font-size:11px}
+.staff-member-actions .danger{background:#8f2d25;color:#fff;border:1px solid #8f2d25}
+.staff-audit-output{max-height:240px;overflow:auto;font-size:12px}
+.staff-audit-output p{padding:8px 0;border-bottom:1px solid #e8dfd0;overflow-wrap:anywhere}
+@media(max-width:520px){.staff-permissions-grid{grid-template-columns:1fr}.staff-create-form,.staff-activation-form{padding:12px}.staff-member-actions{display:grid;grid-template-columns:1fr 1fr}.staff-member-actions .action{width:100%}.staff-code-result code{font-size:16px}}
