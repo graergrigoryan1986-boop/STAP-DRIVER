@@ -830,7 +830,7 @@ root.querySelectorAll('[data-rating-list]').forEach(b=>b.onclick=async()=>{try{c
 function bindCameraCaptureForm(form,fieldNames){
  const captured={};let activeStream=null;
  const sideNames=['front','back','left','right'];
- const sequential=form.id!=='driverPeriodicVerificationForm';
+ const sequential=true;
  const orderedNames=form.id==='driverDocsForm'?['front','back','passportFront','passportBack','selfie']:sideNames.every(name=>fieldNames.includes(name))?[...sideNames,...fieldNames.filter(name=>!sideNames.includes(name))]:fieldNames.slice();
  const tiles=Array.from(form.querySelectorAll('[data-camera-field]'));
  let stepIndex=0;
