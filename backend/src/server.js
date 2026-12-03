@@ -2044,7 +2044,8 @@ app.patch('/api/admin/users/:id/block', auth, only('ADMIN'), asyncRoute(async (r
    await prisma.chatThread.update({where:{id:thread.id},data:{updatedAt:new Date()}});
    const recipientId=thread.userAId===req.user.id?thread.userBId:thread.userAId;
    io.to('chat-thread:'+thread.id).emit('chat:thread-message',{...message,threadId:thread.id});
-   io.to('user:'+recipientId).emit('chat:thread-message',{...message,threadId:thread.id});\n   await stapAutoReply({thread,sender:req.user,body:input.message,first});
+   io.to('user:'+recipientId).emit('chat:thread-message',{...message,threadId:thread.id});
+   await stapAutoReply({thread,sender:req.user,body:input.message,first});
    res.status(201).json({message:{...message,threadId:thread.id}});
  }));
 
