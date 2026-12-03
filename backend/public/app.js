@@ -23,14 +23,14 @@
  .driver-swipe-bottom{border-top:1px solid rgba(210,174,91,.25);padding-top:8px}
  .driver-swipe-bottom strong{font-size:22px;color:var(--gold,#d6b15c)}
  .driver-swipe-bottom>span{margin-left:auto}
- .driver-swipe-order .driver-pending-action-row{display:grid;grid-template-columns:1.45fr .75fr;gap:9px;margin-top:6px;align-items:stretch}
- .driver-swipe-order .driver-pending-action-row button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:58px;padding:12px 8px;margin:0;border-radius:13px;font-size:14px;font-weight:900;letter-spacing:.015em;line-height:1.15;white-space:normal;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 10px rgba(0,0,0,.18)}
- .driver-swipe-order .driver-pending-action-row .driver-accept-btn{min-height:64px;font-size:16px;padding:14px 10px;background:linear-gradient(135deg,#f2d58a,#c99b3e)!important;border:1px solid #f5dfa5!important;color:#17130a!important}
- .driver-swipe-order .driver-pending-action-row .driver-reject-btn{min-height:48px;font-size:12px;padding:8px 5px;background:rgba(145,35,35,.16)!important;border:1px solid rgba(225,85,85,.7)!important;color:#ff8585!important}
- .driver-swipe-order .driver-pending-action-row button:active{transform:scale(.97);filter:brightness(.94)}
+ .driver-swipe-order .driver-pending-action-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px;align-items:center}
+ .driver-swipe-order .driver-pending-action-row button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;height:44px;padding:8px 9px;margin:0;border-radius:11px;font-size:12px;font-weight:850;letter-spacing:0;line-height:1.1;white-space:normal;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 7px rgba(0,0,0,.16)}
+ .driver-swipe-order .driver-pending-action-row .driver-accept-btn{min-height:44px;height:44px;font-size:12px;padding:8px 9px;background:linear-gradient(135deg,#f2d58a,#c99b3e)!important;border:1px solid #f5dfa5!important;color:#17130a!important}
+ .driver-swipe-order .driver-pending-action-row .driver-reject-btn{min-height:44px;height:44px;font-size:12px;padding:8px 9px;background:rgba(145,35,35,.16)!important;border:1px solid rgba(225,85,85,.7)!important;color:#ff8585!important}
+ .driver-swipe-order .driver-pending-action-row button:active{transform:scale(.98);filter:brightness(.94)}
  .driver-swipe-order .driver-pending-action-row button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  .driver-swipe-order .driver-pending-action-row button:disabled{opacity:.5;box-shadow:none;cursor:not-allowed}
- @media(max-width:420px){.driver-swipe-order .driver-pending-action-row{gap:8px}.driver-swipe-order .driver-pending-action-row button{min-height:54px;font-size:13px;padding:10px 6px}.driver-swipe-order .driver-pending-action-row .driver-accept-btn{min-height:60px;font-size:15px}.driver-swipe-order .driver-pending-action-row .driver-reject-btn{min-height:44px;font-size:11px}}
+ @media(max-width:420px){.driver-swipe-order .driver-pending-action-row{gap:8px}.driver-swipe-order .driver-pending-action-row button{min-height:42px;height:42px;font-size:11px;padding:7px 6px}}
  .driver-swipe-order .driver-accept-balance-hint{margin:0}
  .driver-pending-tools:after{content:'Սահեցրեք աջից ձախ՝ հաջորդ պատվերը տեսնելու համար';display:block;flex-basis:100%;font-size:10px;opacity:.62}
  .driver-pending-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -38,6 +38,16 @@
  `;
  document.head.appendChild(style);
 })();
+document.addEventListener('click',event=>{
+ const link=event.target.closest('a[data-stap-google-navigation]');
+ if(!link)return;
+ const destination=link.dataset.stapGoogleNavigation||'Երևան';
+ if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')){
+  event.preventDefault();
+  const intentUrl='intent://maps.google.com/maps?daddr='+encodeURIComponent(destination)+'#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url='+encodeURIComponent(link.href)+';end';
+  const anchor=document.createElement('a');anchor.href=intentUrl;anchor.rel='noopener';anchor.click();
+ }
+});
 const $ = (s) => document.querySelector(s);
 
 // Return controls have deterministic destinations; a guest never triggers logout.
@@ -64,6 +74,9 @@ function closeDriverWalletSheet(fromPopstate=false){const panel=document.querySe
 window.addEventListener('popstate',()=>{const panel=document.querySelector('#driverBalanceHistoryPanel');if(panel&&!panel.hidden)closeDriverWalletSheet(true);document.querySelectorAll('.legal-policy-details[open]').forEach(legal=>legal.open=false);});
 window.addEventListener('keydown',event=>{if(event.key==='Escape'){const panel=document.querySelector('#driverBalanceHistoryPanel');if(panel&&!panel.hidden)closeDriverWalletSheet(false);}});
 let realtimeSocket = null, realtimeRefreshTimer = null, realtimeFallbackTimer = null;
+let driverOpenOrdersLastSignature='';
+let driverScrollPauseUntil=0;
+document.addEventListener('scroll',()=>{if(currentUser?.role==='DRIVER')driverScrollPauseUntil=Date.now()+1300;},{capture:true,passive:true});
 
 let orderStatusAudioContext=null;
 
@@ -983,14 +996,6 @@ async function driverView(){
   ${!u.isVerified?'<section class="driver-onboarding"><strong>ՎԱՐՈՐԴԻ ՀԱՇՎԻ ՀԱՍՏԱՏՈՒՄ</strong><p>'+(u.driverDocumentsStatus==='PENDING_REVIEW'?'Փաստաթղթերն ուղարկված են։ Սպասեք ադմինի հաստատմանը։':u.driverDocumentsStatus==='REJECTED'?'Փաստաթղթերը մերժվել են։ Ուղղեք և կրկին ուղարկեք։':'Լրացրեք վարորդական և անձը հաստատող փաստաթղթերը։')+'</p><small>Հաստատումից հետո կբացվեն պատվերները։</small></section>':''}
   ${selfieStatus==='PENDING_REVIEW'?'<section class="driver-periodic-verification driver-selfie-check"><h3>📸 ԱՄԵՆՕՐՅԱ ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄ</h3><p>Սելֆին ուղարկված է ադմինին։ Մինչև ստուգման ավարտը նոր պատվերներ ստանալ հնարավոր չէ։</p></section>':selfieRequired?'<section class="driver-periodic-verification driver-selfie-check"><h3>📸 ՊԱՏԱՀԱԿԱՆ ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄ</h3><p>Անհրաժեշտ է հաստատել, որ հաշիվն օգտագործում է հենց գրանցված վարորդը։ Նկարեք ձեզ ուղիղ տեսախցիկով։ Պատկերասրահից ընտրել հնարավոր չէ։</p><form id="driverSelfieVerificationForm"><div class="camera-capture-grid"><div class="camera-capture-tile" data-camera-field="selfie"><strong>Դեմքի ուղիղ սելֆի</strong><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Սելֆիի նախադիտում" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>ԲԱՑԵԼ ԱՌԱՋԱՅԻՆ ՏԵՍԱԽՑԻԿԸ</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ ՆԿԱՐԵԼ</button></div></div></div><button type="submit" class="action">ՈՒՂԱՐԿԵԼ ՍԵԼՖԻՆ</button></form></section>':''}
   <section class="driver-active-area">
-    <section class="driver-pending-compact" aria-label="Նոր հասանելի պատվերներ">
-      <div class="driver-pending-tools">
-        <strong>ՆՈՐ ՀԱՍԱՆԵԼԻ ՊԱՏՎԵՐՆԵՐ</strong>
-        <span id="openOrderCount" aria-live="polite">0</span>
-        <button type="button" class="action secondary" id="refreshOpenOrders">ԹԱՐՄԱՑՆԵԼ</button>
-      </div>
-      <div id="openOrders" class="driver-open-orders-list stack" aria-live="polite"></div>
-    </section>
     <section class="driver-current-orders" aria-label="Ընթացիկ պատվերներ">
       <div class="driver-compact-section">
         <h3>ԸՆԴՈՒՆՎԱԾ ՊԱՏՎԵՐՆԵՐ</h3>
@@ -1000,6 +1005,14 @@ async function driverView(){
         <h3>ԸՆԹԱՑԻԿ ԵՐԹԵՎԵԿՈՒԹՅՈՒՆ</h3>
         <div id="driverReadyOrder" class="stack"></div>
       </div>
+    </section>
+    <section class="driver-pending-compact" aria-label="Նոր հասանելի պատվերներ">
+      <div class="driver-pending-tools">
+        <strong>ՆՈՐ ՀԱՍԱՆԵԼԻ ՊԱՏՎԵՐՆԵՐ</strong>
+        <span id="openOrderCount" aria-live="polite">0</span>
+        <button type="button" class="action secondary" id="refreshOpenOrders">ԹԱՐՄԱՑՆԵԼ</button>
+      </div>
+      <div id="openOrders" class="driver-open-orders-list stack" aria-live="polite"></div>
     </section>
     <div id="driverBalanceHistoryPanel" class="driver-compact-panel driver-balance-screen wallet-sheet" hidden>
 <div class="wallet-sheet-backdrop" data-wallet-close></div><div class="wallet-sheet-card" role="dialog" aria-modal="true" aria-label="Հաշվեկշիռ">
@@ -1720,7 +1733,11 @@ async function pollDriverOpenOrders(){
    if(newlyAvailable.length)notifyDriverOfNewOrders(newlyAvailable);
   }
   knownDriverOpenOrderIds=nextIds;
-  renderOrders(root,orders,'open');
+  const signature=JSON.stringify(orders.map(order=>[order.id,order.status,order.updatedAt,order.fareAmd,order.pickupAddress,order.destinationAddress,order.scheduleType,order.scheduledAt,order.isUrgent,order.phonePrimary,order.phoneSecondary]));
+  if(signature!==driverOpenOrdersLastSignature&&Date.now()>=driverScrollPauseUntil){
+   renderOrders(root,orders,'open');
+   driverOpenOrdersLastSignature=signature;
+  }
   const count=document.getElementById('openOrderCount');
   if(count)count.textContent=String(data.availabilityStatus==='BUSY'?(data.openOrderCount||0):orders.length);
   const status=document.querySelector('.driver-availability-bar small');
@@ -1760,7 +1777,7 @@ function renderOrders(root,orders,kind){
   const driverVerificationInfo=(kind==='mine'||kind==='customer-current')&&currentUser.role==='CUSTOMER'&&o.driver?'<div class="customer-driver-profile">'+(o.driver.profilePhoto?'<img src="'+o.driver.profilePhoto+'" alt="Լուսանկար" class="customer-driver-photo">':'<div class="customer-driver-photo customer-driver-photo-empty">👤</div>')+'<div class="customer-driver-profile-info"><strong>'+esc(o.driver.name||'Վարորդ')+(o.driver.isVerified?verifiedCheckMark():'')+'</strong><span>Տարիք՝ '+(o.driver.age??'—')+' տ. · Ստաժ՝ '+esc(o.driver.experienceLabel||'Նշված չէ')+'</span><span class="customer-driver-transmission">⚙ '+(o.driver.driverTransmission==='MANUAL'?'Մեխանիկական + ավտոմատ':'Ավտոմատ')+'</span><span class="customer-driver-rating"><span>★</span> '+Math.max(1,Math.min(5,Math.round(Number(o.driver.rating)||5)))+'</span>'+(o.driver.phone?'<span class="customer-driver-phone">📞 Վարորդի հեռախոս՝ <a href="tel:'+esc(o.driver.phone)+'">'+esc(o.driver.phone)+'</a></span>':o.contactHidden?'<span class="driver-contact-locked">🔒 Հեռախոսահամարի հասանելիության 6 ժամը լրացել է։</span>':'')+'</div></div>'+(o.driver.vehicle?'<div class="customer-driver-vehicle"><strong>🚘 ՎԱՐՈՐԴԻ ՄԵՔԵՆԱՆ</strong><span>'+esc([o.driver.vehicle.make,o.driver.vehicle.model,o.driver.vehicle.year].filter(Boolean).join(' '))+'</span><span>Գույն՝ '+esc(o.driver.vehicle.color||'Նշված չէ')+'</span><span>Համարանիշ՝ '+esc(o.driver.vehicle.plate||'—')+'</span>'+(o.driver.vehicle.verified?'<span class="customer-vehicle-verified">✓ Մեքենայի տվյալները հաստատված են</span>':'<span class="customer-vehicle-pending">Մեքենայի տվյալները ներկայացված են, սպասում են ադմինի հաստատմանը</span>')+(o.driver.vehicle.frontPhoto?'<figure class="customer-driver-car-front"><figcaption>Մեքենայի առջևի լուսանկար՝ հաստատված ստուգումից</figcaption><img src="'+o.driver.vehicle.frontPhoto+'" alt="Վարորդի մեքենայի առջևի լուսանկար" loading="lazy"></figure>':'')+'</div>':'') : '';
   const routeDistrictInfo='';
   const districtMap='';
-  const liveRouteMap=(kind==='mine'&&currentUser.role==='DRIVER'&&['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(o.status))?'<section class="driver-live-route-map" aria-label="Երևանի երթուղու քարտեզ"><div class="driver-map-art"><span class="driver-map-city">ԵՐԵՎԱՆ · ROUTE</span><svg viewBox="0 0 360 150" role="img" aria-label="Մեկնարկից նպատակակետ երթուղու սխեմատիկ քարտեզ"><path class="map-road" d="M-10 24 L370 24 M-10 66 L370 66 M-10 112 L370 112 M45 -10 L45 165 M118 -10 L118 165 M205 -10 L205 165 M292 -10 L292 165 M-10 140 L370 2" /><path class="map-route-line" d="M48 112 C85 112 84 44 145 55 S220 120 305 34" /><circle class="map-route-start" cx="48" cy="112" r="8"/><circle class="map-route-end" cx="305" cy="34" r="8"/></svg><span class="driver-map-pin-start">ՄԵԿՆԱՐԿ</span><span class="driver-map-pin-end">ՆՊԱՏԱԿԱԿԵՏ</span></div><div class="driver-map-caption"><strong>Երթուղի Երևանում</strong><span>'+esc(o.pickupAddress)+' → '+esc(o.destinationAddress)+'</span><a class="driver-map-navigation" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(o.pickupAddress||"Երևան")+'&destination='+encodeURIComponent(o.destinationAddress||"Երևան")+'" target="_blank" rel="noopener">ԲԱՑԵԼ ՆԱՎԻԳԱՑԻԱՆ ↗</a></div></section>':'';
+  const liveRouteMap=(kind==='mine'&&currentUser.role==='DRIVER'&&['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(o.status))?'<section class="driver-live-route-map" aria-label="Երևանի երթուղու քարտեզ"><div class="driver-map-art"><span class="driver-map-city">ԵՐԵՎԱՆ · ROUTE</span><svg viewBox="0 0 360 150" role="img" aria-label="Մեկնարկից նպատակակետ երթուղու սխեմատիկ քարտեզ"><path class="map-road" d="M-10 24 L370 24 M-10 66 L370 66 M-10 112 L370 112 M45 -10 L45 165 M118 -10 L118 165 M205 -10 L205 165 M292 -10 L292 165 M-10 140 L370 2" /><path class="map-route-line" d="M48 112 C85 112 84 44 145 55 S220 120 305 34" /><circle class="map-route-start" cx="48" cy="112" r="8"/><circle class="map-route-end" cx="305" cy="34" r="8"/></svg><span class="driver-map-pin-start">ՄԵԿՆԱՐԿ</span><span class="driver-map-pin-end">ՆՊԱՏԱԿԱԿԵՏ</span></div><div class="driver-map-caption"><strong>Երթուղի Երևանում</strong><span>'+esc(o.pickupAddress)+' → '+esc(o.destinationAddress)+'</span><a class="driver-map-navigation" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(o.pickupAddress||"Երևան")+'&destination='+encodeURIComponent(o.destinationAddress||"Երևան")+'" data-stap-google-navigation="'+esc(o.destinationAddress||"Երևան")+'" target="_blank" rel="noopener">ԲԱՑԵԼ ՆԱՎԻԳԱՑԻԱՆ ↗</a></div></section>':'';
   const urgentInfo=o.isUrgent?'<div class="urgent-order-badge">⚡ ՇՏԱՊ · ՀԵՆՑ ՀԻՄԱ · Վարորդին հասանելի շտապ հավելավճար՝ '+money(o.urgentExtraChargeAmd||2500)+'</div>':'';
   const serviceInfo=o.serviceId==='premium-delivery'?'<div class="delivery-order-badge">📦 ԱՌԱՔՄԱՆ ՊԱՏՎԵՐ · '+esc(o.serviceTitle||'Առաքում')+'</div>':o.serviceTitle?'<div class="driver-service-order-info driver-service-compact"><span>ԾԱՌԱՅՈՒԹՅՈՒՆ</span><strong>'+esc(o.serviceTitle)+'</strong>'+(o.servicePriceAmd?'<b>+'+money(o.servicePriceAmd)+'</b>':'')+'</div>':'';const orderVehicleInfo=(o.serviceId!=='premium-delivery')?'<div class="customer-order-vehicle-choice"><strong>🚘 ՊԱՏՎԵՐՈՒՄ ԸՆՏՐՎԱԾ ՄԵՔԵՆԱՅԻ ՏՎՅԱԼՆԵՐԸ</strong><span>Փոխանցման տուփ՝ '+(o.transmissionType==='MANUAL'?'Մեխանիկական':'Ավտոմատ')+'</span><span>Շարժիչ՝ '+({PETROL:'Բենզին',DIESEL:'Դիզել',ELECTRIC:'Էլեկտրական',HYBRID:'Հիբրիդ'}[o.vehicleFuelType]||'Բենզին')+'</span><span>Վարորդական կարգ՝ '+esc(o.requiredLicenseCategory||'B')+'</span></div>':'';const details=serviceInfo+orderVehicleInfo+urgentInfo+liveRouteMap+districtMap+routeDistrictInfo+'<div class="driver-order-route"><div class="driver-route-point pickup"><span>🟢</span><div><small>ՄԵԿՆԱՐԿԻ ՎԱՅՐ</small><strong>'+esc(o.pickupAddress)+'</strong>'+(o.pickupNote?'<small class="route-point-note">📝 '+esc(o.pickupNote)+'</small>':'')+'</div></div><div class="driver-route-line"></div><div class="driver-route-point destination"><span>🏁</span><div><small>ՆՊԱՏԱԿԱԿԵՏ</small><strong>'+esc(o.destinationAddress)+'</strong>'+(o.destinationNote?'<small class="route-point-note">📝 '+esc(o.destinationNote)+'</small>':'')+'</div></div></div>' +(o.note?'<div class="driver-order-fact driver-order-note driver-general-order-note"><span>📝 Ընդհանուր լրացուցիչ նշումներ</span><strong>'+esc(o.note)+'</strong></div>':'') +(o.intermediateCommunities?.length?'<div class="driver-order-fact driver-order-note"><span>📍 Միջանկյալ համայնքներ</span><strong>'+esc(o.intermediateCommunities.join(' · '))+'</strong></div>':'');
   const inspection=o.serviceId!=='premium-delivery'&&o.vehicleInspectionPassed?'<div class="driver-inspection-confirmed">✓ Մեքենան ստուգված է և համապատասխանում է ծառայության պահանջներին</div>':'';
@@ -1871,7 +1888,7 @@ function renderOrders(root,orders,kind){
  root.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{if(confirm('Չեղարկե՞լ այս պատվերը։'))orderAction(b,'/api/orders/'+b.dataset.cancel+'/cancel')});
 }
 async function orderAction(button,url,body={}){const originalText=button?.textContent||'';try{if(button){button.disabled=true;if(url.endsWith('/accept'))button.textContent='Ընդունվում է…';else if(url.endsWith('/skip'))button.textContent='Մերժվում է…';else if(url.endsWith('/cancel'))button.textContent='Չեղարկվում է…'}const result=await api(url,{method:'POST',body:JSON.stringify(body)});if(currentUser.role==='DRIVER'&&Number.isInteger(result.balanceAmd))currentUser.balanceAmd=result.balanceAmd;message('#appMessage',result.commissionAmd>0?'Պատվերն ընդունվեց։ Միջնորդավճարը գանձվեց հաշվեկշռից։':result.message||'Պատվերի կարգավիճակը թարմացվեց։');if(currentUser.role==='DRIVER')await driverView();else await customerView()}catch(e){if(button){button.disabled=false;button.textContent=originalText}message('#appMessage',e.message||'Գործողությունը չհաջողվեց։ Կրկին փորձեք։',true)}}
-setInterval(()=>{if(currentUser?.role==='DRIVER')pollDriverOpenOrders()},7000);
+setInterval(()=>{if(currentUser?.role==='DRIVER'&&Date.now()>=driverScrollPauseUntil)pollDriverOpenOrders()},15000);
 setInterval(async()=>{if(!currentUser||document.hidden)return;try{if(currentUser.role==='ADMIN'&&$('[data-admin-online-count]')){const presence=await api('/api/admin/drivers'),drivers=presence.drivers||[],online=drivers.filter(x=>x.driverAvailability==='ONLINE').length,busy=drivers.filter(x=>x.driverAvailability==='BUSY').length;const a=$('[data-admin-online-count]'),b=$('[data-admin-busy-count]'),c=$('[data-admin-offline-count]');if(a)a.textContent=online;if(b)b.textContent=busy;if(c)c.textContent=Math.max(0,drivers.length-online-busy)}}catch(_){ }},15000);
 if(token)showApp();else setMode('login');
 
