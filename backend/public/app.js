@@ -230,8 +230,9 @@ function connectRealtime(){
   realtimeSocket.on('order:new',data=>{if(currentUser?.role==='DRIVER'&&currentUser?.driverAvailability==='ONLINE'){announceOrderStatus({...data,status:'OPEN',message:'Նոր պատվեր է հասանելի։'});pollDriverOpenOrders()}refresh()});
   realtimeSocket.on('notification:new',data=>{showLiveNotification(data);refresh();if(currentUser?.role==='ADMIN'&&['VEHICLE_PHOTO_REVIEW','PROFILE_PHOTO_REVIEW','PERIODIC_VEHICLE_REVIEW','DRIVER_DOCUMENTS_REVIEW','DRIVER_SELFIE_REVIEW'].includes(data?.type))refreshAdminPhotoReviewNotifications()});
   ['order:cancelled','order:accepted','order:fare-updated','order:completed','site-content:updated'].forEach(eventName=>realtimeSocket.on(eventName,refresh));
-  realtimeSocket.on('connect',()=>{if(currentUser?.role==='CUSTOMER'&&activeCustomerTrackingOrderId)realtimeSocket.emit('order:subscribe',activeCustomerTrackingOrderId)});
+  realtimeSocket.on('connect',()=>{if(currentUser?.role==='CUSTOMER'&&activeCustomerTrackingOrderId)realtimeSocket.emit('order:subscribe',activeCustomerTrackingOrderId);if(activeChatOrderId)realtimeSocket.emit('chat:subscribe',activeChatOrderId)});
   if(realtimeFallbackTimer){clearInterval(realtimeFallbackTimer);realtimeFallbackTimer=null;}
+ realtimeSocket.on('chat:message',appendOrderChatMessage);
  realtimeSocket.on('rating:updated',()=>{});
  realtimeSocket.on('connect_error',error=>console.warn('STAP live connection:',error.message));
 }
