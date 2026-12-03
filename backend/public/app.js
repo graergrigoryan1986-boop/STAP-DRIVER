@@ -229,12 +229,42 @@ function chatBodyMarkup(body){
  if(value.startsWith('STAP_AUDIO:')){
   const src=value.slice(11);
   if(/^data:audio\/(?:webm|mp4|ogg|mpeg|wav)(?:;codecs=[a-z0-9.,_-]+)?;base64,[A-Za-z0-9+/=]+$/i.test(src)&&src.length<7000000){
-   return '<div class="stap-chat-audio"><span>Ձայնային հաղորդագրություն</span><audio controls playsinline preload="metadata" controlslist="nodownload" src="'+esc(src)+'">Ձեր դիտարկիչը չի աջակցում ձայնային նվագարկմանը։</audio><small class="stap-audio-fallback">Եթե ձայնը չի հնչում, սեղմեք նվագարկման կոճակը ևս մեկ անգամ։</small></div>';
+   return '<div class="stap-chat-audio"><span>Ձայնային հաղորդագրություն</span><audio controls playsinline preload="auto" controlslist="nodownload" data-stap-audio-src="'+esc(src)+'">Ձեր դիտարկիչը չի աջակցում ձայնային նվագարկմանը։</audio><small class="stap-audio-fallback">Ձայնի նվագարկումը պատրաստվում է…</small></div>';
   }
   return '<p>Ձայնային հաղորդագրությունը հնարավոր չէ բացել։</p>';
  }
  return '<p>'+esc(value)+'</p>';
 }
+// Android WebView and some mobile browsers do not reliably play large audio data-URLs.
+// Convert chat recordings to local Blob URLs before handing them to the native audio player.
+function prepareStapChatAudio(root=document){
+ const nodes=[];
+ if(root.matches?.('audio[data-stap-audio-src]'))nodes.push(root);
+ root.querySelectorAll?.('audio[data-stap-audio-src]').forEach(node=>nodes.push(node));
+ for(const audio of nodes){
+  if(audio.dataset.stapAudioReady==='1')continue;
+  audio.dataset.stapAudioReady='1';
+  try{
+   const dataUrl=audio.getAttribute('data-stap-audio-src')||'';
+   const match=dataUrl.match(/^data:(audio\/[a-z0-9.+-]+)(?:;codecs=[a-z0-9.,_-]+)?;base64,([A-Za-z0-9+/=]+)$/i);
+   if(!match)throw new Error('Ձայնային ֆայլի ձևաչափը սխալ է։');
+   const binary=atob(match[2]),bytes=new Uint8Array(binary.length);
+   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+   const blob=new Blob([bytes],{type:match[1]});
+   if(blob.size<=44)throw new Error('Ձայնային ֆայլը դատարկ է։');
+   audio.src=URL.createObjectURL(blob);
+   audio.preload='auto';
+   audio.addEventListener('canplay',()=>{const note=audio.parentElement?.querySelector('.stap-audio-fallback');if(note)note.textContent='Պատրաստ է նվագարկման։';},{once:true});
+   audio.addEventListener('error',()=>{const note=audio.parentElement?.querySelector('.stap-audio-fallback');if(note)note.textContent='Ձայնը չբացվեց այս սարքում։ Խնդրում ենք կրկին ուղարկել ձայնայինը։';});
+   audio.load();
+  }catch(error){
+   const note=audio.parentElement?.querySelector('.stap-audio-fallback');
+   if(note)note.textContent=error.message||'Չհաջողվեց բացել ձայնայինը։';
+  }
+ }
+}
+const stapChatAudioObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)prepareStapChatAudio(node)})));
+if(document.body){prepareStapChatAudio(document.body);stapChatAudioObserver.observe(document.body,{childList:true,subtree:true});}
 function setupChatVoice(form){
  const button=form.querySelector('[data-chat-record]');if(!button||button.dataset.bound)return;button.dataset.bound='1';
  let ctx=null,stream=null,source=null,processor=null,chunks=[],recording=false,timer=null,started=Date.now();
