@@ -7087,3 +7087,9 @@ body.driver-user-mode .driver-bottom-dock,body.driver-portal-mode .driver-bottom
 .stap-global-chat-launcher{z-index:10060!important}
 .stap-global-chat-inbox{z-index:10061!important}
 .stap-chat-overlay{z-index:10062!important}
+
+/* Final floating chat launcher: fixed-size circle, movable to either screen edge. */
+.stap-global-chat-launcher{box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 48px!important;width:48px!important;height:48px!important;min-width:48px!important;max-width:48px!important;min-height:48px!important;max-height:48px!important;padding:0!important;gap:0!important;border-radius:50%!important;overflow:visible!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;transform:none!important}
+.stap-global-chat-launcher b{display:none!important}
+.stap-global-chat-launcher span{display:block!important;margin:0!important;font-size:22px!important;line-height:1!important}
+.stap-global-chat-launcher .stap-chat-unread-badge{position:absolute!important;top:-6px!important;right:-6px!important}
