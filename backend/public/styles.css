@@ -7182,3 +7182,13 @@ body.driver-user-mode .driver-bottom-dock,body.driver-portal-mode .driver-bottom
  .stap-chat-composer textarea{min-height:42px!important;font-size:14px!important;padding:11px!important}
  .stap-chat-participants{padding-bottom:8px!important}
 }
+
+/* Mobile WebView scroll smoothness: avoid expensive repaint effects while scrolling. */
+@media(max-width:900px){
+ .driver-order-card,.driver-pending-card,.customer-order-ticket,.stap-chat-window,.driver-active-order{
+  box-shadow:0 3px 10px rgba(0,0,0,.16)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background-attachment:scroll!important;transition:none!important;
+ }
+ .driver-open-orders-list{scroll-behavior:auto!important}
+}
