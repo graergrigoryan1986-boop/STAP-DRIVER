@@ -2037,14 +2037,14 @@ app.patch('/api/admin/users/:id/block', auth, only('ADMIN'), asyncRoute(async (r
 // Shared order conversation for customer, assigned driver and administrators.
 
 app.get('/api/orders/:id/chat',auth,asyncRoute(async(req,res)=>{
- const order=await prisma.order.findUnique({where:{id:req.params.id},select:{id:true,customerId:true,driverId:true}});
+ const order=await prisma.order.findUnique({where:{id:req.params.id},select:{id:true,customerId:true,driverId:true,status:true}});
  if(!order||!canAccessOrderChat(req.user,order))return res.status(403).json({error:'Այս պատվերի չաթը հասանելի չէ։'});
  const messages=await prisma.chatMessage.findMany({where:{orderId:order.id},orderBy:{createdAt:'asc'},take:300,include:{sender:{select:{id:true,name:true,role:true}}}});
  res.json({messages});
 }));
 app.post('/api/orders/:id/chat',auth,asyncRoute(async(req,res)=>{
  const input=z.object({message:z.string().trim().min(1).max(2000)}).parse(req.body);
- const order=await prisma.order.findUnique({where:{id:req.params.id},select:{id:true,customerId:true,driverId:true}});
+ const order=await prisma.order.findUnique({where:{id:req.params.id},select:{id:true,customerId:true,driverId:true,status:true}});
  if(!order||!canAccessOrderChat(req.user,order))return res.status(403).json({error:'Այս պատվերի չաթում հաղորդագրություն ուղարկելու իրավունք չունեք։'});
  const message=await prisma.chatMessage.create({data:{orderId:order.id,senderId:req.user.id,senderRole:req.user.role,body:input.message},include:{sender:{select:{id:true,name:true,role:true}}}});
  io.to('chat:'+order.id).emit('chat:message',message);
