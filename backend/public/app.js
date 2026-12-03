@@ -870,12 +870,18 @@ function bindCameraCaptureForm(form,fieldNames){
   const name=tile.dataset.cameraField,video=tile.querySelector('video'),preview=tile.querySelector('img'),status=tile.querySelector('.camera-capture-status');
   const start=tile.querySelector('[data-camera-start]'),take=tile.querySelector('[data-camera-take]'),retake=tile.querySelector('[data-camera-retake]');
   const selfie=name==='selfie';
-  if(form.id==='driverPeriodicVerificationForm'){start.textContent='＋';start.setAttribute('aria-label',names[name]+' լուսանկարել');}
   if(sequential){
-   tile.querySelector(':scope > strong')?.setAttribute('hidden','');
+   tile.querySelector(':scope > strong')?.removeAttribute('hidden');
    let guide=tile.querySelector('.camera-example-guide');
-   if(!guide){guide=document.createElement('div');guide.className='camera-example-guide';guide.innerHTML=guideMarkup(name);tile.insertBefore(guide,status);}
-   start.textContent='＋';start.setAttribute('aria-label','Լուսանկարել');take.textContent='ՆԿԱՐԵԼ';retake.textContent='ԿՐԿԻՆ ՆԿԱՐԵԼ';
+   if(!guide){guide=document.createElement('div');guide.className='camera-example-guide';guide.innerHTML=guideMarkup(name);}
+   let frame=tile.querySelector('.camera-capture-frame');
+   if(!frame){
+    frame=document.createElement('div');frame.className='camera-capture-frame';
+    tile.insertBefore(frame,status);
+    frame.append(guide,video,preview,start);
+   }
+   start.textContent='+';start.classList.add('camera-capture-plus');start.setAttribute('aria-label',names[name]+' լուսանկարել');
+   take.textContent='ՆԿԱՐԵԼ';take.classList.add('camera-capture-primary');retake.textContent='ԿՐԿԻՆ ՆԿԱՐԵԼ';
   }
   start.addEventListener('click',async()=>{
    stopCamera();
