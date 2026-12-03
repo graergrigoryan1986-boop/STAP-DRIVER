@@ -237,38 +237,11 @@ function chatBodyMarkup(body){
 }
 function setupChatVoice(form){
  const button=form.querySelector('[data-chat-record]');if(!button||button.dataset.bound)return;button.dataset.bound='1';
- let timer=null,startedAt=0;
- const status=form.querySelector('[data-chat-record-status]');
- const setStatus=value=>{if(status)status.textContent=value;};
- const stopTimer=()=>{if(timer){clearInterval(timer);timer=null;}};
- button.addEventListener('click',async()=>{
-  if(form._stapRecorder&&form._stapRecorder.state==='recording'){button.disabled=true;setStatus('Պահպանվում է ձայնագրությունը…');form._stapRecorder.stop();return;}
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){message('#appMessage','Այս սարքի դիտարկիչը չի աջակցում ձայնային ձայնագրությանը։',true);return;}
-  try{
-   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-   const candidates=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'];
-   const mime=candidates.find(type=>window.MediaRecorder.isTypeSupported?.(type))||'';
-   const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-   const chunks=[];form._stapRecorder=recorder;form.dataset.voicePayload='';form.dataset.voiceReady='';
-   recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data);};
-   recorder.onerror=()=>{stream.getTracks().forEach(track=>track.stop());stopTimer();button.classList.remove('recording');button.textContent='🎙';button.disabled=false;setStatus('Ձայնագրության սխալ․ փորձեք կրկին։');};
-   recorder.onstop=()=>{
-    stream.getTracks().forEach(track=>track.stop());stopTimer();button.classList.remove('recording');button.textContent='🎙';button.disabled=false;
-    const actualType=recorder.mimeType||chunks.find(chunk=>chunk.type)?.type||'audio/webm';
-    const blob=new Blob(chunks,{type:actualType});
-    if(!blob.size){setStatus('Ձայն չի գրանցվել։ Փորձեք կրկին։');return;}
-    if(blob.size>4*1024*1024){message('#appMessage','Ձայնային հաղորդագրությունը չափազանց մեծ է։ Ձայնագրեք մինչև 2 րոպե։',true);setStatus('Ֆայլը չափազանց մեծ է։');return;}
-    const reader=new FileReader();
-    reader.onload=()=>{form.dataset.voicePayload='STAP_AUDIO:'+String(reader.result||'');form.dataset.voiceReady='1';setStatus('✓ Ձայնայինը պատրաստ է ուղարկելու');button.setAttribute('aria-label','Ձայնագրել կրկին');};
-    reader.onerror=()=>{setStatus('Ձայնային ֆայլը պատրաստել չհաջողվեց։');message('#appMessage','Ձայնային ֆայլը պատրաստել չհաջողվեց։',true);};
-    reader.readAsDataURL(blob);
-   };
-   recorder.start(250);startedAt=Date.now();button.textContent='■';button.classList.add('recording');button.disabled=false;button.setAttribute('aria-label','Ավարտել ձայնագրությունը');
-   setStatus('● ՁԱՅՆԱԳՐՎՈՒՄ Է · 00:00 · Սեղմեք ■ ավարտելու համար');
-   timer=setInterval(()=>{if(recorder.state!=='recording'){stopTimer();return;}const seconds=Math.floor((Date.now()-startedAt)/1000);const time=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');setStatus('● ՁԱՅՆԱԳՐՎՈՒՄ Է · '+time+' · Սեղմեք ■ ավարտելու համար');},500);
-   setTimeout(()=>{if(recorder.state==='recording'){setStatus('Լրացավ 2 րոպեն․ պահպանվում է ձայնագրությունը…');recorder.stop();}},120000);
-  }catch(error){stopTimer();button.classList.remove('recording');button.disabled=false;setStatus('Միկրոֆոնի հասանելիությունը միացված չէ։');message('#appMessage','Միկրոֆոնի հասանելիությունը մերժված է կամ անհասանելի։ Թույլատրեք միկրոֆոնը հավելվածի կարգավորումներում։',true);}
- });
+ let ctx=null,stream=null,source=null,processor=null,chunks=[],recording=false,timer=null,started=Date.now();
+ const status=form.querySelector('[data-chat-record-status]'),say=t=>{if(status)status.textContent=t;};
+ const cleanup=()=>{if(timer)clearInterval(timer);timer=null;try{processor?.disconnect();source?.disconnect();}catch(_){}stream?.getTracks().forEach(t=>t.stop());if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});ctx=stream=source=processor=null;};
+ const finish=()=>{if(!recording)return;recording=false;button.disabled=true;say('Պահպանվում է ձայնագրությունը…');const rate=form._sampleRate||48000;cleanup();const n=chunks.reduce((v,b)=>v+b.length,0),samples=new Float32Array(n);let off=0;chunks.forEach(b=>{samples.set(b,off);off+=b.length});chunks=[];const target=16000,ratio=rate/target,count=Math.floor(n/ratio),ab=new ArrayBuffer(44+count*2),dv=new DataView(ab),write=(p,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(p+i,t.charCodeAt(i))};write(0,'RIFF');dv.setUint32(4,36+count*2,true);write(8,'WAVE');write(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,target,true);dv.setUint32(28,target*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);write(36,'data');dv.setUint32(40,count*2,true);for(let i=0;i<count;i++){const v=Math.max(-1,Math.min(1,samples[Math.floor(i*ratio)]||0));dv.setInt16(44+i*2,v<0?v*32768:v*32767,true)}const blob=new Blob([ab],{type:'audio/wav'});if(blob.size<=44||blob.size>4*1024*1024){button.disabled=false;say(blob.size<=44?'Ձայն չի գրանցվել։ Կրկին փորձեք։':'Ձայնագրությունը երկար է․ սահմանը 2 րոպե է։');return}const reader=new FileReader();reader.onload=()=>{form.dataset.voicePayload='STAP_AUDIO:'+reader.result;form.dataset.voiceReady='1';button.disabled=false;button.textContent='🎙';button.classList.remove('recording');say('✓ Ձայնայինը պատրաստ է ուղարկելու')};reader.onerror=()=>{button.disabled=false;say('Չհաջողվեց պատրաստել ձայնային ֆայլը։')};reader.readAsDataURL(blob)};
+ button.addEventListener('click',async()=>{if(recording){finish();return}try{if(!navigator.mediaDevices?.getUserMedia||!window.AudioContext)throw new Error('Այս սարքը չի աջակցում ձայնագրմանը։');stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});ctx=new AudioContext();await ctx.resume();form._sampleRate=ctx.sampleRate;source=ctx.createMediaStreamSource(stream);processor=ctx.createScriptProcessor(4096,1,1);chunks=[];processor.onaudioprocess=e=>{if(recording)chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))};source.connect(processor);processor.connect(ctx.destination);recording=true;started=Date.now();button.textContent='■';button.classList.add('recording');say('● ՁԱՅՆԱԳՐՎՈՒՄ Է · 00:00 · Սեղմեք ■ ավարտելու համար');timer=setInterval(()=>{const sec=Math.floor((Date.now()-started)/1000);say('● ՁԱՅՆԱԳՐՎՈՒՄ Է · '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')+' · Սեղմեք ■ ավարտելու համար')},500);setTimeout(()=>{if(recording)finish()},120000)}catch(e){cleanup();button.disabled=false;button.textContent='🎙';button.classList.remove('recording');say('Միկրոֆոնի հասանելիությունը միացված չէ։');message('#appMessage',e.message||'Թույլատրեք միկրոֆոնը։',true)}})
 }
 function chatMessageMarkup(item){
  const own=String(item.senderId||'')===String(currentUser?.id||'');
