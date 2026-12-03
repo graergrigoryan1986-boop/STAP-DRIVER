@@ -6947,3 +6947,7 @@ body.photo-verification-open{overflow:auto!important;height:auto!important;overs
 #dashboard.admin-light>.admin-overview{display:none!important}
 #dashboard.admin-light>.admin-drivers-panel[ id ]{box-sizing:border-box}
 #dashboard.admin-light>.admin-main-nav{margin-bottom:0}
+
+
+/* STAP ADMIN: show only the header and section navigation until an icon is selected */
+#dashboard.admin-light:not(.admin-section-open)>:not(.admin-dashboard-header):not(.admin-main-nav){display:none!important}
