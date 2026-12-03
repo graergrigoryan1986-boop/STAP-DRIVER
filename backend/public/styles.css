@@ -7232,54 +7232,46 @@ body.driver-user-mode .driver-bottom-dock,body.driver-portal-mode .driver-bottom
 @media(max-width:520px){.stap-chat-audio{width:min(72vw,300px)!important;min-width:190px!important}}
 
 
-/* One-tap 2x2 camera grid for periodic vehicle photo verification. */
+/* Xiaomi 13T Pro: simple one-photo-at-a-time vehicle verification. */
 .driver-periodic-verification .camera-capture-grid{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
- width:100%;margin:10px 0!important;overflow:visible!important
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;
+ width:100%!important;margin:8px 0!important;overflow:visible!important
 }
-.driver-periodic-verification .camera-capture-tile{
- display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:space-between!important;
- min-width:0!important;min-height:146px!important;padding:8px!important;gap:7px!important;
- border:1px solid rgba(218,184,112,.58)!important;border-radius:13px!important;
- background:linear-gradient(150deg,#20252b,#101419)!important;box-shadow:0 4px 12px rgba(0,0,0,.22)!important
+.driver-periodic-verification .camera-capture-tile,
+.driver-periodic-verification .camera-capture-tile.camera-sequence-active{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;
+ padding:10px!important;gap:8px!important;border:1px solid rgba(218,184,112,.58)!important;
+ border-radius:12px!important;background:linear-gradient(150deg,#20252b,#101419)!important;
+ box-shadow:0 4px 12px rgba(0,0,0,.2)!important
 }
-.driver-periodic-verification .camera-capture-tile>strong{
- display:block!important;margin:0!important;color:#f0d18e!important;font-size:11px!important;text-align:center!important
-}
-.driver-periodic-verification .camera-capture-tile .camera-capture-status{
- min-height:14px!important;margin:0!important;color:#c5cbd1!important;font-size:9px!important;text-align:center!important
-}
-.driver-periodic-verification .camera-capture-tile .camera-capture-actions{
- display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;margin-top:auto!important
-}
+.driver-periodic-verification .camera-capture-tile>strong{display:block!important;margin:0!important;color:#f0d18e!important;font-size:12px!important;text-align:center!important}
+.driver-periodic-verification .camera-capture-tile .camera-example-guide{display:none!important}
+.driver-periodic-verification .camera-capture-tile .camera-capture-status{min-height:16px!important;margin:0!important;color:#c5cbd1!important;font-size:10px!important;text-align:center!important}
+.driver-periodic-verification .camera-capture-tile .camera-capture-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin-top:4px!important}
 .driver-periodic-verification .camera-capture-tile [data-camera-start]{
- display:grid!important;place-items:center!important;width:100%!important;min-height:54px!important;
- border:1px dashed #d7b46d!important;border-radius:10px!important;background:rgba(214,177,96,.11)!important;
- color:#f4d994!important;font-size:34px!important;font-weight:500!important;line-height:1!important
+ display:grid!important;place-items:center!important;width:100%!important;min-height:58px!important;
+ border:1px solid #d7b46d!important;border-radius:10px!important;background:rgba(214,177,96,.11)!important;
+ color:#f4d994!important;font-size:32px!important;font-weight:500!important;line-height:1!important
 }
 .driver-periodic-verification .camera-capture-tile [data-camera-take],
-.driver-periodic-verification .camera-capture-tile [data-camera-retake]{
- flex:1;min-width:0!important;min-height:38px!important;padding:7px 4px!important;font-size:10px!important
+.driver-periodic-verification .camera-capture-tile [data-camera-retake],
+.driver-periodic-verification .camera-capture-tile [data-camera-next]{
+ width:100%!important;min-width:0!important;min-height:42px!important;padding:9px 10px!important;font-size:11px!important
 }
 .driver-periodic-verification .camera-capture-tile .camera-capture-video,
 .driver-periodic-verification .camera-capture-tile .camera-capture-preview{
- display:block;width:100%!important;max-width:100%!important;height:92px!important;object-fit:cover!important;
- border-radius:8px!important;background:#090b0d!important
+ display:block;width:100%!important;max-width:100%!important;height:auto!important;max-height:27vh!important;
+ min-height:120px!important;object-fit:cover!important;border-radius:8px!important;background:#090b0d!important
 }
 .driver-periodic-verification .camera-capture-tile .camera-capture-video[hidden],
 .driver-periodic-verification .camera-capture-tile .camera-capture-preview[hidden]{display:none!important}
-.driver-periodic-verification .camera-capture-tile.camera-photo-captured{
- border-color:#4d9b70!important;background:linear-gradient(150deg,#17251e,#101419)!important
-}
+.driver-periodic-verification .camera-capture-tile.camera-photo-captured{border-color:#4d9b70!important;background:linear-gradient(150deg,#17251e,#101419)!important}
 .driver-periodic-verification .camera-capture-tile.camera-photo-captured .camera-capture-status{color:#8fe0a8!important;font-weight:800}
+.driver-periodic-verification .camera-sequence-progress{position:static!important;margin:8px 0!important;padding:9px 10px!important;font-size:12px!important}
+.driver-periodic-verification .camera-sequence-progress .camera-sequence-previous{min-height:34px!important;margin-top:6px!important}
 .driver-periodic-verification>form>button[type="submit"]{
- width:100%!important;min-height:48px!important;margin-top:8px!important;
+ width:100%!important;min-height:44px!important;margin-top:8px!important;
  background:linear-gradient(135deg,#f0d99f,#bd9145)!important;color:#18140c!important;
- border:1px solid #f4dfaa!important;font-size:13px!important;font-weight:950!important
-}
-@media(max-width:380px){
- .driver-periodic-verification .camera-capture-grid{gap:7px!important}
- .driver-periodic-verification .camera-capture-tile{min-height:132px!important;padding:6px!important}
- .driver-periodic-verification .camera-capture-tile .camera-capture-video,
- .driver-periodic-verification .camera-capture-tile .camera-capture-preview{height:78px!important}
+ border:1px solid #f4dfaa!important;font-size:12px!important;font-weight:900!important
 }
