@@ -124,7 +124,7 @@ async function emitNetworkOrderToEligibleDrivers(event) {
 }
 const publicUser = user => ({
   id: user.id, name: user.name, email: user.email, phone: user.phone,
-  role: user.role, isBlocked: user.isBlocked, isVerified: user.isVerified, driverAvailability: user.driverAvailability || 'OFFLINE', driverServiceCapabilities: user.driverServiceCapabilities || [],
+  role: user.role, isBlocked: user.isBlocked, isVerified: user.isVerified, staffTitle:user.role==='STAFF'?user.staffTitle:null, staffPermissions:user.role==='STAFF'?(user.staffPermissions||[]):[], driverAvailability: user.driverAvailability || 'OFFLINE', driverServiceCapabilities: user.driverServiceCapabilities || [],
   balanceAmd: user.balanceAmd, driverNegativeBalanceLimitAmd: user.driverNegativeBalanceLimitAmd ?? 0, rating: user.rating, driverLicense: user.driverLicense,
   driverFirstNameLatin: user.driverFirstNameLatin, driverLastNameLatin: user.driverLastNameLatin,
   driverPatronymicLatin: user.driverPatronymicLatin, driverLicenseSeries: user.driverLicenseSeries,
@@ -210,6 +210,15 @@ const only = (...roles) => (req, res, next) => {
   if (!roles.includes(req.user?.role)) return res.status(403).json({ error: 'Գործողությունն արգելված է' });
   next();
 };
+const STAFF_PERMISSION_CODES = ['orders.read','orders.create','orders.manage','drivers.read','drivers.manage','customers.read','customers.manage','finance.read','finance.manage','ratings.read','ratings.manage','content.manage','users.manage','reports.read'];
+const permit = permission => (req,res,next) => {
+  if(req.user?.role==='ADMIN') return next();
+  if(req.user?.role!=='STAFF' || !(req.user.staffPermissions||[]).includes(permission)) return res.status(403).json({error:'Այս գործողության համար բավարար լիազորություն չունեք։'});
+  if(req.method!=='GET' && req.method!=='HEAD') res.on('finish',()=>{
+    if(res.statusCode<400) prisma.staffAuditLog.create({data:{actorId:req.user.id,action:'STAFF_API_ACTION',details:{method:req.method,path:req.originalUrl,status:res.statusCode}}}).catch(error=>console.error('[STAFF AUDIT]',error.message));
+  });
+  next();
+};
 const verifiedDriver = (req, res, next) => {
   if (req.user?.role !== 'DRIVER' || !req.user.isVerified) return res.status(403).json({ error: 'Վարորդի հաշիվը դեռ հաստատված չէ ադմինի կողմից' });
   next();
@@ -222,6 +231,25 @@ app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'STAP DRIVER
 app.get('/api/health/ready',asyncRoute(async(_req,res)=>{
  await prisma.$queryRaw`SELECT 1`;
  res.json({ok:true,service:'STAP DRIVER API',database:'connected'});
+}));
+
+// Staff onboarding: invitation codes are single-use, stored only as SHA-256 hashes and expire after seven days.
+app.post('/api/staff/activate',asyncRoute(async(req,res)=>{
+ const input=z.object({code:z.string().trim().min(20).max(64),password:z.string().min(10).max(128)}).parse(req.body);
+ const tokenHash=createHash('sha256').update(input.code.toUpperCase()).digest('hex');
+ const passwordHash=await bcrypt.hash(input.password,12),now=new Date();
+ const user=await prisma.$transaction(async tx=>{
+  const invite=await tx.staffInvite.findUnique({where:{tokenHash}});
+  if(!invite||invite.usedAt||invite.revokedAt||invite.expiresAt<=now)throw Object.assign(new Error('Ակտիվացման կոդը սխալ է, ժամկետանց է կամ արդեն օգտագործված։'),{status:400});
+  const changed=await tx.staffInvite.updateMany({where:{id:invite.id,usedAt:null,revokedAt:null,expiresAt:{gt:now}},data:{usedAt:now}});
+  if(changed.count!==1)throw Object.assign(new Error('Ակտիվացման կոդն արդեն օգտագործվել է։'),{status:409});
+  const staff=await tx.user.findUnique({where:{id:invite.userId}});
+  if(!staff||staff.role!=='STAFF'||staff.staffActivatedAt)throw Object.assign(new Error('Աշխատակցի հրավերն այլևս ակտիվ չէ։'),{status:409});
+  const activated=await tx.user.update({where:{id:staff.id},data:{passwordHash,isBlocked:false,staffActivatedAt:now}});
+  await tx.staffAuditLog.create({data:{actorId:staff.id,targetUserId:staff.id,action:'STAFF_ACTIVATED',details:{activatedAt:now.toISOString()}}});
+  return activated;
+ });
+ res.status(200).json({token:signToken(user),user:publicUser(user),message:'Աշխատակցի հաշիվը ակտիվացվեց։'});
 }));
 
 app.post('/api/auth/register', asyncRoute(async (req, res) => {
@@ -283,8 +311,66 @@ app.post('/api/auth/login', asyncRoute(async (req, res) => {
   res.json({ token: signToken(user), user: publicUser(user) });
 }));
 
+// Root administrator only: staff accounts can never create, promote or manage other staff.
+app.get('/api/admin/staff',auth,only('ADMIN'),asyncRoute(async(_req,res)=>{
+ const staff=await prisma.user.findMany({where:{role:'STAFF'},select:{id:true,name:true,email:true,phone:true,staffTitle:true,staffPermissions:true,staffActivatedAt:true,isBlocked:true,createdAt:true},orderBy:{createdAt:'desc'}});
+ const invites=await prisma.staffInvite.findMany({where:{userId:{in:staff.map(x=>x.id)},usedAt:null,revokedAt:null,expiresAt:{gt:new Date()}},select:{userId:true,expiresAt:true},orderBy:{createdAt:'desc'}});
+ const inviteMap=new Map();for(const invite of invites)if(!inviteMap.has(invite.userId))inviteMap.set(invite.userId,invite.expiresAt);
+ res.json({staff:staff.map(x=>({...x,inviteExpiresAt:inviteMap.get(x.id)||null}))});
+}));
+app.post('/api/admin/staff',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+ const input=z.object({name:z.string().trim().min(2).max(100),email:z.email().transform(v=>v.toLowerCase()),phone:z.string().trim().min(7).max(30),title:z.enum(['MANAGER','OPERATOR','MARKETING','PARTNER','EMPLOYEE']),permissions:z.array(z.enum(STAFF_PERMISSION_CODES)).max(STAFF_PERMISSION_CODES.length)}).parse(req.body);
+ if(await prisma.user.findUnique({where:{email:input.email}}))return res.status(409).json({error:'Այս էլ․ փոստով հաշիվ արդեն գոյություն ունի։'});
+ const code=randomBytes(12).toString('hex').toUpperCase(),expiresAt=new Date(Date.now()+7*24*60*60*1000);
+ const staff=await prisma.$transaction(async tx=>{
+  const user=await tx.user.create({data:{name:input.name,email:input.email,phone:input.phone,role:'STAFF',staffTitle:input.title,staffPermissions:[...new Set(input.permissions)],passwordHash:await bcrypt.hash(randomBytes(32).toString('hex'),12),isBlocked:true}});
+  await tx.staffInvite.create({data:{userId:user.id,tokenHash:createHash('sha256').update(code).digest('hex'),createdBy:req.user.id,expiresAt}});
+  await tx.staffAuditLog.create({data:{actorId:req.user.id,targetUserId:user.id,action:'STAFF_CREATED',details:{title:input.title,permissions:[...new Set(input.permissions)],expiresAt:expiresAt.toISOString()}}});
+  return user;
+ });
+ res.status(201).json({staff:{id:staff.id,name:staff.name,email:staff.email,phone:staff.phone,title:staff.staffTitle,permissions:staff.staffPermissions},activationCode:code,expiresAt,message:'Աշխատակիցը ստեղծվեց։ Ակտիվացման կոդը ցուցադրվում է միայն մեկ անգամ։'});
+}));
+app.patch('/api/admin/staff/:id',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+ const input=z.object({title:z.enum(['MANAGER','OPERATOR','MARKETING','PARTNER','EMPLOYEE']).optional(),permissions:z.array(z.enum(STAFF_PERMISSION_CODES)).max(STAFF_PERMISSION_CODES.length).optional(),blocked:z.boolean().optional()}).refine(v=>Object.keys(v).length>0).parse(req.body);
+ const target=await prisma.user.findFirst({where:{id:req.params.id,role:'STAFF'}});
+ if(!target)return res.status(404).json({error:'Աշխատակիցը չի գտնվել։'});
+ const data={...(input.title?{staffTitle:input.title}:{}),...(input.permissions?{staffPermissions:[...new Set(input.permissions)]}:{}),...(input.blocked!==undefined?{isBlocked:input.blocked}:{})};
+ const updated=await prisma.$transaction(async tx=>{
+  const user=await tx.user.update({where:{id:target.id},data});
+  if(input.blocked===true)await tx.staffInvite.updateMany({where:{userId:target.id,usedAt:null,revokedAt:null},data:{revokedAt:new Date()}});
+  await tx.staffAuditLog.create({data:{actorId:req.user.id,targetUserId:target.id,action:'STAFF_UPDATED',details:{...input}}});
+  return user;
+ });
+ res.json({staff:{id:updated.id,name:updated.name,email:updated.email,title:updated.staffTitle,permissions:updated.staffPermissions,isBlocked:updated.isBlocked},message:'Աշխատակցի տվյալներն ու լիազորությունները պահպանվեցին։'});
+}));
+app.post('/api/admin/staff/:id/reissue-code',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+ const target=await prisma.user.findFirst({where:{id:req.params.id,role:'STAFF',staffActivatedAt:null}});
+ if(!target)return res.status(404).json({error:'Չակտիվացված աշխատակիցը չի գտնվել։'});
+ const code=randomBytes(12).toString('hex').toUpperCase(),expiresAt=new Date(Date.now()+7*24*60*60*1000);
+ await prisma.$transaction(async tx=>{
+  await tx.staffInvite.updateMany({where:{userId:target.id,usedAt:null,revokedAt:null},data:{revokedAt:new Date()}});
+  await tx.staffInvite.create({data:{userId:target.id,tokenHash:createHash('sha256').update(code).digest('hex'),createdBy:req.user.id,expiresAt}});
+  await tx.staffAuditLog.create({data:{actorId:req.user.id,targetUserId:target.id,action:'STAFF_INVITE_REISSUED',details:{expiresAt:expiresAt.toISOString()}}});
+ });
+ res.json({activationCode:code,expiresAt,message:'Նոր ակտիվացման կոդը ստեղծվեց։ Նախորդ կոդերն անվավեր են։'});
+}));
+app.delete('/api/admin/staff/:id',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+ const target=await prisma.user.findFirst({where:{id:req.params.id,role:'STAFF'}});
+ if(!target)return res.status(404).json({error:'Աշխատակիցը չի գտնվել։'});
+ await prisma.$transaction(async tx=>{
+  await tx.user.update({where:{id:target.id},data:{isBlocked:true,staffPermissions:[]}});
+  await tx.staffInvite.updateMany({where:{userId:target.id,usedAt:null,revokedAt:null},data:{revokedAt:new Date()}});
+  await tx.staffAuditLog.create({data:{actorId:req.user.id,targetUserId:target.id,action:'STAFF_ACCESS_REVOKED',details:{email:target.email}}});
+ });
+ res.json({success:true,message:'Աշխատակցի հասանելիությունը չեղարկվեց։ Գործողությունների պատմությունը պահպանվեց։'});
+}));
+app.get('/api/admin/staff/:id/audit',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+ const logs=await prisma.staffAuditLog.findMany({where:{OR:[{actorId:req.params.id},{targetUserId:req.params.id}]},orderBy:{createdAt:'desc'},take:200});
+ res.json({logs});
+}));
+
 app.get('/api/site-content',asyncRoute(async(_req,res)=>{const r=await prisma.siteContent.findUnique({where:{id:'main'}});res.json({content:r?.content||{}})}));
-app.put('/api/admin/site-content',auth,only('ADMIN'),asyncRoute(async(req,res)=>{const input=z.object({content:z.record(z.string(),z.string())}).parse(req.body);const existing=await prisma.siteContent.findUnique({where:{id:'main'}});const content={...(existing?.content&&typeof existing.content==='object'?existing.content:{}),...Object.fromEntries(Object.entries(input.content).map(([k,v])=>[k,v.slice(0,12000)]))};const r=await prisma.siteContent.upsert({where:{id:'main'},create:{id:'main',content},update:{content}});io.emit('site-content:updated',{updatedAt:r.updatedAt});res.json({success:true,content:r.content,updatedAt:r.updatedAt,message:'Կայքի բովանդակությունը պահպանվեց և հրապարակվեց։'})}));
+app.put('/api/admin/site-content',auth,permit('content.manage'),asyncRoute(async(req,res)=>{const input=z.object({content:z.record(z.string(),z.string())}).parse(req.body);const existing=await prisma.siteContent.findUnique({where:{id:'main'}});const content={...(existing?.content&&typeof existing.content==='object'?existing.content:{}),...Object.fromEntries(Object.entries(input.content).map(([k,v])=>[k,v.slice(0,12000)]))};const r=await prisma.siteContent.upsert({where:{id:'main'},create:{id:'main',content},update:{content}});io.emit('site-content:updated',{updatedAt:r.updatedAt});res.json({success:true,content:r.content,updatedAt:r.updatedAt,message:'Կայքի բովանդակությունը պահպանվեց և հրապարակվեց։'})}));
 app.get('/api/tariffs',asyncRoute(async(_req,res)=>{
  const row=await prisma.siteContent.findUnique({where:{id:'main'}});
  const content={...(row?.content&&typeof row.content==='object'?row.content:{})};
@@ -299,7 +385,7 @@ app.get('/api/tariffs',asyncRoute(async(_req,res)=>{
  }
  res.json({tariffs});
 }));
- app.put('/api/admin/tariffs',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+ app.put('/api/admin/tariffs',auth,permit('content.manage'),asyncRoute(async(req,res)=>{
  const input=z.object({tariffs:z.array(z.object({id:z.string().trim().min(1).max(80),title:z.string().trim().min(2).max(120),description:z.string().trim().max(2000),requirements:z.string().trim().max(2000).optional().default(''),extraInfo:z.string().trim().max(1500).optional().default(''),dispatchMode:z.enum(['NETWORK','CATEGORY','CAPABILITY']).optional().default('NETWORK'),requiredLicenseCategory:z.string().trim().max(5).optional().default(''),requiredCapability:z.union([z.enum(['ACCESSIBILITY_ASSIST','WHEELCHAIR_ASSIST','ELDERLY_ASSIST','CHILD_ASSIST','LUGGAGE_ASSIST']),z.literal('')]).optional().default(''),priceAmd:z.number().int().min(0).max(100000000),image:z.string().max(5_000_000).optional().default(''),active:z.boolean().default(true)}).refine(item=>item.dispatchMode!=='CATEGORY'||Boolean(item.requiredLicenseCategory),{message:'Ընտրեք պարտադիր վարորդական կարգը։'}).refine(item=>item.dispatchMode!=='CAPABILITY'||Boolean(item.requiredCapability),{message:'Ընտրեք վարորդի պարտադիր հմտությունը։'})).max(100)}).parse(req.body);
  const row=await prisma.siteContent.findUnique({where:{id:'main'}});
  const content={...(row?.content&&typeof row.content==='object'?row.content:{}),tariffs:input.tariffs};
@@ -307,8 +393,8 @@ app.get('/api/tariffs',asyncRoute(async(_req,res)=>{
  io.emit('site-content:updated',{kind:'tariffs',updatedAt:new Date()});
  res.json({success:true,tariffs:input.tariffs,message:'Սակագների ցանկը պահպանվեց։'});
 }));
-app.get('/api/admin/wallet-settings',auth,only('ADMIN'),asyncRoute(async(_req,res)=>{const row=await prisma.siteContent.findUnique({where:{id:'main'}});const raw=row?.content?.minDriverBalanceAmd;const minimumBalanceAmd=Number.isInteger(Number(raw))&&Number(raw)>=0?Number(raw):0;res.json({minimumBalanceAmd});}));
-app.put('/api/admin/wallet-settings',auth,only('ADMIN'),asyncRoute(async(req,res)=>{const {minimumBalanceAmd}=z.object({minimumBalanceAmd:z.number().int().min(0).max(100000000)}).parse(req.body);const row=await prisma.siteContent.findUnique({where:{id:'main'}});const content={...(row?.content&&typeof row.content==='object'?row.content:{}),minDriverBalanceAmd:String(minimumBalanceAmd)};await prisma.siteContent.upsert({where:{id:'main'},create:{id:'main',content},update:{content}});res.json({success:true,minimumBalanceAmd,message:'Վարորդի նվազագույն հաշվեկշռի սահմանաչափը պահպանվեց։'});}));
+app.get('/api/admin/wallet-settings',auth,permit('finance.manage'),asyncRoute(async(_req,res)=>{const row=await prisma.siteContent.findUnique({where:{id:'main'}});const raw=row?.content?.minDriverBalanceAmd;const minimumBalanceAmd=Number.isInteger(Number(raw))&&Number(raw)>=0?Number(raw):0;res.json({minimumBalanceAmd});}));
+app.put('/api/admin/wallet-settings',auth,permit('finance.manage'),asyncRoute(async(req,res)=>{const {minimumBalanceAmd}=z.object({minimumBalanceAmd:z.number().int().min(0).max(100000000)}).parse(req.body);const row=await prisma.siteContent.findUnique({where:{id:'main'}});const content={...(row?.content&&typeof row.content==='object'?row.content:{}),minDriverBalanceAmd:String(minimumBalanceAmd)};await prisma.siteContent.upsert({where:{id:'main'},create:{id:'main',content},update:{content}});res.json({success:true,minimumBalanceAmd,message:'Վարորդի նվազագույն հաշվեկշռի սահմանաչափը պահպանվեց։'});}));
 
 app.get('/api/me', auth, (req, res) => res.json({ user: { ...publicUser(req.user), dateOfBirth: req.user.dateOfBirth } }));
 
@@ -732,7 +818,7 @@ app.post('/api/orders/guest',rateLimit({windowMs:15*60*1000,limit:12,standardHea
   message:'Պատվերն ուղարկվեց վարորդներին և ադմինին։ Նույն հեռախոսահամարով բոլոր պատվերներն ու գնահատականները պահպանվում են մեկ հաճախորդային պատմության մեջ։'});
 }));
 
-app.get('/api/admin/orders', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
+app.get('/api/admin/orders', auth, permit('orders.read'), asyncRoute(async (req,res)=>{
   const orders=await prisma.order.findMany({where:{isTest:true},orderBy:{createdAt:'desc'},include:{
     customer:{select:{id:true,name:true,phone:true,rating:true}},
     driver:{select:{id:true,name:true,phone:true,isVerified:true}}
@@ -740,7 +826,7 @@ app.get('/api/admin/orders', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
   res.json({orders:await withCustomerOrderNumbers(orders.map(order=>({...order,vehicleInspectionReport:order.vehicleInspectionReport?{hasReport:true,hasDamage:Boolean(order.vehicleInspectionReport.hasDamage),recordedAt:order.vehicleInspectionReport.recordedAt}:null,vehicleReturnInspection:undefined})))});
 }));
 
-app.get('/api/admin/customers',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.get('/api/admin/customers',auth,permit('customers.read'),asyncRoute(async(req,res)=>{
  const users=await prisma.user.findMany({where:{role:'CUSTOMER'},orderBy:{createdAt:'desc'},select:{id:true,name:true,email:true,phone:true,rating:true,isBlocked:true,createdAt:true}});
  const orders=await ensureOrderCodes(await prisma.order.findMany({orderBy:{createdAt:'desc'},include:{customer:{select:{id:true,name:true,email:true,phone:true,rating:true}},driver:{select:{id:true,name:true,phone:true,rating:true}},ratings:{orderBy:{createdAt:'desc'},include:{fromUser:{select:{id:true,name:true,phone:true,role:true}},toUser:{select:{id:true,name:true,phone:true,role:true}}}}}}));
  const groups=new Map(),accountGroups=new Map(),keyFor=value=>normalizePhone(value)||null;
@@ -751,7 +837,7 @@ app.get('/api/admin/customers',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
  const result=[...new Set(groups.values())].map(group=>{group.orders.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));const ratings=group.orders.flatMap(order=>order.ratings||[]),customerRatings=ratings.filter(r=>r.toUser?.role==='CUSTOMER'),ratingAverage=customerRatings.length?customerRatings.reduce((sum,r)=>sum+r.score,0)/customerRatings.length:Number(group.rating??5),completed=group.orders.filter(order=>order.status==='COMPLETED');return {...group,rating:ratingAverage,ratingCount:customerRatings.length,ratings,totalOrders:group.orders.length,completedOrders:completed.length,cancelledOrders:group.orders.filter(order=>order.status==='CANCELLED').length,totalSpentAmd:completed.reduce((sum,order)=>sum+order.fareAmd,0)}}).sort((a,b)=>new Date(b.orders[0]?.createdAt||b.createdAt)-new Date(a.orders[0]?.createdAt||a.createdAt));
  res.json({customers:result,total:result.length,totalOrders:orders.length});
 }));
-app.get('/api/admin/orders/history', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
+app.get('/api/admin/orders/history', auth, permit('orders.read'), asyncRoute(async (req,res)=>{
   const orders=await prisma.order.findMany({orderBy:{createdAt:'desc'},include:{
     customer:{select:{id:true,name:true,phone:true,rating:true}},
     driver:{select:{id:true,name:true,phone:true,isVerified:true}}
@@ -759,7 +845,7 @@ app.get('/api/admin/orders/history', auth, only('ADMIN'), asyncRoute(async (req,
   res.json({orders:await withCustomerOrderNumbers(orders)});
 }));
 
-app.get('/api/admin/orders/archive',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.get('/api/admin/orders/archive',auth,permit('orders.read'),asyncRoute(async(req,res)=>{
  const phoneDigits=String(req.query.phone||'').replace(/\D/g,'');
  const emailQuery=String(req.query.email||'').trim().toLowerCase();
  const status=String(req.query.status||'ARCHIVE').toUpperCase();
@@ -774,7 +860,7 @@ app.get('/api/admin/orders/archive',auth,only('ADMIN'),asyncRoute(async(req,res)
  const orderCodeDigits=String(req.query.code||'').replace(/\D/g,'');const filtered=orders.filter(order=>{const phoneMatch=!phoneDigits||[order.phonePrimary,order.phoneSecondary,order.customer?.phone,order.driver?.phone].some(value=>String(value||'').replace(/\D/g,'').includes(phoneDigits));const emailMatch=!emailQuery||String(order.customer?.email||'').toLowerCase().includes(emailQuery);const codeMatch=!orderCodeDigits||String(order.orderCode||'').includes(orderCodeDigits);return phoneMatch&&emailMatch&&codeMatch;});
  res.json({orders:await withCustomerOrderNumbers(filtered),total:filtered.length,phoneSearch:phoneDigits||null,status});
 }));
-app.post('/api/admin/orders/:id/cancel', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
+app.post('/api/admin/orders/:id/cancel', auth, permit('orders.manage'), asyncRoute(async (req,res)=>{
   const existing=await prisma.order.findUnique({where:{id:req.params.id}});
   if(!existing)return res.status(404).json({error:'Պատվերը չի գտնվել։'});
   if(existing.status==='CANCELLED')return res.status(409).json({error:'Պատվերն արդեն չեղարկված է։'});
@@ -802,7 +888,7 @@ app.post('/api/admin/orders/:id/cancel', auth, only('ADMIN'), asyncRoute(async (
   res.json({success:true,order,message:'Պատվերը չեղարկվեց։ Ուղևորը, վարորդները և ադմինը ծանուցվեցին։'});
 }));
 
-app.post('/api/admin/orders', auth, only('ADMIN'), asyncRoute(async (req,res)=>{
+app.post('/api/admin/orders', auth, permit('orders.create'), asyncRoute(async (req,res)=>{
   const input=z.object({
     serviceId:z.string().trim().min(1).max(80).optional(),customerName:z.string().trim().min(2).max(120).optional(),
     pickupAddress:z.string().trim().min(3).max(300).optional(),destinationAddress:z.string().trim().min(3).max(300).optional(),
@@ -1218,7 +1304,7 @@ app.post('/api/orders/:id/arrival-estimate-response',auth,only('CUSTOMER'),async
  res.json({success:true,order:updated,message:'Պատասխանը ուղարկվեց վարորդին։'});
 }));
 app.get('/api/orders/:id/inspection',auth,only('DRIVER'),verifiedDriver,asyncRoute(async(req,res)=>{const order=await prisma.order.findFirst({where:{id:req.params.id,driverId:req.user.id},select:{id:true,orderCode:true,vehicleInspectionReport:true,vehicleReturnInspection:true,vehicleInspectionPassed:true,completedAt:true}});if(!order)return res.status(404).json({error:'Պատվերը չի գտնվել ձեր պատվերներում։'});if(!order.vehicleInspectionPassed||!order.vehicleInspectionReport)return res.status(404).json({error:'Այս պատվերի զննման լուսանկարները դեռ պահպանված չեն։'});res.json({inspection:order.vehicleInspectionReport,returnInspection:order.vehicleReturnInspection,order:{id:order.id,orderCode:order.orderCode,vehicleInspectionPassed:order.vehicleInspectionPassed,completedAt:order.completedAt}});}));
-app.get('/api/admin/orders/:id/inspection',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.get('/api/admin/orders/:id/inspection',auth,permit('orders.read'),asyncRoute(async(req,res)=>{
  const order=await prisma.order.findUnique({where:{id:req.params.id},select:{id:true,orderCode:true,driverId:true,customerId:true,vehicleInspectionReport:true,vehicleReturnInspection:true,vehicleInspectionPassed:true,arrivedAt:true,completedAt:true}});
  if(!order)return res.status(404).json({error:'Պատվերը չի գտնվել։'});
  res.json({inspection:order.vehicleInspectionReport,returnInspection:order.vehicleReturnInspection,order:{id:order.id,orderCode:order.orderCode,driverId:order.driverId,customerId:order.customerId,vehicleInspectionPassed:order.vehicleInspectionPassed,arrivedAt:order.arrivedAt,completedAt:order.completedAt}});
@@ -1409,7 +1495,7 @@ app.patch('/api/drivers/profile', auth, only('DRIVER'), asyncRoute(async (req, r
   res.json({ user: publicUser(user), message: 'Վարորդական տվյալները պահպանվեցին։' });
 }));
 
-app.patch('/api/admin/drivers/:id/profile', auth, only('ADMIN'), asyncRoute(async (req, res) => {
+app.patch('/api/admin/drivers/:id/profile', auth, permit('drivers.manage')), asyncRoute(async (req, res) => {
   const input = z.object({
     name: z.string().trim().min(2).max(120).optional(),
     email: z.email().optional(),
@@ -1458,7 +1544,7 @@ app.get('/api/drivers/wallet', auth, only('DRIVER'), asyncRoute(async (req, res)
   res.json({ transactions: await attachWalletOrderDetails(transactions) });
 }));
 
-app.get('/api/admin/drivers/:id/transactions', auth, only('ADMIN'), asyncRoute(async (req, res) => {
+app.get('/api/admin/drivers/:id/transactions', auth, permit('finance.read'), asyncRoute(async (req, res) => {
   const transactions = await prisma.walletTransaction.findMany({
     where: { userId: req.params.id }, orderBy: { createdAt: 'desc' }
   });
@@ -1479,7 +1565,7 @@ app.post('/api/drivers/location', auth, only('DRIVER'), verifiedDriver, asyncRou
   res.json({ ok: true, updatedAt: location.updatedAt });
 }));
 
-app.post('/api/admin/drivers/:id/top-up', auth, only('ADMIN'), asyncRoute(async (req, res) => {
+app.post('/api/admin/drivers/:id/top-up', auth, permit('finance.manage'), asyncRoute(async (req, res) => {
   const { amountAmd, description } = z.object({ amountAmd: z.number().int().positive().max(100000000), description: z.string().trim().min(3).max(300) }).parse(req.body);
   const driver = await prisma.user.findFirst({ where: { id: req.params.id, role: 'DRIVER' } });
   if (!driver) return res.status(404).json({ error: 'Վարորդը չի գտնվել' });
@@ -1492,7 +1578,7 @@ app.post('/api/admin/drivers/:id/top-up', auth, only('ADMIN'), asyncRoute(async 
   res.json({ driver: publicUser(updated) });
 }));
 
-app.post('/api/admin/drivers/:id/withdraw', auth, only('ADMIN'), asyncRoute(async (req, res) => {
+app.post('/api/admin/drivers/:id/withdraw', auth, permit('finance.manage'), asyncRoute(async (req, res) => {
   const { amountAmd, description } = z.object({
     amountAmd: z.number().int().positive().max(100000000),
     description: z.string().trim().min(3).max(300)
@@ -1519,7 +1605,7 @@ app.post('/api/admin/drivers/:id/withdraw', auth, only('ADMIN'), asyncRoute(asyn
   res.json({ driver: publicUser(result), message: 'Գումարը ելքագրվեց։ Հաշվեկշիռը կարող է դառնալ բացասական։' });
 }));
 
-app.patch('/api/admin/users/convert-to-driver', auth, only('ADMIN'), asyncRoute(async (req, res) => {
+app.patch('/api/admin/users/convert-to-driver', auth, permit('drivers.manage'), asyncRoute(async (req, res) => {
   const { email, driverLicense } = z.object({
     email: z.email().transform(v => v.toLowerCase()),
     driverLicense: z.string().trim().min(3).max(100)
@@ -1534,7 +1620,7 @@ app.patch('/api/admin/users/convert-to-driver', auth, only('ADMIN'), asyncRoute(
   res.json({ success: true, user: publicUser(user), message: 'Հաշիվը փոխվեց վարորդի։ Վարորդը սպասում է ադմինի հաստատմանը։' });
 }));
 
-app.delete('/api/admin/users/by-email', auth, only('ADMIN'), asyncRoute(async (req, res) => {
+app.delete('/api/admin/users/by-email', auth, permit('users.manage'), asyncRoute(async (req, res) => {
   const { email } = z.object({ email: z.email().transform(v => v.toLowerCase()) }).parse(req.body);
   const target = await prisma.user.findUnique({ where: { email } });
   if (!target) return res.status(404).json({ error: 'Այս էլ․ փոստով հաշիվ չի գտնվել' });
@@ -1553,12 +1639,12 @@ app.delete('/api/admin/users/by-email', auth, only('ADMIN'), asyncRoute(async (r
   res.json({ success: true, message: 'Հաշիվը հեռացվեց, էլ․ փոստն ազատ է նոր գրանցման համար։' });
 }));
 
-app.get('/api/admin/drivers', auth, only('ADMIN'), asyncRoute(async (_req, res) => {
+app.get('/api/admin/drivers', auth, permit('drivers.read'), asyncRoute(async (_req, res) => {
   const drivers = await prisma.user.findMany({ where: { role: 'DRIVER' }, orderBy: { createdAt: 'desc' }, select: { id: true, name: true, email: true, phone: true, isBlocked: true, isVerified: true, balanceAmd: true, driverFirstNameLatin: true, driverLastNameLatin: true, driverPatronymicLatin: true, driverLicenseSeries: true, driverLicenseExpiresAt: true, driverLicenseIssuedAt: true, driverExperienceMonths: true, driverLicenseCategories: true, driverTransmission: true, vehicleMake:true, vehicleModel:true, vehicleYear:true, vehiclePlate:true, vehicleDocumentsStatus:true, vehicleVerificationMessage:true, driverDeliveryEnabled:true, driverAvailability:true, driverProfilePhotoStatus:true, driverSelfieVerificationStatus:true, periodicVehicleVerificationStatus:true, periodicVehicleVerificationDueAt:true, periodicVehicleVerificationSubmittedAt:true, driverDocumentsStatus: true, driverVerificationMessage: true, driverVerifiedAt: true, dateOfBirth:true, passportDocumentType:true, passportNumberEncrypted:true, passportIssuedByEncrypted:true, passportIssueDate:true, passportExpiryDate:true, rating:true, driverNegativeBalanceLimitAmd:true, createdAt: true } });
   res.json({ drivers:drivers.map(({passportNumberEncrypted,passportIssuedByEncrypted,...driver})=>({...driver,passportNumber:decryptPrivate(passportNumberEncrypted)?.toString('utf8')||null,passportIssuedBy:decryptPrivate(passportIssuedByEncrypted)?.toString('utf8')||null})) });
 }));
 
-app.post('/api/admin/drivers/:id/request-document-photos',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.post('/api/admin/drivers/:id/request-document-photos',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  if(driver.driverDocumentsStatus==='PENDING_REVIEW')return res.status(409).json({error:'Վարորդի փաստաթղթերն արդեն ստուգման են սպասում։'});
@@ -1599,7 +1685,7 @@ app.patch('/api/drivers/delivery-mode',auth,only('DRIVER'),verifiedDriver,asyncR
  const user=await prisma.user.update({where:{id:req.user.id},data:{driverDeliveryEnabled:enabled}});
  res.json({success:true,user:publicUser(user),message:enabled?'Առաքիչ ռեժիմն ակտիվ է։':'Առաքիչ ռեժիմն անջատված է։'});
 }));
-app.patch('/api/admin/drivers/:id/delivery-mode',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/delivery-mode',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const enabled=z.object({enabled:z.boolean()}).parse(req.body).enabled;
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1609,13 +1695,13 @@ app.patch('/api/admin/drivers/:id/delivery-mode',auth,only('ADMIN'),asyncRoute(a
  await sendUserNotification(driver.id,{title:enabled?'Առաքիչ ծառայությունն ակտիվացվել է':'Առաքիչ ծառայությունն անջատվել է',message:enabled?'Ադմինը միացրել է ձեր Առաքիչ ծառայությունը։':'Ադմինը անջատել է ձեր Առաքիչ ծառայությունը։',type:'DELIVERY_MODE'});
  res.json({success:true,driver:publicUser(user),message:enabled?'Առաքիչ ծառայությունը միացված է վարորդի համար։':'Առաքիչ ծառայությունն անջատված է։'});
 }));
-app.get('/api/admin/drivers/:id/vehicle',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.get('/api/admin/drivers/:id/vehicle',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{id:true,name:true,vehicleMake:true,vehicleModel:true,vehicleYear:true,vehiclePlate:true,vehicleColor:true,driverProfilePhotoStatus:true,vehicleDocumentsStatus:true,vehiclePhotosFront:true,vehiclePhotosBack:true,vehiclePhotosLeft:true,vehiclePhotosRight:true,vehicleRegistrationFront:true,vehicleRegistrationBack:true}});
  if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  const image=b=>b?'data:image/jpeg;base64,'+decryptPrivate(b).toString('base64'):null;
  res.json({vehicle:{...d,photos:{front:image(d.vehiclePhotosFront),back:image(d.vehiclePhotosBack),left:image(d.vehiclePhotosLeft),right:image(d.vehiclePhotosRight)},registration:{front:image(d.vehicleRegistrationFront),back:image(d.vehicleRegistrationBack)}}});
 }));
-app.patch('/api/admin/drivers/:id/vehicle/details',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/vehicle/details',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const input=z.object({make:z.string().trim().min(2).max(80),model:z.string().trim().min(1).max(80),year:z.number().int().min(1980).max(new Date().getFullYear()+1),plate:z.string().trim().min(4).max(20),color:z.string().trim().min(2).max(60)}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1624,7 +1710,7 @@ app.patch('/api/admin/drivers/:id/vehicle/details',auth,only('ADMIN'),asyncRoute
  await sendUserNotification(driver.id,{title:'ՄԵՔԵՆԱՅԻ ՏՎՅԱԼՆԵՐԸ ԹԱՐՄԱՑՎԵԼ ԵՆ',message:note,type:'VEHICLE_DETAILS_UPDATED'});
  res.json({success:true,user:publicUser(user),message:'Վարորդի մեքենայի տվյալները պահպանվեցին և վարորդին ծանուցում ուղարկվեց։'});
 }));
-app.patch('/api/admin/drivers/:id/vehicle/review',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/vehicle/review',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1664,7 +1750,7 @@ app.post('/api/drivers/periodic-verification',auth,only('DRIVER'),verifiedDriver
  if(admins.length){await prisma.notification.createMany({data:admins.map(a=>({userId:a.id,title:reviewTitle,message,type:'PERIODIC_VEHICLE_REVIEW'}))});for(const admin of admins)io.to('user:'+admin.id).emit('notification:new',{title:reviewTitle,message,type:'PERIODIC_VEHICLE_REVIEW',createdAt:new Date()});}
  res.json({success:true,user:publicUser(user),message:'Լուսանկարներն ուղարկված են։ Սպասեք ադմինի ստուգմանն ու հաստատմանը․ գործընթացը կարող է տևել մինչև 4 ժամ։ Մինչև հաստատումը պատվերները փակ են։'});
 }));
-app.post('/api/admin/drivers/:id/request-vehicle-photos',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.post('/api/admin/drivers/:id/request-vehicle-photos',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  if(driver.periodicVehicleVerificationStatus==='PENDING_REVIEW')return res.status(409).json({error:'Վարորդն արդեն լուսանկարներ է ուղարկել, սպասեք ստուգման ավարտին։'});
@@ -1677,7 +1763,7 @@ app.post('/api/admin/drivers/:id/request-vehicle-photos',auth,only('ADMIN'),asyn
  res.json({success:true,message:'Մեքենայի 4 նոր լուսանկարների պահանջն ուղարկվեց վարորդին։ Պատվերների հասանելիությունը սահմանափակված է մինչև հաստատումը։'});
 }));
 
-app.get('/api/admin/drivers/:id/periodic-verification',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.get('/api/admin/drivers/:id/periodic-verification',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{id:true,name:true,periodicVehicleVerificationStatus:true,periodicVehicleVerificationMode:true,manualVehicleVerificationRequired:true,periodicVehicleVerificationDueAt:true,periodicVehicleVerificationSubmittedAt:true,periodicVehicleFront:true,periodicVehicleBack:true,periodicVehicleLeft:true,periodicVehicleRight:true,periodicFaceSelfie:true,approvedPeriodicVehicleFront:true,approvedPeriodicVehicleBack:true,approvedPeriodicVehicleLeft:true,approvedPeriodicVehicleRight:true,approvedPeriodicFaceSelfie:true}});
  if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
  const image=b=>b?'data:image/jpeg;base64,'+decryptPrivate(b).toString('base64'):null;
@@ -1685,7 +1771,7 @@ app.get('/api/admin/drivers/:id/periodic-verification',auth,only('ADMIN'),asyncR
  const within72Hours=Boolean(submittedAt&&submittedAt<=Date.now()&&Date.now()-submittedAt<=72*60*60*1000);
  res.json({verification:{id:d.id,name:d.name,status:d.periodicVehicleVerificationStatus,mode:d.periodicVehicleVerificationMode||'VEHICLE_ONLY',manualRequired:Boolean(d.manualVehicleVerificationRequired),dueAt:d.periodicVehicleVerificationDueAt,submittedAt:d.periodicVehicleVerificationSubmittedAt,photos:within72Hours?{front:image(d.periodicVehicleFront),back:image(d.periodicVehicleBack),left:image(d.periodicVehicleLeft),right:image(d.periodicVehicleRight),selfie:image(d.periodicFaceSelfie)}:{front:null,back:null,left:null,right:null,selfie:null},approvedPhotos:{front:image(d.approvedPeriodicVehicleFront),back:image(d.approvedPeriodicVehicleBack),left:image(d.approvedPeriodicVehicleLeft),right:image(d.approvedPeriodicVehicleRight),selfie:image(d.approvedPeriodicFaceSelfie)}}});
 }));
-app.patch('/api/admin/drivers/:id/selfie-verification/review',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/selfie-verification/review',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1703,7 +1789,7 @@ app.patch('/api/admin/drivers/:id/selfie-verification/review',auth,only('ADMIN')
  await sendUserNotification(driver.id,{title:approved?'ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄԸ ՀԱՍՏԱՏՎԵԼ Է':'ՍԵԼՖԻԻ ՍՏՈՒԳՈՒՄԸ ՄԵՐԺՎԵԼ Է',message:note,type:'DRIVER_SELFIE_REVIEW_RESULT'});
  res.json({success:true,user:publicUser(user),message:note});
 }));
-app.patch('/api/admin/drivers/:id/periodic-verification/review',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/periodic-verification/review',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1743,7 +1829,7 @@ app.get('/api/drivers/profile-photo',auth,only('DRIVER'),asyncRoute(async(req,re
  const p=req.user.driverProfilePhoto;
  res.json({photo:p?'data:image/jpeg;base64,'+decryptPrivate(p).toString('base64'):null,status:req.user.driverProfilePhotoStatus||'NONE'});
 }));
-app.post('/api/admin/drivers/:id/profile-photo/upload',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.post('/api/admin/drivers/:id/profile-photo/upload',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const {photo}=z.object({photo:z.string().min(100).max(3500000)}).parse(req.body);
  const m=photo.match(/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
  if(!m)return res.status(400).json({error:'Ընտրեք JPG, PNG կամ WEBP լուսանկար։'});
@@ -1753,7 +1839,7 @@ app.post('/api/admin/drivers/:id/profile-photo/upload',auth,only('ADMIN'),asyncR
  await prisma.user.update({where:{id:driver.id},data:{pendingDriverProfilePhoto:encryptPrivate(data),driverProfilePhotoStatus:'PENDING_REVIEW'}});
  res.json({success:true,message:'Նկարը ներբեռնվեց որպես սպասող տարբերակ։ Հաստատեք այն՝ գլխավոր դարձնելու համար։'});
 }));
-app.patch('/api/admin/drivers/:id/profile-photo/review',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/profile-photo/review',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1782,7 +1868,7 @@ app.delete('/api/drivers/gallery/:photoId',auth,only('DRIVER'),asyncRoute(async(
  await prisma.driverPhoto.delete({where:{id:p.id}});res.json({success:true});
 }));
 
-app.delete('/api/admin/drivers/:id/photos',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.delete('/api/admin/drivers/:id/photos',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const {category}=z.object({category:z.enum(['documents','vehicle','periodic','profile','gallery'])}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{id:true}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել։'});
@@ -1799,7 +1885,7 @@ app.delete('/api/admin/drivers/:id/photos',auth,only('ADMIN'),asyncRoute(async(r
  await prisma.user.update({where:{id:driver.id},data:fields[category]});
  res.json({message:'Ընտրված լուսանկարների խումբը հեռացվեց։'});
 }));
-app.get('/api/admin/drivers/:id/verification-profile',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.get('/api/admin/drivers/:id/verification-profile',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{
   id:true,name:true,email:true,phone:true,role:true,isVerified:true,isBlocked:true,createdAt:true,driverVerifiedAt:true,rating:true,balanceAmd:true,driverDeliveryEnabled:true, driverAvailability:true,driverTransmission:true,
   driverFirstNameLatin:true,driverLastNameLatin:true,driverPatronymicLatin:true,driverLicenseSeries:true,driverLicenseIssuedAt:true,driverLicenseExpiresAt:true,driverLicenseCategories:true,driverExperienceMonths:true,driverDocumentsStatus:true,driverVerificationMessage:true,driverLicenseFront:true,driverLicenseBack:true,driverLicenseSelfie:true,
@@ -1823,7 +1909,7 @@ app.get('/api/admin/drivers/:id/verification-profile',auth,only('ADMIN'),asyncRo
   periodic:{status:d.periodicVehicleVerificationStatus,dueAt:d.periodicVehicleVerificationDueAt,submittedAt:d.periodicVehicleVerificationSubmittedAt,pending:periodicPhotosRecent?{front:image(d.periodicVehicleFront),back:image(d.periodicVehicleBack),left:image(d.periodicVehicleLeft),right:image(d.periodicVehicleRight),selfie:image(d.periodicFaceSelfie)}:{front:null,back:null,left:null,right:null,selfie:null},approved:periodicPhotosRecent?{front:image(d.approvedPeriodicVehicleFront),back:image(d.approvedPeriodicVehicleBack),left:image(d.approvedPeriodicVehicleLeft),right:image(d.approvedPeriodicVehicleRight),selfie:image(d.approvedPeriodicFaceSelfie)}:{front:null,back:null,left:null,right:null,selfie:null}}
  }});
 }));
-app.get('/api/admin/drivers/:id/documents', auth, only('ADMIN'), asyncRoute(async(req,res)=>{
+app.get('/api/admin/drivers/:id/documents', auth, permit('drivers.manage')), asyncRoute(async(req,res)=>{
   const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'},select:{
     id:true,name:true,email:true,phone:true,driverFirstNameLatin:true,driverLastNameLatin:true,driverPatronymicLatin:true,
     driverLicenseSeries:true,driverLicenseIssuedAt:true,driverLicenseExpiresAt:true,driverLicenseCategories:true,driverTransmission:true,
@@ -1883,7 +1969,7 @@ function makeDocumentsPdf(title, pages){
   return out;
 }
 
-app.get('/api/admin/drivers/:id/documents.pdf',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.get('/api/admin/drivers/:id/documents.pdf',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
   const d=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
   if(!d)return res.status(404).json({error:'Վարորդը չի գտնվել'});
   const pages=[['Driver license front',d.driverLicenseFront],['Driver license back',d.driverLicenseBack],['Driver selfie',d.driverLicenseSelfie],['Passport or ID front',d.passportFront],['Passport or ID back',d.passportBack],['Driver profile photo',d.driverProfilePhoto]].filter(x=>x[1]).map(([label,data])=>({label,data}));
@@ -1892,7 +1978,7 @@ app.get('/api/admin/drivers/:id/documents.pdf',auth,only('ADMIN'),asyncRoute(asy
   res.setHeader('Content-Type','application/pdf');res.setHeader('Content-Disposition','attachment; filename="driver-'+d.id+'-documents.pdf"');res.send(pdf);
 }));
 
-app.patch('/api/admin/drivers/:id/verify',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/verify',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const {verified}=z.object({verified:z.boolean()}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել'});
@@ -1918,7 +2004,7 @@ function ratingTrend(ratings){
  return {average90:avg(recent),previous45:avg(previous),recent45:avg(latest),change:avg(previous)!==null&&avg(latest)!==null?Number((avg(latest)-avg(previous)).toFixed(2)):null,count90:recent.length,weekly};
 }
 
-app.get('/api/admin/ratings/overview',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.get('/api/admin/ratings/overview',auth,permit('ratings.read'),asyncRoute(async(req,res)=>{
  const users=await prisma.user.findMany({
   where:{role:{in:['DRIVER','CUSTOMER']}},
   select:{id:true,name:true,phone:true,role:true,rating:true,ratingsReceived:{
@@ -1929,7 +2015,7 @@ app.get('/api/admin/ratings/overview',auth,only('ADMIN'),asyncRoute(async(req,re
  res.json({users:users.map(user=>({...user,trend:ratingTrend(user.ratingsReceived)}))});
 }));
 
-app.get('/api/admin/drivers/:id/ratings',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.get('/api/admin/drivers/:id/ratings',auth,permit('ratings.read'),asyncRoute(async(req,res)=>{
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել'});
  const ratings=await prisma.rating.findMany({where:{toUserId:driver.id},orderBy:{createdAt:'desc'},include:{fromUser:{select:{name:true,phone:true,role:true}},order:{select:{id:true,createdAt:true}}}});
@@ -1944,7 +2030,7 @@ app.get('/api/ratings/me/trend',auth,only('DRIVER'),asyncRoute(async(req,res)=>{
  const ratings=await prisma.rating.findMany({where:{toUserId:req.user.id,createdAt:{gte:since}},select:{score:true,createdAt:true},orderBy:{createdAt:'asc'}});
  res.json({trend:ratingTrend(ratings)});
 }));
-app.delete('/api/admin/ratings/:id',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.delete('/api/admin/ratings/:id',auth,permit('ratings.manage'),asyncRoute(async(req,res)=>{
  const rating=await prisma.rating.findUnique({where:{id:req.params.id}});
  if(!rating)return res.status(404).json({error:'Գնահատականը չի գտնվել'});
  await prisma.rating.delete({where:{id:rating.id}});
@@ -1954,7 +2040,7 @@ app.delete('/api/admin/ratings/:id',auth,only('ADMIN'),asyncRoute(async(req,res)
  res.json({success:true,rating:updatedRating,message:'Գնահատականը հեռացվեց։ Վարորդի վարկանիշը թարմացվեց անմիջապես։'});
 }));
 
-app.patch('/api/admin/drivers/:id/documents/review',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
+app.patch('/api/admin/drivers/:id/documents/review',auth,permit('drivers.manage')),asyncRoute(async(req,res)=>{
  const {decision,reason}=z.object({decision:z.enum(['APPROVED','REJECTED','CANCELLED']),reason:z.string().trim().max(500).optional()}).parse(req.body);
  const driver=await prisma.user.findFirst({where:{id:req.params.id,role:'DRIVER'}});
  if(!driver)return res.status(404).json({error:'Վարորդը չի գտնվել'});
@@ -1967,7 +2053,7 @@ app.patch('/api/admin/drivers/:id/documents/review',auth,only('ADMIN'),asyncRout
  res.json({driver:publicUser(user),message:approved?'Փաստաթղթերի ստուգումը հաջողությամբ ավարտվեց։':decision==='REJECTED'?'Մերժման ծանուցումն ուղարկվեց վարորդին։':'Չեղարկման ծանուցումն ուղարկվեց վարորդին։'});
 }));
 
-app.patch('/api/admin/users/:id/block', auth, only('ADMIN'), asyncRoute(async (req, res) => {
+app.patch('/api/admin/users/:id/block', auth, permit('users.manage'), asyncRoute(async (req, res) => {
   const { blocked } = z.object({ blocked: z.boolean() }).parse(req.body);
   const target = await prisma.user.findUnique({ where: { id: req.params.id } });
   if (!target || target.role === 'ADMIN') return res.status(404).json({ error: 'Հաշիվը չի գտնվել' });
