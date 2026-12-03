@@ -77,6 +77,7 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(dark);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
         webView.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
         webView.getSettings().setLoadsImagesAutomatically(true);
         webView.getSettings().setOffscreenPreRaster(true);
