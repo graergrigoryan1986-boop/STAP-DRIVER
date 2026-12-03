@@ -210,7 +210,7 @@ const only = (...roles) => (req, res, next) => {
   if (!roles.includes(req.user?.role)) return res.status(403).json({ error: 'Գործողությունն արգելված է' });
   next();
 };
-const STAFF_PERMISSION_CODES = ['orders.read','orders.create','orders.manage','drivers.read','drivers.manage','customers.read','customers.manage','finance.read','finance.manage','ratings.read','ratings.manage','content.manage','users.manage','reports.read'];
+const STAFF_PERMISSION_CODES = ['orders.read','orders.create','orders.manage','drivers.read','drivers.manage','customers.read','customers.manage','finance.read','finance.manage','ratings.read','ratings.manage','content.manage','users.manage'];
 const permit = permission => (req,res,next) => {
   if(req.user?.role==='ADMIN') return next();
   const granted=req.user?.staffPermissions||[],inherited=permission.endsWith('.read')&&granted.includes(permission.replace('.read','.manage'));if(req.user?.role!=='STAFF' || (!granted.includes(permission)&&!inherited)) return res.status(403).json({error:'Այս գործողության համար բավարար լիազորություն չունեք։'});
@@ -338,7 +338,7 @@ app.patch('/api/admin/staff/:id',auth,only('ADMIN'),asyncRoute(async(req,res)=>{
  const updated=await prisma.$transaction(async tx=>{
   const user=await tx.user.update({where:{id:target.id},data});
   if(input.blocked===true)await tx.staffInvite.updateMany({where:{userId:target.id,usedAt:null,revokedAt:null},data:{revokedAt:new Date()}});
-  await tx.staffAuditLog.create({data:{actorId:req.user.id,targetUserId:target.id,action:'STAFF_UPDATED',details:{...input}}});
+  await tx.staffAuditLog.create({data:{actorId:req.user.id,targetUserId:target.id,action:'STAFF_UPDATED',details:Object.fromEntries(Object.entries(input).filter(([,value])=>value!==undefined))}});
   return user;
  });
  res.json({staff:{id:updated.id,name:updated.name,email:updated.email,title:updated.staffTitle,permissions:updated.staffPermissions,isBlocked:updated.isBlocked},message:'Աշխատակցի տվյալներն ու լիազորությունները պահպանվեցին։'});
