@@ -7055,3 +7055,17 @@ body.driver-user-mode .stap-global-chat-launcher{bottom:calc(76px + env(safe-are
 body.driver-user-mode .stap-global-chat-inbox{bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}
 body.driver-user-mode .stap-chat-window{margin-bottom:126px!important}
 @media(max-width:520px){body.driver-user-mode .stap-global-chat-launcher{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}body.driver-user-mode .stap-global-chat-inbox{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}}
+
+
+/* Android WebView: keep the driver page vertically scrollable and place section navigation at the top. */
+html,body{overscroll-behavior-y:auto}
+body.driver-user-mode,body.driver-portal-mode{height:auto!important;min-height:100%!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}
+body.driver-user-mode #appPanel,body.driver-user-mode #dashboard,body.driver-portal-mode #appPanel,body.driver-portal-mode #dashboard{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;touch-action:pan-y!important}
+body.driver-user-mode #dashboard{padding-bottom:24px!important}
+body.driver-user-mode .driver-bottom-dock,body.driver-portal-mode .driver-bottom-dock{position:sticky!important;top:0!important;bottom:auto!important;left:auto!important;right:auto!important;transform:none!important;width:100%!important;max-width:100%!important;margin:0 0 12px!important;z-index:10020!important;backdrop-filter:blur(14px)}
+.stap-global-chat-launcher{touch-action:none!important;user-select:none;-webkit-user-select:none;cursor:grab}
+.stap-global-chat-launcher:active{cursor:grabbing}
+.stap-chat-unread-badge{position:absolute;top:-7px;right:-7px;display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border:2px solid #080808;border-radius:999px;background:#e53935;color:#fff!important;font-size:10px;font-style:normal;font-weight:900;line-height:1;box-shadow:0 2px 9px rgba(0,0,0,.45)}
+.stap-chat-unread-badge[hidden]{display:none!important}
+.stap-global-chat-launcher.has-unread{animation:stap-chat-pulse 1.4s ease-in-out infinite}
+@keyframes stap-chat-pulse{0%,100%{box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 0 0 rgba(229,57,53,0)}50%{box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 0 7px rgba(229,57,53,.18)}}
