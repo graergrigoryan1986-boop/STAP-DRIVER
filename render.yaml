@@ -9,7 +9,7 @@ services:
     name: stap-driver-api
     runtime: docker
     plan: free
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: commit
     rootDir: backend
     healthCheckPath: /api/health
     envVars:
