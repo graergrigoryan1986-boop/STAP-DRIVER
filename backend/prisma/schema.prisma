@@ -121,6 +121,9 @@ model User {
   driverPhotos DriverPhoto[]
   notifications Notification[]
   chatMessages ChatMessage[]
+  chatThreadsA ChatThread[] @relation("ChatThreadA")
+  chatThreadsB ChatThread[] @relation("ChatThreadB")
+  chatThreadMessages ChatThreadMessage[]
 }
 
 model Order {
@@ -277,4 +280,32 @@ model ChatMessage {
 
   @@index([orderId, createdAt])
   @@index([senderId, createdAt])
+}
+
+
+model ChatThread {
+  id String @id @default(cuid())
+  userAId String
+  userBId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userA User @relation("ChatThreadA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB User @relation("ChatThreadB", fields: [userBId], references: [id], onDelete: Cascade)
+  messages ChatThreadMessage[]
+  @@unique([userAId, userBId])
+  @@index([userAId, updatedAt])
+  @@index([userBId, updatedAt])
+}
+
+model ChatThreadMessage {
+  id String @id @default(cuid())
+  threadId String
+  senderId String
+  body String @db.VarChar(2000)
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  thread ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender User @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  @@index([threadId, createdAt])
+  @@index([senderId, readAt])
 }
