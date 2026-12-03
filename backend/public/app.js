@@ -197,6 +197,10 @@ async function refreshAdminPhotoReviewNotifications(){const box=$('#adminPhotoRe
 
 // STAP order chat: one shared conversation for customer, assigned driver and admins.
 let activeChatOrderId=null;
+const unreadChatByOrder=new Map();
+function updateChatUnreadBadge(){const launcher=document.querySelector('#stapGlobalChatLauncher');if(!launcher)return;const count=[...unreadChatByOrder.values()].reduce((sum,value)=>sum+value,0);let badge=launcher.querySelector('.stap-chat-unread-badge');if(!badge){badge=document.createElement('i');badge.className='stap-chat-unread-badge';badge.setAttribute('aria-live','polite');launcher.appendChild(badge)}badge.textContent=count>99?'99+':String(count);badge.hidden=count===0;launcher.classList.toggle('has-unread',count>0);launcher.setAttribute('aria-label',count?'Նոր հաղորդագրություններ՝ '+count:'Բացել չաթը');}
+function clearChatUnread(orderId){unreadChatByOrder.delete(String(orderId));updateChatUnreadBadge();}
+
 
 function openStapPdfArchive(title,content){
  const printWindow=window.open('','_blank','width=1000,height=800');
@@ -217,9 +221,9 @@ async function loadOrderChat(orderId){
  try{const data=await api('/api/orders/'+encodeURIComponent(orderId)+'/chat');if(activeChatOrderId!==orderId)return;list.innerHTML=(data.messages||[]).map(chatMessageMarkup).join('')||'<p class="stap-chat-empty">Հաղորդագրություններ դեռ չկան։ Գրեք առաջինը։</p>';list.scrollTop=list.scrollHeight;}
  catch(error){list.innerHTML='<p class="stap-chat-empty">'+esc(error.message||'Չհաջողվեց բեռնել չաթը։')+'</p>';}
 }
-function appendOrderChatMessage(item){if(!item||item.orderId!==activeChatOrderId)return;const list=document.querySelector('#stapChatMessages');if(!list)return;if(list.querySelector('.stap-chat-empty'))list.innerHTML='';if(!list.querySelector('[data-chat-message-id="'+item.id+'"]')){const holder=document.createElement('div');holder.innerHTML=chatMessageMarkup(item);const node=holder.firstElementChild;if(node){node.dataset.chatMessageId=item.id;list.appendChild(node);list.scrollTop=list.scrollHeight;}}}
+function appendOrderChatMessage(item){if(!item||!item.orderId)return;const isOwn=String(item.senderId||'')===String(currentUser?.id||'');const activeModal=document.querySelector('#stapOrderChatModal');const isViewing=String(activeChatOrderId||'')===String(item.orderId)&&activeModal&&!activeModal.hidden;if(!isOwn&&!isViewing){const key=String(item.orderId);unreadChatByOrder.set(key,(unreadChatByOrder.get(key)||0)+1);updateChatUnreadBadge();const sender=item.sender?.name||({ADMIN:'Ադմին',DRIVER:'Վարորդ',CUSTOMER:'Հաճախորդ'}[item.senderRole]||'Նոր հաղորդագրություն');showLiveNotification({title:'ՆՈՐ ՆԱՄԱԿ · STAP ՉԱԹ',message:sender+': '+String(item.body||'').slice(0,150)});try{navigator.vibrate?.([120,60,120])}catch(_){}}if(String(item.orderId)!==String(activeChatOrderId||''))return;const list=document.querySelector('#stapChatMessages');if(!list)return;if(list.querySelector('.stap-chat-empty'))list.innerHTML='';if(!list.querySelector('[data-chat-message-id="'+item.id+'"]')){const holder=document.createElement('div');holder.innerHTML=chatMessageMarkup(item);const node=holder.firstElementChild;if(node){node.dataset.chatMessageId=item.id;list.appendChild(node);list.scrollTop=list.scrollHeight;}}}
 async function openOrderChat(orderId,orderCode){
- activeChatOrderId=String(orderId);
+ activeChatOrderId=String(orderId);clearChatUnread(activeChatOrderId);
  let modal=document.querySelector('#stapOrderChatModal');
  if(!modal){modal=document.createElement('div');modal.id='stapOrderChatModal';modal.className='stap-chat-overlay';modal.innerHTML='<section class="stap-chat-window" role="dialog" aria-modal="true" aria-labelledby="stapChatTitle"><header><div><strong id="stapChatTitle">ՊԱՏՎԵՐԻ ՉԱԹ</strong><small id="stapChatSubtitle"></small></div><button type="button" data-chat-close aria-label="Փակել">×</button></header><div id="stapChatMessages" aria-live="polite"></div><form id="stapChatForm"><textarea name="message" rows="2" maxlength="2000" placeholder="Գրեք հաղորդագրություն…" required></textarea><button type="submit">ՈՒՂԱՐԿԵԼ</button></form><small class="stap-chat-participants">Մասնակցում են հաճախորդը, նշանակված վարորդը և ադմինը</small></section>';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-chat-close]')){modal.hidden=true;activeChatOrderId=null;}});modal.querySelector('#stapChatForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,input=form.elements.message,button=form.querySelector('button[type="submit"],button');const body=input.value.trim();if(!body||!activeChatOrderId)return;button.disabled=true;try{const sent=await api('/api/orders/'+encodeURIComponent(activeChatOrderId)+'/chat',{method:'POST',body:JSON.stringify({message:body})});appendOrderChatMessage(sent.message);input.value='';}catch(error){message('#appMessage',error.message||'Հաղորդագրությունը չուղարկվեց։',true)}finally{button.disabled=false;input.focus();}});}
  modal.hidden=false;modal.querySelector('#stapChatSubtitle').textContent='Պատվեր №'+String(orderCode||'----');if(realtimeSocket?.connected)realtimeSocket.emit('chat:subscribe',activeChatOrderId);await loadOrderChat(activeChatOrderId);modal.querySelector('textarea').focus();
@@ -229,7 +233,16 @@ document.addEventListener('click',event=>{const button=event.target.closest('[da
 async function ensureGlobalChatLauncher(){
  if(!currentUser||!document.body.classList.contains('authenticated'))return;
  let launcher=document.querySelector('#stapGlobalChatLauncher');
- if(!launcher){launcher=document.createElement('button');launcher.id='stapGlobalChatLauncher';launcher.type='button';launcher.className='stap-global-chat-launcher';launcher.innerHTML='<span>💬</span><b>ՉԱԹ</b>';launcher.setAttribute('aria-label','Բացել չաթը');document.body.appendChild(launcher);launcher.addEventListener('click',openGlobalChatInbox);}
+ if(!launcher){
+  launcher=document.createElement('button');launcher.id='stapGlobalChatLauncher';launcher.type='button';launcher.className='stap-global-chat-launcher';launcher.innerHTML='<span>💬</span><b>ՉԱԹ</b><i class="stap-chat-unread-badge" hidden></i>';launcher.setAttribute('aria-label','Բացել չաթը');document.body.appendChild(launcher);
+  launcher.addEventListener('click',event=>{if(launcher.dataset.dragged==='1'){launcher.dataset.dragged='0';event.preventDefault();event.stopPropagation();return;}openGlobalChatInbox();});
+  let drag=null;
+  launcher.addEventListener('pointerdown',event=>{if(event.button!==undefined&&event.button!==0)return;const rect=launcher.getBoundingClientRect();drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left,top:rect.top,moved:false};});
+  launcher.addEventListener('pointermove',event=>{if(!drag||event.pointerId!==drag.id)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<8)return;drag.moved=true;event.preventDefault();const left=Math.max(4,Math.min(window.innerWidth-launcher.offsetWidth-4,drag.left+dx));const top=Math.max(4,Math.min(window.innerHeight-launcher.offsetHeight-4,drag.top+dy));launcher.style.left=left+'px';launcher.style.top=top+'px';launcher.style.right='auto';launcher.style.bottom='auto';launcher.style.transform='none';});
+  const endDrag=event=>{if(!drag||event.pointerId!==drag.id)return;if(drag.moved){launcher.dataset.dragged='1';event.preventDefault();}drag=null;};launcher.addEventListener('pointerup',endDrag);launcher.addEventListener('pointercancel',endDrag);
+ }
+ updateChatUnreadBadge();
+ if(realtimeSocket?.connected){try{const result=currentUser.role==='ADMIN'?await api('/api/admin/orders/history'):await api('/api/orders/mine');(result.orders||[]).forEach(order=>{if(order?.id)realtimeSocket.emit('chat:subscribe',order.id)})}catch(error){console.warn('Chat notification subscriptions:',error.message)}}
 }
 async function openGlobalChatInbox(){
  let panel=document.querySelector('#stapGlobalChatInbox');
@@ -263,7 +276,7 @@ function connectRealtime(){
   realtimeSocket.on('order:new',data=>{if(currentUser?.role==='DRIVER'&&currentUser?.driverAvailability==='ONLINE'){announceOrderStatus({...data,status:'OPEN',message:'Նոր պատվեր է հասանելի։'});pollDriverOpenOrders()}refresh()});
   realtimeSocket.on('notification:new',data=>{showLiveNotification(data);refresh();if(currentUser?.role==='ADMIN'&&['VEHICLE_PHOTO_REVIEW','PROFILE_PHOTO_REVIEW','PERIODIC_VEHICLE_REVIEW','DRIVER_DOCUMENTS_REVIEW','DRIVER_SELFIE_REVIEW'].includes(data?.type))refreshAdminPhotoReviewNotifications()});
   ['order:cancelled','order:accepted','order:fare-updated','order:completed','site-content:updated'].forEach(eventName=>realtimeSocket.on(eventName,refresh));
-  realtimeSocket.on('connect',()=>{if(currentUser?.role==='CUSTOMER'&&activeCustomerTrackingOrderId)realtimeSocket.emit('order:subscribe',activeCustomerTrackingOrderId);if(activeChatOrderId)realtimeSocket.emit('chat:subscribe',activeChatOrderId)});
+  realtimeSocket.on('connect',async()=>{if(currentUser?.role==='CUSTOMER'&&activeCustomerTrackingOrderId)realtimeSocket.emit('order:subscribe',activeCustomerTrackingOrderId);if(activeChatOrderId)realtimeSocket.emit('chat:subscribe',activeChatOrderId);try{const result=currentUser?.role==='ADMIN'?await api('/api/admin/orders/history'):await api('/api/orders/mine');(result.orders||[]).forEach(order=>{if(order?.id)realtimeSocket.emit('chat:subscribe',order.id)})}catch(error){console.warn('Chat room subscriptions:',error.message)}});
   if(realtimeFallbackTimer){clearInterval(realtimeFallbackTimer);realtimeFallbackTimer=null;}
  realtimeSocket.on('chat:message',appendOrderChatMessage);
  realtimeSocket.on('rating:updated',()=>{});
