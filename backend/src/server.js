@@ -2183,6 +2183,7 @@ io.on('connection', socket => {
 
 app.use((err, req, res, _next) => {
   if (err instanceof z.ZodError) return res.status(400).json({ error: 'Ստուգեք մուտքագրված տվյալները', details: err.issues });
+  if(Number.isInteger(err?.status)&&err.status>=400&&err.status<500)return res.status(err.status).json({error:err.message||'Հարցումը մերժվեց։'});
   const requestId=randomBytes(6).toString('hex');
   console.error('[STAP API ERROR]',requestId,req.method,req.originalUrl,err?.code||'',err?.message||err,err?.stack||'');
   res.status(500).json({ error: 'Սերվերի ներքին սխալ', requestId });
