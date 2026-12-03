@@ -1978,6 +1978,17 @@ app.patch('/api/admin/users/:id/block', auth, only('ADMIN'), asyncRoute(async (r
 
 
 
+
+ async function stapAdminForChat(){return prisma.user.findFirst({where:{role:'ADMIN',isBlocked:false},orderBy:{createdAt:'asc'},select:{id:true,name:true,role:true}});}
+ async function stapAutoReply({thread,orderId,sender,body,first=false}){if(sender.role==='ADMIN')return;const admin=await stapAdminForChat();if(!admin)return;const row=await prisma.siteContent.findUnique({where:{id:'main'}}),content=row?.content||{};const send=async text=>{if(thread){const m=await prisma.chatThreadMessage.create({data:{threadId:thread.id,senderId:admin.id,body:text},include:{sender:{select:{id:true,name:true,role:true}}}});await prisma.chatThread.update({where:{id:thread.id},data:{updatedAt:new Date()}});io.to('chat-thread:'+thread.id).emit('chat:thread-message',{...m,threadId:thread.id});const recipient=thread.userAId===admin.id?thread.userBId:thread.userAId;io.to('user:'+recipient).emit('chat:thread-message',{...m,threadId:thread.id});}else{const m=await prisma.chatMessage.create({data:{orderId,senderId:admin.id,senderRole:'ADMIN',body:text},include:{sender:{select:{id:true,name:true,role:true}}}});io.to('chat:'+orderId).emit('chat:message',m);const order=await prisma.order.findUnique({where:{id:orderId},select:{customerId:true,driverId:true}});for(const id of new Set([order?.customerId,order?.driverId,admin.id].filter(Boolean)))io.to('user:'+id).emit('chat:message',m);}};
+ if(sender.role==='CUSTOMER'&&first)await send('Բարև ձեզ, հարգելի հաճախորդ։ Շնորհակալ ենք մեզ դիմելու և մեր ծառայություններից օգտվելու համար։ Շուտով կպատասխանենք ձեզ։');
+ const t=String(body||'').toLocaleLowerCase('hy-AM');let reply='';
+ if(/պատվեր|պատվիր|ամրագր|ծառայություն|սակագին/.test(t))reply='Պատվեր ձևակերպելուց առաջ կարող եք ծանոթանալ մեր ծառայություններին և սակագներին՝ https://stap-driver-api.onrender.com/#tariffs';
+ else if(/բողոք|դժգոհ|գանգատ|խնդիր|վատ սպասարկ/.test(t))reply='Ձեր դիմումը կարևոր է մեզ համար։ Խնդրում ենք գրեք բողոքի մանրամասները այստեղ․ ադմինիստրատորը կուսումնասիրի այն։';
+ else if(/ինչպես.*կապ|կապնվել|հեռախոս|զանգել|համար/.test(t)){const phone=String(content.contactPhone||process.env.SUPPORT_PHONE||'').trim();reply=phone?'Մեզ հետ կարող եք կապվել հեռախոսով՝ '+phone+'.':'Մեզ հետ կապվելու համար շարունակեք գրել այս չաթում․ ադմինիստրատորը կպատասխանի։';}
+ if(reply)await send(reply);
+ if(content.adminChatAvailability==='BUSY')await send('Հարգելի '+(sender.role==='DRIVER'?'վարորդ':'հաճախորդ')+'․ ադմինիստրատորը այս պահին զբաղված է։ Ձեր հարցը կուսումնասիրվի, և պատասխան կստանաք մոտավորապես 8–10 ժամվա ընթացքում։');
+ }
  // Private one-to-one support conversations (customer/driver ↔ admin; admin ↔ selected user).
  const isActiveOrderChatStatus=status=>['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(status);
  function canAccessOrderChat(user,order){
@@ -2029,11 +2040,11 @@ app.patch('/api/admin/users/:id/block', auth, only('ADMIN'), asyncRoute(async (r
    const input=z.object({message:z.string().trim().min(1).refine(value=>value.length<=2000||(value.length<=7000000&&/^STAP_AUDIO:data:audio\/(?:webm|mp4|ogg|mpeg|wav)(?:;codecs=[a-z0-9.-]+)?;base64,[A-Za-z0-9+/=]+$/.test(value)),'Հաղորդագրությունը չափազանց մեծ է կամ ձայնային ձևաչափը սխալ է։')}).parse(req.body);
    const thread=await getAccessibleChatThread(req.user,req.params.id);
    if(!thread)return res.status(403).json({error:'Այս չատը հասանելի չէ։'});
-   const message=await prisma.chatThreadMessage.create({data:{threadId:thread.id,senderId:req.user.id,body:input.message},include:{sender:{select:{id:true,name:true,role:true}}}});
+   const first=await prisma.chatThreadMessage.count({where:{threadId:thread.id}})===0;const message=await prisma.chatThreadMessage.create({data:{threadId:thread.id,senderId:req.user.id,body:input.message},include:{sender:{select:{id:true,name:true,role:true}}}});
    await prisma.chatThread.update({where:{id:thread.id},data:{updatedAt:new Date()}});
    const recipientId=thread.userAId===req.user.id?thread.userBId:thread.userAId;
    io.to('chat-thread:'+thread.id).emit('chat:thread-message',{...message,threadId:thread.id});
-   io.to('user:'+recipientId).emit('chat:thread-message',{...message,threadId:thread.id});
+   io.to('user:'+recipientId).emit('chat:thread-message',{...message,threadId:thread.id});\n   await stapAutoReply({thread,sender:req.user,body:input.message,first});
    res.status(201).json({message:{...message,threadId:thread.id}});
  }));
 
@@ -2049,10 +2060,10 @@ app.post('/api/orders/:id/chat',auth,asyncRoute(async(req,res)=>{
  const input=z.object({message:z.string().trim().min(1).refine(value=>value.length<=2000||(value.length<=7000000&&/^STAP_AUDIO:data:audio\/(?:webm|mp4|ogg|mpeg|wav)(?:;codecs=[a-z0-9.-]+)?;base64,[A-Za-z0-9+/=]+$/.test(value)),'Հաղորդագրությունը չափազանց մեծ է կամ ձայնային ձևաչափը սխալ է։')}).parse(req.body);
  const order=await prisma.order.findUnique({where:{id:req.params.id},select:{id:true,customerId:true,driverId:true,status:true}});
  if(!order||!canAccessOrderChat(req.user,order))return res.status(403).json({error:'Այս պատվերի չաթում հաղորդագրություն ուղարկելու իրավունք չունեք։'});
- const message=await prisma.chatMessage.create({data:{orderId:order.id,senderId:req.user.id,senderRole:req.user.role,body:input.message},include:{sender:{select:{id:true,name:true,role:true}}}});
+ const first=await prisma.chatMessage.count({where:{orderId:order.id}})===0;const message=await prisma.chatMessage.create({data:{orderId:order.id,senderId:req.user.id,senderRole:req.user.role,body:input.message},include:{sender:{select:{id:true,name:true,role:true}}}});
  io.to('chat:'+order.id).emit('chat:message',message);
  const recipients=[order.customerId,order.driverId,...(await prisma.user.findMany({where:{role:'ADMIN'},select:{id:true}})).map(x=>x.id)].filter(Boolean);
- for(const id of new Set(recipients))io.to('user:'+id).emit('chat:message',message);
+ for(const id of new Set(recipients))io.to('user:'+id).emit('chat:message',message);\n await stapAutoReply({orderId:order.id,sender:req.user,body:input.message,first});
  res.status(201).json({message});
 }));
 
