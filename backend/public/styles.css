@@ -7332,3 +7332,5 @@ body.driver-user-mode .driver-bottom-dock,body.driver-portal-mode .driver-bottom
 .staff-audit-output{max-height:240px;overflow:auto;font-size:12px}
 .staff-audit-output p{padding:8px 0;border-bottom:1px solid #e8dfd0;overflow-wrap:anywhere}
 @media(max-width:520px){.staff-permissions-grid{grid-template-columns:1fr}.staff-create-form,.staff-activation-form{padding:12px}.staff-member-actions{display:grid;grid-template-columns:1fr 1fr}.staff-member-actions .action{width:100%}.staff-code-result code{font-size:16px}}
+
+.staff-activation-form[hidden],.staff-code-result[hidden],#adminStaffPanel[hidden]{display:none!important}
