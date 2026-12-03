@@ -213,7 +213,7 @@ function openStapPdfArchive(title,content){
 
 function chatBodyMarkup(body){
  const value=String(body||'');
- if(value.startsWith('STAP_AUDIO:')){const src=value.slice(11);if(/^data:audio\/(?:webm|mp4|ogg|mpeg|wav);base64,[A-Za-z0-9+/=]+$/.test(src)&&src.length<7000000)return '<div class="stap-chat-audio"><span>Ձայնային հաղորդագրություն</span><audio controls preload="metadata" src="'+esc(src)+'"></audio></div>';return '<p>Ձայնային հաղորդագրությունը հնարավոր չէ բացել։</p>';}
+ if(value.startsWith('STAP_AUDIO:')){const src=value.slice(11);if(/^data:audio\/(?:webm|mp4|ogg|mpeg|wav)(?:;codecs=[a-z0-9.-]+)?;base64,[A-Za-z0-9+/=]+$/.test(src)&&src.length<7000000)return '<div class="stap-chat-audio"><span>Ձայնային հաղորդագրություն</span><audio controls preload="metadata" src="'+esc(src)+'"></audio></div>';return '<p>Ձայնային հաղորդագրությունը հնարավոր չէ բացել։</p>';}
  return '<p>'+esc(value)+'</p>';
 }
 function setupChatVoice(form){
