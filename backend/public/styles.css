@@ -7079,3 +7079,11 @@ body.driver-user-mode .driver-bottom-dock,body.driver-portal-mode .driver-bottom
 .stap-global-chat-inbox{max-height:min(70dvh,620px)!important}
 .stap-chat-inbox-list{max-height:min(64dvh,560px)!important}
 @media(max-width:520px){.stap-chat-window{width:calc(100vw - 16px)!important;height:min(76dvh,680px)!important;margin:0!important;border-radius:16px!important}.stap-chat-overlay{padding:8px!important}.stap-global-chat-launcher{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}}
+
+.stap-chat-message.stap-admin-sender strong{color:#f04444!important}
+.stap-chat-new input[data-chat-contact-search]{grid-column:1/-1;width:100%;min-width:0;padding:10px 11px;border:1px solid #8b6b3c;border-radius:8px;background:#0e0e0e;color:#fff;font-size:13px}
+.stap-chat-new select[data-chat-contact-select]{grid-column:1/-1;width:100%;min-width:0;padding:10px;border:1px solid #6b5938;border-radius:8px;background:#101010;color:#fff}
+.stap-chat-new button[data-create-direct-chat]{grid-column:1/-1;min-height:38px}
+.stap-global-chat-launcher{z-index:10060!important}
+.stap-global-chat-inbox{z-index:10061!important}
+.stap-chat-overlay{z-index:10062!important}
