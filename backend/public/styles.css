@@ -7069,3 +7069,13 @@ body.driver-user-mode .driver-bottom-dock,body.driver-portal-mode .driver-bottom
 .stap-chat-unread-badge[hidden]{display:none!important}
 .stap-global-chat-launcher.has-unread{animation:stap-chat-pulse 1.4s ease-in-out infinite}
 @keyframes stap-chat-pulse{0%,100%{box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 0 0 rgba(229,57,53,0)}50%{box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 0 7px rgba(229,57,53,.18)}}
+
+/* Keep the launcher circular and let users move it clear of bottom controls. */
+.stap-global-chat-launcher{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:0!important;gap:0!important;border-radius:50%!important;position:fixed!important;touch-action:none!important}
+.stap-global-chat-launcher b{display:none!important}
+.stap-global-chat-launcher span{font-size:22px!important}
+.stap-chat-overlay{align-items:center!important;justify-content:center!important;padding:10px!important;background:rgba(0,0,0,.46)!important;pointer-events:auto!important}
+.stap-chat-window{width:min(94vw,540px)!important;height:min(76dvh,700px)!important;margin:0!important}
+.stap-global-chat-inbox{max-height:min(70dvh,620px)!important}
+.stap-chat-inbox-list{max-height:min(64dvh,560px)!important}
+@media(max-width:520px){.stap-chat-window{width:calc(100vw - 16px)!important;height:min(76dvh,680px)!important;margin:0!important;border-radius:16px!important}.stap-chat-overlay{padding:8px!important}.stap-global-chat-launcher{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}}
