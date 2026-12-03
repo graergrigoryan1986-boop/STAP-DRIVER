@@ -46,3 +46,31 @@ body.admin-user-mode .account-card:has(#dashboard.admin-light){background:#e5e8e
 #dashboard.admin-light #adminBalancePanel{border-top:5px solid #16a34a!important}
 #dashboard.admin-light #adminRatingsPanel{border-top:5px solid #db2777!important}
 @media(max-width:700px){#dashboard.admin-light{padding:10px!important}#dashboard.admin-light .admin-dashboard-header{padding:14px!important}#dashboard.admin-light [data-admin-tab]{font-size:11px!important;padding:9px!important}}
+
+
+/* Admin navigation: vivid, unmistakable colors matching the dashboard reference */
+#dashboard.admin-light .admin-main-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;background:#e2e8f0!important;padding:10px!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab]{min-height:42px!important;border:1px solid transparent!important;border-left-width:5px!important;border-radius:11px!important;font-weight:850!important;transition:filter .15s,transform .15s!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab="orders"]{background:#d9f5ee!important;color:#075e50!important;border-color:#74cbb8!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab="new-order"]{background:#dff5fb!important;color:#07566b!important;border-color:#75cde0!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab="drivers"]{background:#dce9ff!important;color:#174a9a!important;border-color:#7eabf4!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab="customers"]{background:#eee4ff!important;color:#5b2c91!important;border-color:#b99ae8!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab="photos"]{background:#fff0d8!important;color:#8b4b08!important;border-color:#f0bd69!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab="ratings"]{background:#ffe1ec!important;color:#92244d!important;border-color:#ee8daf!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab="balance"]{background:#ddf5df!important;color:#17602b!important;border-color:#83cf8d!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab="ledger"]{background:#e5eaf0!important;color:#334155!important;border-color:#94a3b8!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab="tariffs"]{background:#ffe8d8!important;color:#91420b!important;border-color:#f3a56f!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab="site"]{background:#e8e5ff!important;color:#4338a5!important;border-color:#aaa4f5!important}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab]:hover{filter:brightness(.97)!important;transform:translateY(-1px)}
+#dashboard.admin-light .admin-main-nav>[data-admin-tab].active{outline:2px solid currentColor!important;outline-offset:1px!important;filter:saturate(1.15)!important}
+#dashboard.admin-light #adminRatingsPanel{background:#fff!important;border-top:5px solid #db2777!important}
+#dashboard.admin-light .admin-rating-subnav{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:14px 0!important;padding:10px!important;background:#fce7f3!important;border-radius:12px!important}
+#dashboard.admin-light .admin-rating-subnav button{flex:1 1 240px!important;min-height:44px!important;padding:10px 14px!important;border:1px solid #f0a5c4!important;border-radius:10px!important;background:#fff!important;color:#84234a!important;font-weight:850!important}
+#dashboard.admin-light .admin-rating-subnav button.active{background:#be185d!important;color:#fff!important;border-color:#9d174d!important}
+#dashboard.admin-light .rating-person{padding:14px!important;border:1px solid #d7deea!important;border-radius:13px!important;margin:12px 0!important}
+#dashboard.admin-light .rating-person.rating-driver{background:#eaf2ff!important;border-left:6px solid #3b82f6!important}
+#dashboard.admin-light .rating-person.rating-passenger{background:#fff0f5!important;border-left:6px solid #db2777!important}
+#dashboard.admin-light .rating-admin-row{background:#fff!important;border:1px solid #e4d4de!important;border-radius:10px!important;padding:12px!important;margin:8px 0!important}
+#dashboard.admin-light .rating-admin-row .action{background:#db2777!important;color:#fff!important;border-color:#be185d!important}
+#dashboard.admin-light .rating-order-details{margin-top:8px!important;padding:10px!important;background:#f8fafc!important;border:1px solid #cbd5e1!important;border-radius:9px!important;color:#253247!important}
+@media(max-width:760px){#dashboard.admin-light .admin-main-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
