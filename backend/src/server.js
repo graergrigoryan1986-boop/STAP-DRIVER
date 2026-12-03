@@ -2064,7 +2064,8 @@ app.post('/api/orders/:id/chat',auth,asyncRoute(async(req,res)=>{
  const first=await prisma.chatMessage.count({where:{orderId:order.id}})===0;const message=await prisma.chatMessage.create({data:{orderId:order.id,senderId:req.user.id,senderRole:req.user.role,body:input.message},include:{sender:{select:{id:true,name:true,role:true}}}});
  io.to('chat:'+order.id).emit('chat:message',message);
  const recipients=[order.customerId,order.driverId,...(await prisma.user.findMany({where:{role:'ADMIN'},select:{id:true}})).map(x=>x.id)].filter(Boolean);
- for(const id of new Set(recipients))io.to('user:'+id).emit('chat:message',message);\n await stapAutoReply({orderId:order.id,sender:req.user,body:input.message,first});
+ for(const id of new Set(recipients))io.to('user:'+id).emit('chat:message',message);
+ await stapAutoReply({orderId:order.id,sender:req.user,body:input.message,first});
  res.status(201).json({message});
 }));
 
