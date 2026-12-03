@@ -2029,7 +2029,7 @@ app.patch('/api/admin/users/:id/block', auth, only('ADMIN'), asyncRoute(async (r
    const message=await prisma.chatThreadMessage.create({data:{threadId:thread.id,senderId:req.user.id,body:input.message},include:{sender:{select:{id:true,name:true,role:true}}}});
    await prisma.chatThread.update({where:{id:thread.id},data:{updatedAt:new Date()}});
    const recipientId=thread.userAId===req.user.id?thread.userBId:thread.userAId;
-   io.to('chat-thread:'+thread.id).emit('chat:thread-message',message);
+   io.to('chat-thread:'+thread.id).emit('chat:thread-message',{...message,threadId:thread.id});
    io.to('user:'+recipientId).emit('chat:thread-message',{...message,threadId:thread.id});
    res.status(201).json({message:{...message,threadId:thread.id}});
  }));
