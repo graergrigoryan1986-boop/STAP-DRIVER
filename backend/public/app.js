@@ -229,37 +229,78 @@ function chatBodyMarkup(body){
  if(value.startsWith('STAP_AUDIO:')){
   const src=value.slice(11);
   if(/^data:audio\/(?:webm|mp4|ogg|mpeg|wav)(?:;codecs=[a-z0-9.,_-]+)?;base64,[A-Za-z0-9+/=]+$/i.test(src)&&src.length<7000000){
-   return '<div class="stap-chat-audio"><span>Ձայնային հաղորդագրություն</span><audio controls playsinline preload="auto" controlslist="nodownload" data-stap-audio-src="'+esc(src)+'">Ձեր դիտարկիչը չի աջակցում ձայնային նվագարկմանը։</audio><small class="stap-audio-fallback">Ձայնի նվագարկումը պատրաստվում է…</small></div>';
+   return '<div class="stap-chat-audio" data-stap-audio-player><span>Ձայնային հաղորդագրություն</span><audio controls playsinline preload="metadata" controlslist="nodownload" data-stap-audio-src="'+esc(src)+'">Ձեր դիտարկիչը չի աջակցում ձայնային նվագարկմանը։</audio><button type="button" class="stap-audio-web-play" data-stap-audio-play data-stap-audio-src="'+esc(src)+'">▶ Լսել այլ նվագարկիչով</button><small class="stap-audio-fallback">Եթե հիմնական նվագարկիչը ձայն չի տալիս, սեղմեք «Լսել այլ նվագարկիչով»։</small></div>';
   }
   return '<p>Ձայնային հաղորդագրությունը հնարավոր չէ բացել։</p>';
  }
  return '<p>'+esc(value)+'</p>';
 }
-// Android WebView and some mobile browsers do not reliably play large audio data-URLs.
-// Convert chat recordings to local Blob URLs before handing them to the native audio player.
+// Prepare the native player and provide a Web Audio fallback for Android WebViews
+// that cannot decode or render the browser's WAV audio control.
 function prepareStapChatAudio(root=document){
  const nodes=[];
- if(root.matches?.('audio[data-stap-audio-src]'))nodes.push(root);
- root.querySelectorAll?.('audio[data-stap-audio-src]').forEach(node=>nodes.push(node));
- for(const audio of nodes){
-  if(audio.dataset.stapAudioReady==='1')continue;
-  audio.dataset.stapAudioReady='1';
-  try{
-   const dataUrl=audio.getAttribute('data-stap-audio-src')||'';
-   const match=dataUrl.match(/^data:(audio\/[a-z0-9.+-]+)(?:;codecs=[a-z0-9.,_-]+)?;base64,([A-Za-z0-9+/=]+)$/i);
-   if(!match)throw new Error('Ձայնային ֆայլի ձևաչափը սխալ է։');
-   const binary=atob(match[2]),bytes=new Uint8Array(binary.length);
-   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-   const blob=new Blob([bytes],{type:match[1]});
-   if(blob.size<=44)throw new Error('Ձայնային ֆայլը դատարկ է։');
-   audio.src=URL.createObjectURL(blob);
-   audio.preload='auto';
-   audio.addEventListener('canplay',()=>{const note=audio.parentElement?.querySelector('.stap-audio-fallback');if(note)note.textContent='Պատրաստ է նվագարկման։';},{once:true});
-   audio.addEventListener('error',()=>{const note=audio.parentElement?.querySelector('.stap-audio-fallback');if(note)note.textContent='Ձայնը չբացվեց այս սարքում։ Խնդրում ենք կրկին ուղարկել ձայնայինը։';});
-   audio.load();
-  }catch(error){
-   const note=audio.parentElement?.querySelector('.stap-audio-fallback');
-   if(note)note.textContent=error.message||'Չհաջողվեց բացել ձայնայինը։';
+ if(root.matches?.('[data-stap-audio-player]'))nodes.push(root);
+ root.querySelectorAll?.('[data-stap-audio-player]').forEach(node=>nodes.push(node));
+ for(const player of nodes){
+  if(player.dataset.stapAudioReady==='1')continue;
+  player.dataset.stapAudioReady='1';
+  const audio=player.querySelector('audio[data-stap-audio-src]');
+  const button=player.querySelector('[data-stap-audio-play]');
+  if(audio){
+   try{
+    const dataUrl=audio.getAttribute('data-stap-audio-src')||'';
+    const match=dataUrl.match(/^data:(audio\/[a-z0-9.+-]+)(?:;codecs=[a-z0-9.,_-]+)?;base64,([A-Za-z0-9+/=]+)$/i);
+    if(!match)throw new Error('Ձայնային ֆայլի ձևաչափը սխալ է։');
+    const binary=atob(match[2]),bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    if(bytes.length<=44)throw new Error('Ձայնային ֆայլը դատարկ է։');
+    const blob=new Blob([bytes],{type:match[1]});
+    audio.src=URL.createObjectURL(blob);
+    audio.preload='metadata';
+    audio.addEventListener('canplay',()=>{const note=player.querySelector('.stap-audio-fallback');if(note)note.textContent='Պատրաստ է նվագարկման։';},{once:true});
+    audio.addEventListener('error',()=>{const note=player.querySelector('.stap-audio-fallback');if(note)note.textContent='Հիմնական նվագարկիչը չի աջակցում այս ֆայլը․ օգտագործեք ներքևի կոճակը։';});
+    audio.load();
+   }catch(error){
+    const note=player.querySelector('.stap-audio-fallback');
+    if(note)note.textContent=error.message||'Հիմնական նվագարկիչը չբացվեց․ փորձեք այլ նվագարկիչը։';
+   }
+  }
+  if(button&&!button.dataset.bound){
+   button.dataset.bound='1';
+   let context=null,source=null;
+   button.addEventListener('click',async()=>{
+    if(source){
+     try{source.stop()}catch(_){}
+     source=null;
+     button.textContent='▶ Լսել այլ նվագարկիչով';
+     button.disabled=false;
+     return;
+    }
+    const dataUrl=button.getAttribute('data-stap-audio-src')||'';
+    const match=dataUrl.match(/^data:audio\/[a-z0-9.+-]+(?:;codecs=[a-z0-9.,_-]+)?;base64,([A-Za-z0-9+/=]+)$/i);
+    if(!match){const note=player.querySelector('.stap-audio-fallback');if(note)note.textContent='Ձայնային ֆայլի ձևաչափը սխալ է։';return;}
+    button.disabled=true;
+    try{
+     const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+     if(!AudioContextClass)throw new Error('Այս սարքը չի աջակցում ձայնի այլընտրանքային նվագարկմանը։');
+     const binary=atob(match[1]),bytes=new Uint8Array(binary.length);
+     for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+     context=context||new AudioContextClass();
+     await context.resume();
+     const decoded=await context.decodeAudioData(bytes.buffer.slice(0));
+     source=context.createBufferSource();
+     source.buffer=decoded;
+     source.connect(context.destination);
+     source.onended=()=>{source=null;button.textContent='▶ Լսել այլ նվագարկիչով';button.disabled=false;};
+     source.start(0);
+     button.textContent='■ Կանգնեցնել';
+     button.disabled=false;
+    }catch(error){
+     source=null;button.disabled=false;
+     const note=player.querySelector('.stap-audio-fallback');
+     if(note)note.textContent=error.message||'Չհաջողվեց նվագարկել ձայնային հաղորդագրությունը։';
+    }
+   });
   }
  }
 }
