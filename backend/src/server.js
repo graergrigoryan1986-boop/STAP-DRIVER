@@ -2026,7 +2026,7 @@ app.patch('/api/admin/users/:id/block', auth, only('ADMIN'), asyncRoute(async (r
    res.json({messages});
  }));
  app.post('/api/chats/:id/messages',auth,asyncRoute(async(req,res)=>{
-   const input=z.object({message:z.string().trim().min(1).max(2000)}).parse(req.body);
+   const input=z.object({message:z.string().trim().min(1).refine(value=>value.length<=2000||(value.length<=7000000&&/^STAP_AUDIO:data:audio\\/(?:webm|mp4|ogg|mpeg|wav);base64,[A-Za-z0-9+/=]+$/.test(value)),'Հաղորդագրությունը չափազանց մեծ է կամ ձայնային ձևաչափը սխալ է։')}).parse(req.body);
    const thread=await getAccessibleChatThread(req.user,req.params.id);
    if(!thread)return res.status(403).json({error:'Այս չատը հասանելի չէ։'});
    const message=await prisma.chatThreadMessage.create({data:{threadId:thread.id,senderId:req.user.id,body:input.message},include:{sender:{select:{id:true,name:true,role:true}}}});
@@ -2046,7 +2046,7 @@ app.get('/api/orders/:id/chat',auth,asyncRoute(async(req,res)=>{
  res.json({messages});
 }));
 app.post('/api/orders/:id/chat',auth,asyncRoute(async(req,res)=>{
- const input=z.object({message:z.string().trim().min(1).max(2000)}).parse(req.body);
+ const input=z.object({message:z.string().trim().min(1).refine(value=>value.length<=2000||(value.length<=7000000&&/^STAP_AUDIO:data:audio\\/(?:webm|mp4|ogg|mpeg|wav);base64,[A-Za-z0-9+/=]+$/.test(value)),'Հաղորդագրությունը չափազանց մեծ է կամ ձայնային ձևաչափը սխալ է։')}).parse(req.body);
  const order=await prisma.order.findUnique({where:{id:req.params.id},select:{id:true,customerId:true,driverId:true,status:true}});
  if(!order||!canAccessOrderChat(req.user,order))return res.status(403).json({error:'Այս պատվերի չաթում հաղորդագրություն ուղարկելու իրավունք չունեք։'});
  const message=await prisma.chatMessage.create({data:{orderId:order.id,senderId:req.user.id,senderRole:req.user.role,body:input.message},include:{sender:{select:{id:true,name:true,role:true}}}});
