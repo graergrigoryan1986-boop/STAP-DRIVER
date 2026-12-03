@@ -120,6 +120,7 @@ model User {
   skippedOrders SkippedOrder[]
   driverPhotos DriverPhoto[]
   notifications Notification[]
+  chatMessages ChatMessage[]
 }
 
 model Order {
@@ -184,6 +185,7 @@ model Order {
   customer User  @relation("CustomerOrders", fields: [customerId], references: [id])
   driver   User? @relation("DriverOrders", fields: [driverId], references: [id])
   ratings  Rating[]
+  chatMessages ChatMessage[]
   skippedBy SkippedOrder[]
   @@index([status, createdAt])
   @@index([driverId, status])
@@ -259,4 +261,20 @@ model Notification {
  createdAt DateTime @default(now())
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  @@index([userId,createdAt])
+}
+
+
+model ChatMessage {
+  id         String   @id @default(cuid())
+  orderId    String
+  senderId   String
+  senderRole Role
+  body       String   @db.VarChar(2000)
+  createdAt  DateTime @default(now())
+
+  order  Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sender User  @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@index([senderId, createdAt])
 }
