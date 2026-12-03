@@ -6959,3 +6959,67 @@ body.photo-verification-open{overflow:auto!important;height:auto!important;overs
 
 /* Strict admin section isolation: only the selected section is visible */
 #dashboard.admin-light .admin-overview[hidden],#dashboard.admin-light [id^="admin"][hidden]{display:none!important}
+
+
+/* STAP ADMIN color rules: preserve the existing luxury palette while making actions unmistakable. */
+#dashboard.admin-light button[type="submit"],
+#dashboard.admin-light button[id*="save" i],
+#dashboard.admin-light button[class*="save" i],
+#dashboard.admin-light .save-button,
+#dashboard.admin-light .admin-save-button{background:linear-gradient(135deg,#35b96b,#168348)!important;border:1px solid #168348!important;color:#fff!important;box-shadow:0 3px 10px rgba(22,131,72,.2)!important}
+#dashboard.admin-light [data-request-vehicle-photos],
+#dashboard.admin-light [data-request-document-photos],
+#dashboard.admin-light [data-request-selfie],
+#dashboard.admin-light [class*="requirement" i] button,
+#dashboard.admin-light button.action.warning{background:linear-gradient(135deg,#ffbd58,#ed861d)!important;border:1px solid #db7812!important;color:#241505!important}
+#dashboard.admin-light .driver-review-approved,
+#dashboard.admin-light .verified-badge,
+#dashboard.admin-light .driver-verified-check,
+#dashboard.admin-light .driver-verified-pill,
+#dashboard.admin-light .admin-status-approved,
+#dashboard.admin-light [data-verification-status="APPROVED"]{color:#138348!important;background:rgba(38,174,95,.14)!important;border:1px solid rgba(38,174,95,.45)!important}
+#dashboard.admin-light .driver-review-rejected,
+#dashboard.admin-light .rejected-badge,
+#dashboard.admin-light .admin-status-rejected,
+#dashboard.admin-light [data-verification-status="REJECTED"]{color:#c62828!important;background:rgba(220,38,38,.12)!important;border:1px solid rgba(220,38,38,.42)!important}
+
+/* Driver app compact switch controls and premium profile header. */
+.driver-availability-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.driver-presence-switch,.driver-delivery-inline{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-height:42px!important;padding:7px 12px!important;border:1px solid rgba(210,174,91,.5)!important;border-radius:999px!important;background:#171717!important;color:#f4ead2!important;font-size:12px!important;font-weight:800!important;letter-spacing:.025em}
+.driver-presence-switch.active{border-color:#2fa866!important;background:rgba(35,153,83,.15)!important;color:#8ee0ad!important}
+.driver-delivery-inline.active{border-color:#d6ad5b!important;background:rgba(214,173,91,.14)!important;color:#f3d28a!important}
+.driver-switch-track{display:inline-flex;align-items:center;flex:0 0 34px;width:34px;height:19px;padding:2px;border-radius:99px;background:#555;transition:background .18s}
+.driver-switch-track i{display:block;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .18s}
+.driver-presence-switch.active .driver-switch-track{background:#239653}
+.driver-presence-switch.active .driver-switch-track i,.driver-delivery-inline.active .driver-switch-track i{transform:translateX(15px)}
+.driver-delivery-inline.active .driver-switch-track{background:#b58b3e}
+.driver-availability-actions button:disabled{opacity:.48}
+.driver-user-mode #welcomeAvatar{width:66px!important;height:66px!important;min-width:66px!important;min-height:66px!important;border-radius:50%!important}
+.driver-user-mode .account-head .welcome-line{gap:9px!important}
+.driver-user-mode .account-head .account-meta,
+.driver-user-mode .account-head .driver-wallet-quick-button{font-size:11px!important}
+.driver-user-mode .account-head .driver-wallet-quick-button{min-height:34px!important;padding:6px 9px!important;gap:6px!important}
+.driver-user-mode .account-head .driver-wallet-quick-button>span:first-child{font-size:14px!important}
+.driver-user-mode .account-head .driver-wallet-quick-button strong{font-size:12px!important}
+.driver-user-mode .account-head .driver-verified-check{width:17px!important;height:17px!important;font-size:11px!important}
+.driver-user-mode .account-head .driver-presence-dot{width:9px!important;height:9px!important}
+.driver-user-mode #logout{min-height:34px!important;padding:7px 12px!important;font-size:12px!important}
+
+/* Three-party order chat. */
+.stap-chat-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(0,0,0,.68)}
+.stap-chat-overlay[hidden]{display:none!important}
+.stap-chat-window{display:flex;flex-direction:column;width:min(100%,520px);height:min(78vh,680px);overflow:hidden;border:1px solid rgba(214,177,96,.55);border-radius:18px;background:linear-gradient(155deg,#171717,#090909);color:#f7f1e4;box-shadow:0 18px 55px rgba(0,0,0,.5)}
+.stap-chat-window>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(214,177,96,.28)}
+.stap-chat-window>header>div{display:grid;gap:4px}.stap-chat-window>header strong{color:#e7c77f;font-size:13px;letter-spacing:.06em}.stap-chat-window>header small,.stap-chat-participants{font-size:10px;color:#b9ae99}
+.stap-chat-window>header button{width:34px;height:34px;border:1px solid #77613a;border-radius:50%;background:#211d16;color:#f3d28a;font-size:24px}
+#stapChatMessages{display:flex;flex:1;flex-direction:column;gap:9px;overflow:auto;padding:13px}
+.stap-chat-message{max-width:88%;padding:9px 11px;border:1px solid rgba(214,177,96,.2);border-radius:12px;background:#222;align-self:flex-start}
+.stap-chat-message.own{align-self:flex-end;background:#2a261d;border-color:rgba(214,177,96,.42)}
+.stap-chat-message>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.stap-chat-message strong{font-size:11px;color:#e5c57e}.stap-chat-message small{font-size:9px;color:#aaa}.stap-chat-message p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+.stap-chat-empty{margin:auto;text-align:center;color:#b9ae99;font-size:12px}
+#stapChatForm{display:grid;grid-template-columns:1fr 104px;gap:8px;padding:10px 12px;border-top:1px solid rgba(214,177,96,.22)}
+#stapChatForm textarea{min-width:0;resize:none;border:1px solid #6b5938;border-radius:10px;background:#101010;color:#fff;padding:10px;font:inherit;font-size:13px}
+#stapChatForm button{border:0;border-radius:10px;background:linear-gradient(135deg,#efd38e,#bd9145);color:#17120a;font-size:11px;font-weight:900}
+.stap-chat-participants{padding:0 13px 11px;text-align:center}
+.stap-order-chat-button{width:100%;margin-top:9px;border-color:rgba(214,177,96,.48)!important;color:#e9ca83!important}
+@media(max-width:520px){.stap-chat-overlay{padding:0}.stap-chat-window{width:100%;height:min(82vh,700px);border-radius:18px 18px 0 0}}
