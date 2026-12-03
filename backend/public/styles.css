@@ -6951,3 +6951,7 @@ body.photo-verification-open{overflow:auto!important;height:auto!important;overs
 
 /* STAP ADMIN: show only the header and section navigation until an icon is selected */
 #dashboard.admin-light:not(.admin-section-open)>:not(.admin-dashboard-header):not(.admin-main-nav){display:none!important}
+
+
+/* Each admin icon opens only its matching content panel */
+#dashboard.admin-light.admin-section-open>.admin-overview{display:none!important}
