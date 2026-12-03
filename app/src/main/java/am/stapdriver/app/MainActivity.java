@@ -169,6 +169,16 @@ public class MainActivity extends Activity {
                     openGoogleMapsNavigation(uri.getQueryParameter("q"), uri.toString());
                     return true;
                 }
+                if ("intent".equalsIgnoreCase(scheme)) {
+                    try {
+                        Intent mapsIntent=Intent.parseUri(uri.toString(),Intent.URI_INTENT_SCHEME);
+                        startActivity(mapsIntent);
+                    } catch (Exception failed) {
+                        try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.google.com/maps/"))); }
+                        catch (Exception ignored) { }
+                    }
+                    return true;
+                }
                 if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
                     String host=uri.getHost()==null?"":uri.getHost().toLowerCase(Locale.ROOT);
                     if ((host.equals("google.com") || host.endsWith(".google.com") || host.equals("maps.google.com"))
