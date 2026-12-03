@@ -7023,3 +7023,8 @@ body.photo-verification-open{overflow:auto!important;height:auto!important;overs
 .stap-chat-participants{padding:0 13px 11px;text-align:center}
 .stap-order-chat-button{width:100%;margin-top:9px;border-color:rgba(214,177,96,.48)!important;color:#e9ca83!important}
 @media(max-width:520px){.stap-chat-overlay{padding:0}.stap-chat-window{width:100%;height:min(82vh,700px);border-radius:18px 18px 0 0}}
+
+#dashboard.admin-light .driver-verification-admin-message.is-approved{color:#138348!important;background:rgba(38,174,95,.12)!important;border:1px solid rgba(38,174,95,.35)!important;border-radius:10px!important;padding:10px 12px!important;font-weight:800!important}
+#dashboard.admin-light .driver-verification-admin-message.is-rejected{color:#c62828!important;background:rgba(220,38,38,.1)!important;border:1px solid rgba(220,38,38,.35)!important;border-radius:10px!important;padding:10px 12px!important;font-weight:800!important}
+#dashboard.admin-light button[data-driver-decision="APPROVED"],#dashboard.admin-light button[data-decision="APPROVED"]{background:linear-gradient(135deg,#35b96b,#168348)!important;color:#fff!important}
+#dashboard.admin-light button[data-driver-decision="REJECTED"],#dashboard.admin-light button[data-decision="REJECTED"]{background:linear-gradient(135deg,#f16a6a,#b91c1c)!important;color:#fff!important}
