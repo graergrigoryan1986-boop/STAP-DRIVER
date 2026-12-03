@@ -7049,3 +7049,9 @@ body.driver-user-mode .driver-bottom-dock button{min-height:48px!important}
 .stap-chat-window{pointer-events:auto!important;margin-right:0!important;margin-bottom:70px!important}
 @media(max-width:520px){.stap-chat-overlay{padding:8px!important}.stap-chat-window{width:min(100%,420px)!important;height:min(72vh,650px)!important;margin:0 0 64px!important}.stap-global-chat-launcher{right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}.stap-global-chat-inbox{right:10px!important;bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}}
 @media print{.stap-global-chat-launcher,.stap-global-chat-inbox{display:none!important}}
+
+/* Keep the floating chat clear of the driver's persistent bottom navigation. */
+body.driver-user-mode .stap-global-chat-launcher{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+body.driver-user-mode .stap-global-chat-inbox{bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}
+body.driver-user-mode .stap-chat-window{margin-bottom:126px!important}
+@media(max-width:520px){body.driver-user-mode .stap-global-chat-launcher{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}body.driver-user-mode .stap-global-chat-inbox{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}}
