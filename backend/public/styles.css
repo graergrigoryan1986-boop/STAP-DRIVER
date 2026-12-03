@@ -6955,3 +6955,7 @@ body.photo-verification-open{overflow:auto!important;height:auto!important;overs
 
 /* Each admin icon opens only its matching content panel */
 #dashboard.admin-light.admin-section-open>.admin-overview{display:none!important}
+
+
+/* Strict admin section isolation: only the selected section is visible */
+#dashboard.admin-light .admin-overview[hidden],#dashboard.admin-light [id^="admin"][hidden]{display:none!important}
