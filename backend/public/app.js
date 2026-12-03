@@ -234,7 +234,7 @@ document.addEventListener('click',event=>{const button=event.target.closest('[da
 let activeDirectChatThreadId=null;
 function directChatMessageMarkup(item){return '<article class="stap-chat-message '+(String(item.senderId)===String(currentUser?.id||'')?'own ':'')+(item.sender?.role==='ADMIN'?'stap-admin-sender':'')+'"><div><strong>'+esc(item.sender?.name||'Օգտատեր')+'</strong><small>'+(item.sender?.role==='ADMIN'?'ԱԴՄԻՆ · ':'')+new Date(item.createdAt).toLocaleString('hy-AM')+'</small></div><p>'+esc(item.body||'')+'</p></article>';}
 async function openDirectChat(threadId,otherName){
- activeDirectChatThreadId=String(threadId);
+ activeDirectChatThreadId=String(threadId);clearChatUnread('thread:'+activeDirectChatThreadId);
  let modal=document.querySelector('#stapDirectChatModal');
  if(!modal){
   modal=document.createElement('div');modal.id='stapDirectChatModal';modal.className='stap-chat-overlay';
@@ -270,9 +270,9 @@ async function openGlobalChatInbox(){
  panel.hidden=false;const list=panel.querySelector('.stap-chat-inbox-list');list.innerHTML='<p>Բեռնվում են խոսակցությունները…</p>';
  try{
   const [chatData,contactsData,orderData]=await Promise.all([api('/api/chats'),api('/api/chats/contacts'),currentUser.role==='ADMIN'?api('/api/admin/orders/history'):api('/api/orders/mine')]);
-  const threads=chatData.threads||[],contacts=contactsData.contacts||[];
+  const threads=chatData.threads||[],contacts=contactsData.contacts||[];threads.forEach(t=>{const key='thread:'+t.id;if(t.unreadCount)unreadChatByOrder.set(key,t.unreadCount);else unreadChatByOrder.delete(key);});updateChatUnreadBadge();
   const orders=(orderData.orders||[]).filter(order=>order&&order.id&&(currentUser.role==='ADMIN'||(['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(order.status)&&(currentUser.role==='CUSTOMER'?true:order.driverId===currentUser.id))));
-  const contactOptions=contacts.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.name)+' · '+(u.role==='ADMIN'?'Ադմին':u.role==='DRIVER'?'Վարորդ':'Հաճախորդ')+'</option>').join('');
+  const contactOptions=contacts.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.name)+' · '+esc(u.phone||'Հեռախոս չկա')+' · '+(u.role==='ADMIN'?'Ադմին':u.role==='DRIVER'?'Վարորդ':'Հաճախորդ')+'</option>').join('');
   list.innerHTML=(currentUser.role==='ADMIN'?'<div class="stap-chat-new stap-admin-chat-search"><label>ԳՐԵԼ ՀԱՃԱԽՈՐԴԻՆ ԿԱՄ ՎԱՐՈՐԴԻՆ</label><input type="search" data-chat-contact-search placeholder="Փնտրել անունով կամ հեռախոսահամարով"><select data-chat-contact-select><option value="">Մուտքագրեք անունը կամ հեռախոսը</option>'+contactOptions+'</select><button type="button" data-create-direct-chat>ԳՐԵԼ</button></div>':(contacts.length?'<div class="stap-chat-new"><label>ԱԴՄԻՆԻՆ ԱՆՀԱՏԱԿԱՆ ՆԱՄԱԿ</label><button type="button" data-create-admin-chat data-recipient-id="'+esc(contacts[0].id)+'">ԴԻՄԵԼ ԱԴՄԻՆԻՆ</button></div>':''))+
    '<strong class="stap-chat-section-title">ԱՆՀԱՏԱԿԱՆ ՉԱԹԵՐ</strong>'+
    (threads.length?threads.map(t=>'<button type="button" data-inbox-thread="'+esc(t.id)+'" data-other-name="'+esc(t.otherUser?.name||'')+'"><strong>'+esc(t.otherUser?.name||'Օգտատեր')+'</strong><span>'+esc(t.messages?.[0]?.body||'Նոր խոսակցություն')+'</span><small>'+(t.unreadCount?'<b class="stap-inline-unread">'+t.unreadCount+'</b> չկարդացած · ':'')+new Date(t.updatedAt).toLocaleString('hy-AM')+'</small></button>').join(''):'<p class="stap-chat-empty">Անհատական չատեր դեռ չկան։</p>')+
