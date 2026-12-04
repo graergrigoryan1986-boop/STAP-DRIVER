@@ -17,6 +17,7 @@ enum Role {
 enum OrderStatus {
   OPEN
   ACCEPTED
+  EN_ROUTE
   ARRIVED
   IN_PROGRESS
   COMPLETED
