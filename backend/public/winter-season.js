@@ -7,6 +7,7 @@
   var EXPIRES_AT=Date.UTC(2027,0,12,20,1,0);
   var expiryCheck=null;
   function removeWinter(){
+    document.body&&document.body.classList.remove('stap-winter-active');
     document.querySelectorAll('.stap-winter-layer,.stap-winter-corner,.stap-winter-gold-star').forEach(function(node){node.remove();});
     if(expiryCheck!==null){window.clearInterval(expiryCheck);expiryCheck=null;}
     window.__stapWinterDecorExpired=true;
@@ -15,6 +16,7 @@
   function mount(){
     if(isExpired()){removeWinter();return;}
     if(!document.body||document.querySelector('.stap-winter-layer'))return;
+    document.body.classList.add('stap-winter-active');
     var layer=document.createElement('div');
     layer.className='stap-winter-layer';
     layer.setAttribute('aria-hidden','true');
