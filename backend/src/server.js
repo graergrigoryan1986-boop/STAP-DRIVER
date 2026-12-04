@@ -2115,6 +2115,21 @@ app.patch('/api/admin/users/:id/block', auth, permit('users.manage'), asyncRoute
       timer.unref?.();
     }
   }
+  app.get('/api/admin/chat-availability',auth,asyncRoute(async(req,res)=>{
+    if(req.user.role!=='ADMIN')return res.status(403).json({error:'Միայն ադմինը կարող է փոխել չաթի հասանելիությունը։'});
+    const row=await prisma.siteContent.findUnique({where:{id:'main'}});
+    const status=row?.content?.adminChatAvailability==='BUSY'?'BUSY':'AVAILABLE';
+    res.json({status});
+  }));
+  app.patch('/api/admin/chat-availability',auth,asyncRoute(async(req,res)=>{
+    if(req.user.role!=='ADMIN')return res.status(403).json({error:'Միայն ադմինը կարող է փոխել չաթի հասանելիությունը։'});
+    const {status}=z.object({status:z.enum(['AVAILABLE','BUSY'])}).parse(req.body);
+    const row=await prisma.siteContent.findUnique({where:{id:'main'}});
+    const content={...(row?.content&&typeof row.content==='object'?row.content:{}),adminChatAvailability:status};
+    await prisma.siteContent.upsert({where:{id:'main'},create:{id:'main',content},update:{content}});
+    res.json({status,message:status==='BUSY'?'Չաթի կարգավիճակը՝ զբաղված։':'Չաթի կարգավիճակը՝ հասանելի։'});
+  }));
+
   // Private one-to-one support conversations (customer/driver ↔ admin; admin ↔ selected user).
  const isActiveOrderChatStatus=status=>['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(status);
  function canAccessOrderChat(user,order){
