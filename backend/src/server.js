@@ -1574,7 +1574,7 @@ app.post('/api/drivers/location', auth, only('DRIVER'), verifiedDriver, asyncRou
     latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180),
     orderId: z.string().min(1).max(100)
   }).parse(req.body);
-  const order = await prisma.order.findFirst({ where: { id: orderId, driverId: req.user.id, status: { in: ['ACCEPTED', 'ARRIVED', 'IN_PROGRESS'] } }, select: { id: true, customerId: true, driverId: true } });
+  const order = await prisma.order.findFirst({ where: { id: orderId, driverId: req.user.id, status: { in: ['ACCEPTED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS'] } }, select: { id: true, customerId: true, driverId: true } });
   if (!order) return res.status(404).json({ error: 'Ակտիվ պատվերը չի գտնվել' });
   const location = { orderId, driverId: req.user.id, latitude, longitude, updatedAt: new Date().toISOString() };
   latestDriverLocations.set(orderId, location);
