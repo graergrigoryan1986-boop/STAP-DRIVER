@@ -7669,3 +7669,25 @@ body.driver-portal-mode #dashboard .driver-reference-screen{
 @keyframes stapSkipPulse{0%,100%{filter:brightness(.9);box-shadow:0 0 6px rgba(255,38,38,.22)}50%{filter:brightness(1.12);box-shadow:0 0 16px rgba(255,38,38,.6)}}
 @media(prefers-reduced-motion:reduce){.driver-order-offer .driver-offer-accept,.driver-order-offer .driver-offer-skip{animation:none!important}}
 @media(max-width:420px){.driver-order-offer{padding:11px!important;gap:10px!important}.driver-order-offer .driver-offer-vehicle-photo{height:185px!important}.driver-order-offer .driver-offer-point{padding:10px 9px!important}.driver-order-offer .driver-offer-point strong{font-size:15px!important}.driver-order-offer .driver-offer-accept{min-height:68px!important;height:68px!important;font-size:25px!important}.driver-order-offer .driver-offer-skip{min-height:58px!important;height:58px!important;font-size:22px!important}}
+
+
+/* Accessible extra-large driver order actions */
+.driver-order-offer .driver-offer-accept{
+  min-height:142px!important;height:142px!important;padding:18px!important;
+  border-width:4px!important;border-radius:22px!important;
+  font-size:clamp(38px,10vw,50px)!important;letter-spacing:.08em!important;
+  font-weight:1000!important;line-height:1.15!important;
+  box-shadow:0 0 0 4px rgba(255,225,92,.22),0 0 24px rgba(255,202,0,.55)!important;
+  touch-action:manipulation!important;
+}
+.driver-order-offer .driver-offer-skip{
+  min-height:92px!important;height:92px!important;padding:16px!important;
+  border-width:3px!important;border-radius:19px!important;
+  font-size:clamp(29px,7.5vw,36px)!important;font-weight:950!important;
+  line-height:1.15!important;letter-spacing:.03em!important;
+  touch-action:manipulation!important;
+}
+@media(max-width:420px){
+  .driver-order-offer .driver-offer-accept{min-height:132px!important;height:132px!important;font-size:clamp(36px,10vw,46px)!important}
+  .driver-order-offer .driver-offer-skip{min-height:86px!important;height:86px!important;font-size:clamp(28px,7.5vw,34px)!important}
+}
