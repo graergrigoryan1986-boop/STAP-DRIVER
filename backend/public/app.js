@@ -475,10 +475,8 @@ function connectRealtime(){
    customerLiveRefreshRunning=true;
    const scrollY=window.scrollY;
    const dashboard=$('#dashboard');
-   const activeContent=dashboard?.querySelector('[data-customer-content]:not([hidden])')?.dataset.customerContent||null;
    try{
     await customerView();
-    if(activeContent&&['orders','rating','profile'].includes(activeContent))setCustomerPanel(activeContent,false);
     requestAnimationFrame(()=>window.scrollTo({top:scrollY,left:0,behavior:'auto'}));
    }catch(error){console.warn('Customer live order refresh failed:',error.message)}
    finally{customerLiveRefreshRunning=false;}
