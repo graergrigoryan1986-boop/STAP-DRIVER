@@ -1,9 +1,19 @@
-/* Lightweight seasonal decoration shared by the website and WebView apps. */
+/* Seasonal decoration with automatic return to the standard theme.
+   Expiry: 2027-01-13 00:01:00 Asia/Yerevan (UTC+04:00). */
 (function(){
   'use strict';
   if(window.__stapWinterDecorLoaded)return;
   window.__stapWinterDecorLoaded=true;
+  var EXPIRES_AT=Date.UTC(2027,0,12,20,1,0);
+  var expiryCheck=null;
+  function removeWinter(){
+    document.querySelectorAll('.stap-winter-layer,.stap-winter-corner,.stap-winter-gold-star').forEach(function(node){node.remove();});
+    if(expiryCheck!==null){window.clearInterval(expiryCheck);expiryCheck=null;}
+    window.__stapWinterDecorExpired=true;
+  }
+  function isExpired(){return Date.now()>=EXPIRES_AT;}
   function mount(){
+    if(isExpired()){removeWinter();return;}
     if(!document.body||document.querySelector('.stap-winter-layer'))return;
     var layer=document.createElement('div');
     layer.className='stap-winter-layer';
@@ -34,7 +44,12 @@
     document.body.appendChild(layer);
     document.body.appendChild(corner);
     document.body.appendChild(star);
+    if(expiryCheck===null){
+      expiryCheck=window.setInterval(function(){if(isExpired())removeWinter();},15000);
+      document.addEventListener('visibilitychange',function(){if(!document.hidden&&isExpired())removeWinter();});
+    }
   }
+  if(isExpired()){removeWinter();return;}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
   else mount();
 })();
