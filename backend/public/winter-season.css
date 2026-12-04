@@ -64,3 +64,67 @@ body.stap-winter-active #driverWalletQuickButton::before{
  body.stap-winter-active .welcome-line .welcome-avatar::after,
  body.stap-winter-active #welcomeAvatar::after{top:4px;width:25px;height:5px}
 }
+
+
+/* Mobile customer home repair: keep the sidebar and hero stacked, never squeezed into columns. */
+@media(max-width:760px){
+  body.customer-user-mode #stapPublicHome .stap-home-layout,
+  body.authenticated #stapPublicHome .stap-home-layout{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-auto-flow:row!important;
+    align-items:stretch!important;
+    gap:12px!important;
+    width:calc(100% - 20px)!important;
+    max-width:560px!important;
+    margin:0 auto!important;
+  }
+  body.customer-user-mode #stapPublicHome .stap-home-sidebar,
+  body.customer-user-mode #stapPublicHome .stap-home-main,
+  body.authenticated #stapPublicHome .stap-home-sidebar,
+  body.authenticated #stapPublicHome .stap-home-main{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    grid-column:1/-1!important;
+  }
+  body.customer-user-mode #stapPublicHome .stap-home-main,
+  body.authenticated #stapPublicHome .stap-home-main{
+    min-height:400px!important;
+    padding:clamp(24px,7vw,38px) 18px!important;
+  }
+  #stapPublicHome .stap-home-nav:not([hidden]){
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    width:100%!important;
+    min-width:0!important;
+    gap:12px!important;
+  }
+  #stapPublicHome .stap-home-nav-group{
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    min-width:0!important;
+    gap:8px!important;
+  }
+  #stapPublicHome .stap-home-nav-group a{
+    display:flex!important;
+    align-items:center!important;
+    width:100%!important;
+    min-width:0!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    line-height:1.4!important;
+  }
+  #stapPublicHome .stap-main-sections-toggle{
+    width:min(100%,320px)!important;
+    min-height:44px!important;
+  }
+  #stapPublicHome .stap-main-sections-close{
+    width:100%!important;
+    min-height:40px!important;
+  }
+}
