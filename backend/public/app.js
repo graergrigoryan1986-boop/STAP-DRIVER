@@ -1001,7 +1001,7 @@ root.querySelectorAll('[data-rating-list]').forEach(b=>b.onclick=async()=>{try{c
 function bindCameraCaptureForm(form,fieldNames){
  const captured={};let activeStream=null;
  const sideNames=['front','back','left','right'];
- const sequential=form.id==='driverDocsForm'||form.hasAttribute('data-sequential-camera');
+ const sequential=true;
  const orderedNames=form.id==='driverDocsForm'?['front','back','passportFront','passportBack','selfie']:sideNames.every(name=>fieldNames.includes(name))?[...sideNames,...fieldNames.filter(name=>!sideNames.includes(name))]:fieldNames.slice();
  const tiles=Array.from(form.querySelectorAll('[data-camera-field]'));
  let stepIndex=0;
@@ -1035,7 +1035,7 @@ function bindCameraCaptureForm(form,fieldNames){
   }
   return '<svg viewBox="0 0 320 170" role="img" aria-label="Փաստաթղթի լուսանկարի օրինակ"><rect x="78" y="12" width="164" height="146" rx="12" fill="rgba(201,164,95,.10)" stroke="#e8d4aa" stroke-width="4"/><circle cx="119" cy="65" r="17" fill="none" stroke="#c9a45f" stroke-width="3"/><path d="M94 111q25-32 50 0M157 54h58M157 76h58M94 133h122" fill="none" stroke="#e8d4aa" stroke-width="3" stroke-linecap="round"/></svg>';
  };
- const names={front:form.id==='driverDocsForm'?'Վարորդական վկայականի դիմային կողմը':'Մեքենայի առջևի հատվածը',back:form.id==='driverDocsForm'?'Վարորդական վկայականի հետևի կողմը':'Մեքենայի հետևի հատվածը',left:'Մեքենայի ձախ կողմը',right:'Մեքենայի աջ կողմը',passportFront:'Տեխնիկական անձնագիր · Առջևի կողմ',vehicleCondition:'Մեքենայի ընդհանուր տեսքը',passportBack:'Անձնագրի գրանցման էջը',selfie:'Սելֆի'};
+ const names={front:form.id==='driverDocsForm'?'Վարորդական վկայականի ԱՌՋԵՎԻ ՆԿԱՐԸ':'Մեքենայի ԱՌՋԵՎԻ ՆԿԱՐԸ',back:form.id==='driverDocsForm'?'Վարորդական վկայականի ՀԵՏԵՎԻ ՆԿԱՐԸ':'Մեքենայի ՀԵՏԵՎԻ ՆԿԱՐԸ',left:'Մեքենայի ՁԱԽ ԿՈՂՄԻ ՆԿԱՐԸ',right:'Մեքենայի ԱՋ ԿՈՂՄԻ ՆԿԱՐԸ',passportFront:'Տեխնիկական անձնագրի ԱՌՋԵՎԻ ՆԿԱՐԸ',vehicleCondition:'Մեքենայի ԸՆԴՀԱՆՈՒՐ ՆԿԱՐԸ',passportBack:'Անձնագրի ՀԵՏԵՎԻ ՆԿԱՐԸ',selfie:'ԴԵՄՔԻ ՍԵԼՖԻ ՆԿԱՐԸ'};
  tiles.forEach(tile=>{
   const name=tile.dataset.cameraField,video=tile.querySelector('video'),preview=tile.querySelector('img'),status=tile.querySelector('.camera-capture-status');
   const start=tile.querySelector('[data-camera-start]'),take=tile.querySelector('[data-camera-take]'),retake=tile.querySelector('[data-camera-retake]');
@@ -1050,7 +1050,7 @@ function bindCameraCaptureForm(form,fieldNames){
    frame.append(guide,video,preview,start);
   }
   start.textContent='+';start.classList.add('camera-capture-plus');start.setAttribute('aria-label',names[name]+' լուսանկարել');
-  take.textContent='ՆԿԱՐԵԼ';take.classList.add('camera-capture-primary');retake.textContent='ԿՐԿԻՆ ՆԿԱՐԵԼ';
+  take.textContent='ՆԿԱՐԵԼ';take.classList.add('camera-capture-primary');retake.textContent='ԿՐԿԻՆ';
   start.addEventListener('click',async()=>{
    stopCamera();
    form.querySelectorAll('.camera-focus-active').forEach(active=>active.classList.remove('camera-focus-active'));
@@ -1090,7 +1090,7 @@ function bindCameraCaptureForm(form,fieldNames){
  function showNextButton(tile){
   let next=tile.querySelector('[data-camera-next]');
   if(!next){next=document.createElement('button');next.type='button';next.className='action camera-sequence-next';next.dataset.cameraNext='';tile.querySelector('.camera-capture-actions')?.append(next)}
-  next.textContent=stepIndex===orderedNames.length-1?'ՈՒՂԱՐԿԵԼ':'ՇԱՐՈՒՆԱԿԵԼ';
+  next.textContent=stepIndex===orderedNames.length-1?'ՈՒՂԱՐԿԵԼ':'ՀԱՋՈՐԴԸ';
   next.hidden=false;
   next.onclick=()=>{if(stepIndex<orderedNames.length-1){stepIndex++;updateSequence()}else{const submit=form.querySelector('button[type="submit"]');if(submit)form.requestSubmit(submit)}};
  }
@@ -1987,7 +1987,7 @@ async function pollDriverOpenOrders(){
 function notifyDriverOfNewOrders(orders){if(!orders.length)return;const toast=document.getElementById('driverNewOrderAlert')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'driverNewOrderAlert'}));toast.className='driver-new-order-alert';toast.innerHTML='<strong>ՆՈՐ ՊԱՏՎԵՐ</strong><span>'+(orders.length===1?'Ձեզ հասանելի է նոր պատվեր։':orders.length+' նոր պատվեր հասանելի է։')+'</span><small>Բացեք պատվերների բաժինը՝ մանրամասները տեսնելու համար</small>';toast.classList.add('visible');clearTimeout(driverAlertToastTimer);driverAlertToastTimer=setTimeout(()=>toast.classList.remove('visible'),15000);if(driverAlertSoundTimer)clearInterval(driverAlertSoundTimer);playSoftDriverOrderChime();let elapsed=0;driverAlertSoundTimer=setInterval(()=>{elapsed+=1000;if(elapsed>=15000){clearInterval(driverAlertSoundTimer);driverAlertSoundTimer=null;return}playSoftDriverOrderChime()},1000)}
 function vehicleInspectionMarkup(order,mode){
  const id=esc(order.id);
- return '<form class="vehicle-inspection-form vehicle-handover-simple driver-two-photo-check" data-vehicle-inspection="'+id+'" data-inspection-mode="HANDOVER" data-sequential-camera><h4>ՄԵՔԵՆԱՅԻ ՍՏՈՒԳՈՒՄ</h4><p class="driver-photo-instruction">Լուսանկարեք հերթով։ Յուրաքանչյուր նկարը կարող եք կրկնել կամ շարունակել։</p><div class="inspection-photo-grid camera-capture-grid"><div class="camera-capture-tile" data-camera-field="passportFront"><strong>1 · Տեխնիկական անձնագիր՝ առջևի կողմ</strong><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Տեխնիկական անձնագիր" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>+</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ ՆԿԱՐԵԼ</button></div></div><div class="camera-capture-tile" data-camera-field="vehicleCondition"><strong>2 · Մեքենայի ընդհանուր տեսքը</strong><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Մեքենայի ընդհանուր տեսքը" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>+</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ ՆԿԱՐԵԼ</button></div></div></div><label class="driver-clean-confirm"><input type="checkbox" name="inspectionClean" required> Հաստատում եմ՝ մեքենան զննված է, տեսանելի վնասվածքներ չկան։</label><button type="submit" class="action vehicle-inspection-submit driver-wide-action">ՈՒՂԱՐԿԵԼ ԼՈՒՍԱՆԿԱՐՆԵՐԸ</button><p class="message" data-inspection-message role="status"></p></form>';
+ return '<form class="vehicle-inspection-form vehicle-handover-simple driver-two-photo-check" data-vehicle-inspection="'+id+'" data-inspection-mode="HANDOVER" data-sequential-camera><h4>ՖՈՏՈՍՏՈՒԳՈՒՄ</h4><div class="inspection-photo-grid camera-capture-grid"><div class="camera-capture-tile" data-camera-field="vehicleCondition"><strong>Մեքենայի ԱՌՋԵՎԻ ՆԿԱՐԸ</strong><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Մեքենայի առջևի լուսանկար" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>+</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ</button></div></div><div class="camera-capture-tile" data-camera-field="passportFront"><strong>ՏԵԽՆԻԿԱԿԱՆ ԱՆՁՆԱԳՐԻ ԱՌՋԵՎԻ ՆԿԱՐԸ</strong><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Տեխնիկական անձնագրի առջևի լուսանկար" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>+</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ</button></div></div></div><label class="driver-clean-confirm"><input type="checkbox" name="inspectionClean" required> Հաստատում եմ՝ մեքենան զննված է, տեսանելի վնասվածքներ չկան։</label><button type="submit" class="action vehicle-inspection-submit driver-wide-action">ՈՒՂԱՐԿԵԼ</button><p class="message" data-inspection-message role="status"></p></form>';
 }
 
 /* Exact four-screen premium driver order presentation. */
