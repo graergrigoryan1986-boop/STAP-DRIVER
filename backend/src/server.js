@@ -401,6 +401,11 @@ app.get('/api/admin/wallet-settings',auth,permit('finance.manage'),asyncRoute(as
 app.put('/api/admin/wallet-settings',auth,permit('finance.manage'),asyncRoute(async(req,res)=>{const {minimumBalanceAmd}=z.object({minimumBalanceAmd:z.number().int().min(0).max(100000000)}).parse(req.body);const row=await prisma.siteContent.findUnique({where:{id:'main'}});const content={...(row?.content&&typeof row.content==='object'?row.content:{}),minDriverBalanceAmd:String(minimumBalanceAmd)};await prisma.siteContent.upsert({where:{id:'main'},create:{id:'main',content},update:{content}});res.json({success:true,minimumBalanceAmd,message:'Վարորդի նվազագույն հաշվեկշռի սահմանաչափը պահպանվեց։'});}));
 
 app.get('/api/me', auth, (req, res) => res.json({ user: { ...publicUser(req.user), dateOfBirth: req.user.dateOfBirth } }));
+app.get('/api/driver/vehicle-front-photo',auth,only('DRIVER'),asyncRoute(async(req,res)=>{
+ const driver=await prisma.user.findUnique({where:{id:req.user.id},select:{vehiclePhotosFront:true,approvedPeriodicVehicleFront:true,periodicVehicleVerificationStatus:true}});
+ const photo=driver?.periodicVehicleVerificationStatus==='APPROVED'&&driver.approvedPeriodicVehicleFront?driver.approvedPeriodicVehicleFront:driver?.vehiclePhotosFront;
+ res.json({photo:photo?'data:image/jpeg;base64,'+decryptPrivate(photo).toString('base64'):null});
+}));
 
 app.patch('/api/profile', auth, asyncRoute(async (req,res)=>{const input=z.object({name:z.string().trim().min(2).max(120).optional(),phone:z.string().trim().min(5).max(30).optional(),dateOfBirth:z.iso.date().or(z.literal('')).optional()}).parse(req.body);const data={...(input.name!==undefined?{name:input.name}:{}),...(input.phone!==undefined?{phone:input.phone}:{}),...(input.dateOfBirth!==undefined?{dateOfBirth:input.dateOfBirth?new Date(input.dateOfBirth+'T00:00:00.000Z'):null}:{})};if(!Object.keys(data).length)return res.status(400).json({error:'Փոփոխության տվյալներ չկան։'});const user=await prisma.user.update({where:{id:req.user.id},data});res.json({user:publicUser(user),message:'Անձնական տվյալները պահպանվեցին։'})}));
 
