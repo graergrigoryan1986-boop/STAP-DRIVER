@@ -204,33 +204,33 @@ function askAdminPhotoRejectionReason(){
 }
 function openAdminPhotoZoom(src,label){const overlay=document.createElement('div');overlay.className='admin-photo-zoom-overlay';overlay.innerHTML='<div class="admin-photo-zoom-toolbar"><strong></strong><button type="button" data-zoom-out aria-label="Փոքրացնել">−</button><button type="button" data-zoom-reset>100%</button><button type="button" data-zoom-in aria-label="Մեծացնել">＋</button><button type="button" data-zoom-close aria-label="Փակել">✕</button></div><div class="admin-photo-zoom-stage"><img alt=""></div>';overlay.querySelector('strong').textContent=label||'Լուսանկարի դիտում';const img=overlay.querySelector('img');img.src=src;img.alt=label||'Լուսանկար';let scale=1;const apply=()=>{img.style.transform='scale('+scale+')';overlay.querySelector('[data-zoom-reset]').textContent=Math.round(scale*100)+'%'};overlay.querySelector('[data-zoom-in]').onclick=()=>{scale=Math.min(4,scale+.25);apply()};overlay.querySelector('[data-zoom-out]').onclick=()=>{scale=Math.max(.5,scale-.25);apply()};overlay.querySelector('[data-zoom-reset]').onclick=()=>{scale=1;apply()};overlay.querySelector('[data-zoom-close]').onclick=()=>overlay.remove();overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});overlay.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.5,Math.min(4,scale+(e.deltaY<0?.15:-.15)));apply()},{passive:false});document.body.appendChild(overlay);}
 function enableAdminPhotoZoom(root){if(!root||root.dataset.photoZoomBound)return;root.dataset.photoZoomBound='1';root.addEventListener('click',event=>{const img=event.target.closest('img');if(img&&root.contains(img)&&img.src)openAdminPhotoZoom(img.src,img.alt||img.closest('figure')?.querySelector('figcaption')?.textContent||'Լուսանկար')})}
-function playOrderStatusTone(){
+function playNotificationBells(){
  try{
   const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
   orderStatusAudioContext=orderStatusAudioContext||new AudioCtx();
-  if(orderStatusAudioContext.state==='suspended'&&orderStatusAudioUnlocked)orderStatusAudioContext.resume();
-  if(orderStatusAudioContext.state!=='running')return;
-  const ctx=orderStatusAudioContext,now=ctx.currentTime;
-  const notes=[660,784,988,784,880,1046];
-  notes.forEach((frequency,index)=>{const start=now+index*.62,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.12,start+.045);gain.gain.exponentialRampToValueAtTime(.0001,start+.42);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+.45)});
- }catch(error){console.warn('Status sound failed',error)}
-}
-function playUrgentSelectionTone(){
- try{
-  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
-  orderStatusAudioContext=orderStatusAudioContext||new AudioCtx();
-  if(orderStatusAudioContext.state==='suspended'&&orderStatusAudioUnlocked)orderStatusAudioContext.resume();
-  if(orderStatusAudioContext.state!=='running')return;
-  const ctx=orderStatusAudioContext,now=ctx.currentTime;
-  [784,988,1175].forEach((frequency,index)=>{
-   const start=now+index*.105,osc=ctx.createOscillator(),gain=ctx.createGain();
-   osc.type='triangle';osc.frequency.setValueAtTime(frequency,start);
-   gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.055,start+.018);
-   gain.gain.exponentialRampToValueAtTime(.0001,start+.19);
-   osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+.2);
+  const ctx=orderStatusAudioContext;
+  if(ctx.state==='suspended'&&orderStatusAudioUnlocked)ctx.resume();
+  if(ctx.state!=='running')return;
+  const now=ctx.currentTime+.035;
+  // Public-domain Jingle Bells opening phrase, rendered as a soft bell chime.
+  const melody=[659.25,659.25,659.25,659.25,659.25,659.25,659.25,783.99,523.25,587.33,659.25,698.46,698.46,698.46,698.46,698.46,659.25,659.25,659.25,659.25,587.33,587.33,659.25,587.33,783.99];
+  const beat=.285;
+  melody.forEach((frequency,index)=>{
+   const at=now+index*beat;
+   [1,2.72,5.18].forEach((partial,harmonic)=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(frequency*partial,at);
+    const peak=[.075,.026,.009][harmonic];
+    gain.gain.setValueAtTime(.0001,at);
+    gain.gain.exponentialRampToValueAtTime(peak,at+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,at+.48);
+    osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.5);
+   });
   });
- }catch(error){console.warn('Urgent selection sound unavailable',error)}
+ }catch(error){console.warn('Notification bell sound failed',error)}
 }
+function playOrderStatusTone(){playNotificationBells()}
+function playUrgentSelectionTone(){playNotificationBells()}
 function showLiveNotification(data){
  const title=String(data?.title||'Նոր ծանուցում'),detail=String(data?.message||'');
  let toast=document.getElementById('orderStatusLiveToast');
