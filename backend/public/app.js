@@ -1589,7 +1589,6 @@ async function customerView(){
  const publishedServices=(serviceData.tariffs||[]).filter(item=>item.active!==false);
  $('#dashboard').innerHTML=`
   <section class="customer-current-order-section customer-order-section customer-active-order-top" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ԱԿՏԻՎ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
-  <section class="customer-order-section customer-available-orders-top" id="customerAvailableOrderSection"><div class="customer-panel-head"><h3>ԱՌԿԱ ՊԱՏՎԵՐՆԵՐ</h3><span class="customer-live-indicator">● ԹԱՐՄԱՑՎՈՒՄ Է</span></div><div id="customerAvailableOrders" class="stack"></div></section>
   <div class="customer-dashboard-layout">
    <div class="customer-dashboard-main">
   
@@ -1605,7 +1604,8 @@ async function customerView(){
    <button type="button" data-customer-panel="orders"><strong>▣</strong><span>Իմ պատվերները</span></button>
    <button type="button" data-customer-panel="profile"><strong>♙</strong><span>Անձնական էջ</span></button>
   </section>
-  <section class="customer-panel customer-step-panel" data-customer-content="tariff-details" hidden>
+
+  <section class="customer-order-section customer-available-orders-top" id="customerAvailableOrderSection"><div class="customer-panel-head"><h3>ԱՌԿԱ ՊԱՏՎԵՐՆԵՐ</h3><span class="customer-live-indicator">● ԹԱՐՄԱՑՎՈՒՄ Է</span></div><div id="customerAvailableOrders" class="stack"></div></section>  <section class="customer-panel customer-step-panel" data-customer-content="tariff-details" hidden>
    <div class="customer-panel-head"><h3 id="customerTariffTitle">Սակագնի պայմանները</h3><button type="button" class="customer-close" data-customer-close>Փակել ×</button></div>
    <div id="customerTariffInfo" class="customer-tariff-info"></div>
    <button type="button" class="primary customer-confirm-tariff" id="customerConfirmTariff">Հաստատել և շարունակել</button>
