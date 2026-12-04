@@ -147,7 +147,8 @@ window.addEventListener('pointerdown',unlockOrderStatusAudio,{passive:true});
 window.addEventListener('keydown',unlockOrderStatusAudio);
 
 function playDailyChristmasBells(){
- const today=new Date().toLocaleDateString('en-CA');
+ const date=new Date();
+ const today=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
  const key='stap_daily_christmas_bells_'+today;
  try{if(localStorage.getItem(key))return;}catch(_){}
  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
@@ -189,6 +190,7 @@ function playDailyChristmasBells(){
  else start();
 }
 window.addEventListener('pointerdown',playDailyChristmasBells,{once:true,passive:true});
+window.addEventListener('keydown',playDailyChristmasBells,{once:true});
 
 function askAdminPhotoRejectionReason(){
  return new Promise(resolve=>{
