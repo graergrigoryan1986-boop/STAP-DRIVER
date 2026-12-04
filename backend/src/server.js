@@ -2103,12 +2103,12 @@ app.patch('/api/admin/users/:id/block', auth, permit('users.manage'), asyncRoute
     if(reply)await send(reply);
     if(content.adminChatAvailability==='BUSY'&&first)await send('Հարգելի '+roleLabel+'․ ադմինիստրատորը այս պահին զբաղված է։ Ձեր հաղորդագրությունն ընդունված է, և պատասխան կստանաք մոտավորապես 8–10 ժամվա ընթացքում։');
     if(content.adminChatAvailability!=='BUSY'){
-      const receivedAt=new Date(incomingAt);
+      const queueSince=new Date();
       const timer=setTimeout(async()=>{
         try{
           let laterCount=0;
-          if(thread)laterCount=await prisma.chatThreadMessage.count({where:{threadId:thread.id,createdAt:{gt:receivedAt}}});
-          else laterCount=await prisma.chatMessage.count({where:{orderId,senderRole:{not:'ADMIN'},createdAt:{gt:receivedAt}}});
+          if(thread)laterCount=await prisma.chatThreadMessage.count({where:{threadId:thread.id,createdAt:{gt:queueSince}}});
+          else laterCount=await prisma.chatMessage.count({where:{orderId,createdAt:{gt:queueSince}}});
           if(laterCount===0)await send('Ձեր հաղորդագրությունն ընդունվել է և գտնվում է պատասխանների հերթում։ Ադմինիստրատորը կպատասխանի հնարավորինս շուտ։');
         }catch(error){console.error('[CHAT AUTO REPLY QUEUE]',error.message);}
       },5*60*1000);
