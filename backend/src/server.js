@@ -1358,10 +1358,21 @@ app.post('/api/orders/:id/delivery-accept',auth,only('DRIVER'),verifiedDriver,as
  res.json({order:maskDriverOrderEvidence(maskDriverOrderContacts(updated)),message:'Առաքանին ընդունվեց։ Կարող եք նշել՝ «Շարժվեցի»։'});
 }));
 
+app.post('/api/orders/:id/depart', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req,res)=>{
+  const order=await prisma.order.findFirst({where:{id:req.params.id,driverId:req.user.id,status:'ACCEPTED'},select:{id:true,serviceId:true}});
+  if(!order)return res.status(409).json({error:'Ճանապարհ ընկնելը հասանելի է միայն ընդունված պատվերի համար։'});
+  if(order.serviceId==='premium-delivery')return res.status(409).json({error:'Առաքման պատվերի ընթացքը կառավարվում է առանձին։'});
+  const changed=await prisma.order.updateMany({where:{id:order.id,driverId:req.user.id,status:'ACCEPTED'},data:{status:'EN_ROUTE'}});
+  const updated=await prisma.order.findUnique({where:{id:order.id}});
+  if(!changed.count)return res.status(409).json({error:'Պատվերի կարգավիճակը փոխվել է։ Թարմացրեք էջը։'});
+  emitOrderStatusChange(updated,'EN_ROUTE','Վարորդը ճանապարհ է ընկել դեպի պատվիրատուի հասցե։');
+  res.json({order:maskDriverOrderEvidence(maskDriverOrderContacts(updated)),message:'Ճանապարհը սկսվեց։'});
+}));
+
 app.post('/api/orders/:id/arrive', auth, only('DRIVER'), verifiedDriver, asyncRoute(async (req,res)=>{
   const orderType=await prisma.order.findFirst({where:{id:req.params.id,driverId:req.user.id},select:{serviceId:true}});
   if(orderType?.serviceId==='premium-delivery')return res.status(409).json({error:'Առաքման պատվերի համար օգտագործեք «Ստուգեցի և ընդունեցի առաքանին» քայլը։'});
-  const changed=await prisma.order.updateMany({where:{id:req.params.id,driverId:req.user.id,status:'ACCEPTED'},data:{status:'ARRIVED',arrivedAt:new Date()}});
+  const changed=await prisma.order.updateMany({where:{id:req.params.id,driverId:req.user.id,status:'EN_ROUTE'},data:{status:'ARRIVED',arrivedAt:new Date()}});
   const order=await prisma.order.findFirst({where:{id:req.params.id,driverId:req.user.id}});
   if(!order)return res.status(404).json({error:'Այս պատվերը կապված չէ ձեր վարորդական հաշվի հետ։'});
   if(order.status!=='ARRIVED')return res.status(409).json({error:'Պատվերի կարգավիճակը փոխվել է։ Թարմացրեք էջը։'});
