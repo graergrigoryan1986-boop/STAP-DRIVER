@@ -466,7 +466,24 @@ function connectRealtime(){
  if(!window.io||!token)return;
  if(realtimeSocket)realtimeSocket.disconnect();
  realtimeSocket=window.io({auth:{token},transports:['websocket','polling']});
- const refresh=()=>{/* Keep the current screen, open section, form values and scroll position intact on live events. */};
+ let customerLiveRefreshTimer=null,customerLiveRefreshRunning=false;
+ const refresh=()=>{
+  if(currentUser?.role!=='CUSTOMER')return;
+  if(customerLiveRefreshTimer)clearTimeout(customerLiveRefreshTimer);
+  customerLiveRefreshTimer=setTimeout(async()=>{
+   if(customerLiveRefreshRunning||document.hidden)return;
+   customerLiveRefreshRunning=true;
+   const scrollY=window.scrollY;
+   const dashboard=$('#dashboard');
+   const activeContent=dashboard?.querySelector('[data-customer-content]:not([hidden])')?.dataset.customerContent||null;
+   try{
+    await customerView();
+    if(activeContent&&['orders','rating','profile'].includes(activeContent))setCustomerPanel(activeContent,false);
+    requestAnimationFrame(()=>window.scrollTo({top:scrollY,left:0,behavior:'auto'}));
+   }catch(error){console.warn('Customer live order refresh failed:',error.message)}
+   finally{customerLiveRefreshRunning=false;}
+  },220);
+ };
  realtimeSocket.on('driver:balance-updated',data=>{if(currentUser?.role==='DRIVER'&&data?.driverId===currentUser.id&&Number.isFinite(Number(data.balanceAmd))){currentUser.balanceAmd=Number(data.balanceAmd);const amount=$('#driverBalanceAmount');if(amount)amount.textContent=money(currentUser.balanceAmd);refresh();}});
   realtimeSocket.on('order:status-changed',data=>{announceOrderStatus(data);refresh()});
   realtimeSocket.on('driver:location',data=>{if(currentUser?.role==='CUSTOMER'&&data?.orderId===activeCustomerTrackingOrderId)updateCustomerDriverMap(data);});
@@ -1573,10 +1590,10 @@ async function customerView(){
  const [mine,serviceData]=await Promise.all([api('/api/orders/mine'),api('/api/tariffs')]);
  const publishedServices=(serviceData.tariffs||[]).filter(item=>item.active!==false);
  $('#dashboard').innerHTML=`
+  <section class="customer-current-order-section customer-order-section customer-active-order-top" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑԻԿ ԱԿՏԻՎ ՊԱՏՎԵՐ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
   <section class="customer-order-section customer-available-orders-top" id="customerAvailableOrderSection"><div class="customer-panel-head"><h3>ԱՌԿԱ ՊԱՏՎԵՐՆԵՐ</h3><span class="customer-live-indicator">● ԹԱՐՄԱՑՎՈՒՄ Է</span></div><div id="customerAvailableOrders" class="stack"></div></section>
   <div class="customer-dashboard-layout">
    <div class="customer-dashboard-main">
-   <section class="customer-current-order-section customer-order-section" id="customerCurrentOrderSection"><div class="customer-panel-head"><h3>ԸՆԹԱՑՔԻ ՄԵՋ</h3><span class="customer-live-indicator">● ԱԿՏԻՎ</span></div><div id="customerCurrentOrder" class="stack"></div></section>
   
   <section id="customerServicePicker" class="customer-service-picker" aria-label="Ծառայության ընտրություն"><div class="customer-service-picker-heading"><h2>Պատվիրել ծառայություն</h2><p>Սկսելու համար սեղմեք կոճակը։ Այնուհետև ընտրեք հասանելի ծառայություններից մեկը։</p></div><button type="button" id="customerStartBooking" class="primary customer-start-booking">ՊԱՏՎԻՐԵԼ ԾԱՌԱՅՈՒԹՅՈՒՆ</button><div id="customerServiceChooser" hidden><div class="customer-service-picker-heading"><h3>Ընտրեք հասանելի ծառայությունը</h3></div><div id="customerTariffChoices" class="customer-tariff-choices"></div></div></section>
   <section class="customer-home-actions" aria-label="Հաճախորդի հիմնական բաժիններ">
@@ -1776,7 +1793,7 @@ async function customerView(){
  activeCustomerTrackingOrderId=null;
  const trackingOrder=activeCustomerOrders.find(order=>order.driverId&&['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(order.status));
  const activeSectionForMap=$('#customerCurrentOrderSection');
- if(trackingOrder&&activeSectionForMap){activeCustomerTrackingOrderId=trackingOrder.id;let mapPanel=document.createElement('section');mapPanel.className='stap-customer-live-map';mapPanel.innerHTML='<div class="stap-gps-map-heading"><strong>ՎԱՐՈՐԴԻ ՏԵՂԱԴՐՈՒԹՅՈՒՆԸ</strong><span id="customerGpsUpdated">Սպասում ենք GPS ազդանշանին…</span></div><div id="customerDriverMap" role="img" aria-label="Վարորդի ընթացիկ տեղադրությունը քարտեզի վրա"></div>';activeSectionForMap.appendChild(mapPanel);initializeCustomerDriverMap();if(realtimeSocket?.connected)realtimeSocket.emit('order:subscribe',trackingOrder.id);}
+ if(trackingOrder&&activeSectionForMap){activeCustomerTrackingOrderId=trackingOrder.id;let mapPanel=activeSectionForMap.querySelector('.stap-customer-live-map');if(!mapPanel){mapPanel=document.createElement('section');mapPanel.className='stap-customer-live-map';mapPanel.innerHTML='<div class="stap-gps-map-heading"><strong>ՎԱՐՈՐԴԻ ՏԵՂԱԴՐՈՒԹՅՈՒՆԸ</strong><span id="customerGpsUpdated">Սպասում ենք GPS ազդանշանին…</span></div><div id="customerDriverMap" role="img" aria-label="Վարորդի ընթացիկ տեղադրությունը քարտեզի վրա"></div>';activeSectionForMap.appendChild(mapPanel);}initializeCustomerDriverMap();if(realtimeSocket?.connected)realtimeSocket.emit('order:subscribe',trackingOrder.id);}
  const customerRatingValue=$('#customerRatingValue');if(customerRatingValue)customerRatingValue.textContent=Number.isFinite(Number(currentUser.rating))?Number(currentUser.rating).toFixed(1):'5.0';
  const customerProfileForm=$('#customerProfileForm');
  if(customerProfileForm)customerProfileForm.onsubmit=async e=>{
