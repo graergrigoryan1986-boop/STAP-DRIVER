@@ -7588,3 +7588,26 @@ body.driver-portal-mode #dashboard .driver-reference-screen{
 #dashboard .customer-active-order-top{position:relative!important;z-index:2!important;order:-10!important;width:100%!important;margin:0 auto 18px!important}
 #dashboard .customer-active-order-top:not([hidden]){display:block!important}
 #dashboard .customer-active-order-top .customer-order-ticket{border:1px solid rgba(215,177,105,.5)!important;border-radius:14px!important;overflow:hidden!important}
+
+/* Driver incoming offer layout follows the driver's A/B hand sketch. */
+.driver-order-offer{display:grid!important;gap:10px!important;padding:13px!important;border:1px solid rgba(215,177,105,.42)!important;border-radius:16px!important;background:linear-gradient(150deg,#191919,#090909)!important}
+.driver-order-offer .driver-offer-head{display:flex;align-items:center;justify-content:flex-end;min-height:22px;padding:0 2px 7px;border-bottom:1px solid rgba(215,177,105,.25)}
+.driver-order-offer .driver-offer-head strong{color:#d9b96f;font-size:11px;letter-spacing:.07em}
+.driver-order-offer .driver-offer-route{display:grid;grid-template-columns:1fr;gap:0}
+.driver-order-offer .driver-offer-point{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 5px;border-bottom:1px solid rgba(215,177,105,.24)}
+.driver-order-offer .driver-offer-letter{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #d8b66e;border-radius:50%;color:#f1d58f;font-size:18px;font-weight:950}
+.driver-order-offer .driver-offer-point>div{min-width:0}
+.driver-order-offer .driver-offer-point small{display:block;margin-bottom:3px;color:#c9ad72;font-size:10px;font-weight:850;letter-spacing:.045em}
+.driver-order-offer .driver-offer-point strong{display:block;color:#fff;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.driver-order-offer .driver-offer-urgent{justify-self:start;padding:5px 13px;border:1px solid rgba(242,94,72,.58);border-radius:8px;background:rgba(190,48,36,.12);color:#ff9b83;font-size:13px;font-weight:950;letter-spacing:.07em}
+.driver-order-offer .driver-offer-price{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 5px;border-bottom:1px solid rgba(215,177,105,.24)}
+.driver-order-offer .driver-offer-price span{color:#c9ad72;font-size:12px;font-weight:900;letter-spacing:.06em}
+.driver-order-offer .driver-offer-price strong{color:#f3d58b;font-size:24px;font-weight:950;white-space:nowrap}
+.driver-order-offer .driver-offer-accept{width:100%!important;min-height:58px!important;height:58px!important;margin:2px 0 0!important;border-radius:12px!important;background:linear-gradient(110deg,#f7df9d,#d4a84f)!important;border:1px solid #ffe7aa!important;color:#17120a!important;font-size:21px!important;font-weight:950!important;letter-spacing:.08em!important;animation:stapAcceptPulse 1.25s ease-in-out infinite;box-shadow:0 0 0 0 rgba(241,202,112,.48)!important}
+.driver-order-offer .driver-offer-accept.is-accepted{background:linear-gradient(110deg,#39c879,#16864b)!important;border-color:#75e4a4!important;color:#04180d!important;animation:none!important;box-shadow:0 0 15px rgba(43,202,113,.32)!important}
+.driver-order-offer .driver-offer-accept:disabled{animation:none!important;opacity:.58}
+.driver-order-offer .driver-offer-skip{justify-self:center;width:54%!important;min-height:36px!important;height:36px!important;margin:0 auto!important;padding:5px 10px!important;border:1px solid rgba(235,95,95,.35)!important;border-radius:9px!important;background:rgba(154,38,38,.10)!important;color:rgba(255,145,145,.78)!important;font-size:12px!important;font-weight:800!important;animation:stapSkipPulse 2.4s ease-in-out infinite}
+@keyframes stapAcceptPulse{0%,100%{filter:brightness(1);box-shadow:0 0 5px rgba(241,202,112,.16)}50%{filter:brightness(1.16);box-shadow:0 0 19px rgba(241,202,112,.62)}}
+@keyframes stapSkipPulse{0%,100%{border-color:rgba(235,95,95,.25);color:rgba(255,145,145,.65)}50%{border-color:rgba(235,95,95,.68);color:rgba(255,145,145,.96)}}
+@media(prefers-reduced-motion:reduce){.driver-order-offer .driver-offer-accept,.driver-order-offer .driver-offer-skip{animation:none!important}}
+@media(max-width:420px){.driver-order-offer{padding:11px!important;gap:8px!important}.driver-order-offer .driver-offer-point{padding:8px 3px}.driver-order-offer .driver-offer-point strong{font-size:14px}.driver-order-offer .driver-offer-price strong{font-size:22px}.driver-order-offer .driver-offer-accept{min-height:54px!important;height:54px!important;font-size:19px!important}}
