@@ -7691,3 +7691,28 @@ body.driver-portal-mode #dashboard .driver-reference-screen{
   .driver-order-offer .driver-offer-accept{min-height:132px!important;height:132px!important;font-size:clamp(36px,10vw,46px)!important}
   .driver-order-offer .driver-offer-skip{min-height:86px!important;height:86px!important;font-size:clamp(28px,7.5vw,34px)!important}
 }
+
+/* Simple driver home: two compact round status controls at top-left. */
+body.driver-user-mode #dashboard{position:relative;padding-top:6px}
+body.driver-user-mode #dashboard>.driver-availability-bar{display:flex!important;justify-content:flex-start!important;align-items:center!important;width:max-content!important;max-width:100%!important;margin:0 0 10px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+body.driver-user-mode #dashboard .driver-availability-actions{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important}
+body.driver-user-mode #dashboard .driver-mini-round{display:grid!important;place-items:center!important;width:43px!important;height:43px!important;min-width:43px!important;min-height:43px!important;padding:0!important;margin:0!important;border-radius:50%!important;border:2px solid #ef6565!important;background:#a52b2b!important;color:#fff!important;font-size:21px!important;line-height:1!important;box-shadow:0 2px 6px rgba(0,0,0,.25)!important;touch-action:manipulation!important}
+body.driver-user-mode #dashboard .driver-mini-round.active{background:#168a43!important;border-color:#42d879!important;color:#fff!important}
+body.driver-user-mode #dashboard .driver-mini-round:disabled{opacity:.55!important}
+body.driver-user-mode #dashboard .driver-screen-heading{display:none!important}
+body.driver-user-mode #welcome{font-size:0!important;line-height:0!important}
+body.driver-user-mode #welcome .driver-rating-tier{font-size:14px!important;line-height:1.2!important}
+body.driver-user-mode #welcome #driverPresenceDot,
+body.driver-user-mode #welcome #driverWalletQuickButton,
+body.driver-user-mode #welcome #driverOrderHistoryQuickButton{display:none!important}
+body.driver-user-mode #accountMeta{font-size:13px!important;line-height:1.3!important}
+body.driver-user-mode #appPanel .account-head{align-items:center!important;gap:8px!important}
+body.driver-user-mode #appPanel .welcome-line{align-items:center!important;gap:10px!important}
+body.driver-user-mode #appPanel #welcomeAvatar{width:58px!important;height:58px!important;min-width:58px!important;border-radius:50%!important}
+body.driver-user-mode #dashboard .driver-current-orders,
+body.driver-user-mode #dashboard .driver-pending-compact{margin:8px 0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+body.driver-user-mode #dashboard .driver-pending-tools,
+body.driver-user-mode #dashboard .driver-compact-section>h3{display:none!important}
+body.driver-user-mode #dashboard .driver-current-orders:has(>div:empty),
+body.driver-user-mode #dashboard .driver-pending-compact:has(#openOrders:empty){display:none!important}
+body.driver-user-mode #dashboard .driver-admin-data{font-size:14px!important}
