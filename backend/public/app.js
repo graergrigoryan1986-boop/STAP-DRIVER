@@ -2151,12 +2151,13 @@ function renderOrders(root,orders,kind){
    card='<article class="order driver-order-card driver-phase-card driver-rating-phase"><header><strong>ՊԱՏՎԵՐ №'+esc(String(o.orderCode||'----').padStart(4,'0'))+'</strong><span>✓ ԱՎԱՐՏՎԱԾ Է</span></header><form class="driver-feedback-form" data-completion-feedback="'+o.id+'"><h3>Գնահատեք ուղևորին</h3><p>Ընտրեք 1-ից 5 աստղ</p><div class="customer-star-picker driver-star-picker" role="radiogroup" aria-label="Գնահատական">'+[5,4,3,2,1].map(n=>'<label><input type="radio" name="score" value="'+n+'" '+(n===5?'checked':'')+'><span aria-label="'+n+' աստղ">★</span></label>').join('')+'</div>'+ratingReasonFields(driverRatingReasons)+'<label>Մեկնաբանություն<textarea name="comment" rows="2" maxlength="500" placeholder="Ըստ ցանկության"></textarea></label><button class="action driver-complete-btn" type="submit">ՈՒՂԱՐԿԵԼ ԳՆԱՀԱՏԱԿԱՆԸ</button></form></article>';
   }
   if(kind==='open'){
-   const orderTime=o.isUrgent?'⚡ ՇՏԱՊ':o.scheduleType==='NOW'?'ՀԻՄԱ':(o.scheduledAt?new Date(o.scheduledAt).toLocaleString('hy-AM',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'ՆԱԽՆԱԿԱՆ ԺԱՄԸ ՆՇՎԱԾ ՉԷ');
    const pickupDistrict=o.pickupDistrict||o.pickupAddress||'Նշված չէ';
    const destinationDistrict=o.destinationDistrict||o.destinationAddress||'Նշված չէ';
    return '<article class="driver-pending-card driver-swipe-order driver-order-offer" data-order-id="'+esc(o.id)+'">'+
-    '<div class="driver-offer-head"><strong>ՊԱՏՎԵՐ №'+esc(String(o.orderCode||'----').padStart(4,'0'))+'</strong><span class="'+(o.isUrgent?'urgent':'')+'">'+orderTime+'</span></div>'+
-    '<div class="driver-offer-route"><div><small>ՄԵԿՆԱՐԿ</small><strong>'+esc(pickupDistrict)+'</strong></div><div><small>ՎԵՐՋՆԱԿԵՏ</small><strong>'+esc(destinationDistrict)+'</strong></div></div>'+
+    '<div class="driver-offer-head"><strong>ՊԱՏՎԵՐ №'+esc(String(o.orderCode||'----').padStart(4,'0'))+'</strong></div>'+
+    '<div class="driver-offer-route"><div class="driver-offer-point"><span class="driver-offer-letter">A</span><div><small>ՈՐՏԵՂԻՑ · ՄԵԿՆԱՐԿԻ ՇՐՋԱՆ</small><strong>'+esc(pickupDistrict)+'</strong></div></div><div class="driver-offer-point"><span class="driver-offer-letter">B</span><div><small>ՈՒՐ · ԱՎԱՐՏԻ ՇՐՋԱՆ</small><strong>'+esc(destinationDistrict)+'</strong></div></div></div>'+
+    (o.isUrgent?'<div class="driver-offer-urgent">⚡ ՇՏԱՊ</div>':'')+
+    '<div class="driver-offer-price"><span>ԱՐԺԵՔԸ</span><strong>'+money(o.fareAmd)+'</strong></div>'+
     '<button type="button" class="action driver-accept-btn driver-offer-accept" data-accept="'+o.id+'" '+(o.serviceId==='premium-delivery'&&!currentUser?.driverDeliveryEnabled?'disabled title="Նախ ակտիվացրեք Առաքիչ ռեժիմը"':'')+'>ԸՆԴՈՒՆԵԼ</button>'+
     '<button type="button" class="action driver-reject-btn driver-offer-skip" data-skip="'+o.id+'">ԲԱՑ ԹՈՂՆԵԼ</button>'+
    '</article>';
@@ -2170,7 +2171,7 @@ function renderOrders(root,orders,kind){
  root.querySelectorAll('.driver-pending-head').forEach(head=>{head.style.cursor='pointer';head.addEventListener('click',event=>{if(event.target.closest('button'))return;head.querySelector('[data-toggle-order-details]')?.click()})});
  root.querySelectorAll('[data-toggle-order-details]').forEach(button=>button.onclick=()=>{const panel=button.closest('.driver-pending-card')?.querySelector('.driver-pending-details');if(!panel)return;panel.hidden=!panel.hidden;button.textContent=panel.hidden?'Մանրամասներ +':'Փակել մանրամասները −';button.setAttribute('aria-expanded',String(!panel.hidden))});
  root.querySelectorAll('[data-close-balance-hint]').forEach(b=>b.onclick=()=>b.closest('.driver-accept-balance-hint')?.remove());
- root.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>orderAction(b,'/api/orders/'+b.dataset.accept+'/accept'));
+ root.querySelectorAll('[data-accept]').forEach(b=>b.onclick=async()=>{b.classList.add('is-accepted');b.textContent='ԸՆԴՈՒՆՎԱԾ Է ✓';await orderAction(b,'/api/orders/'+b.dataset.accept+'/accept')});
  root.querySelectorAll('[data-driver-eta]').forEach(b=>b.onclick=async()=>{const id=b.dataset.driverEta,minutes=Number(b.dataset.minutes);b.disabled=true;try{await api('/api/orders/'+id+'/arrival-estimate',{method:'PATCH',body:JSON.stringify({minutes})});await driverView()}catch(error){message('#appMessage',error.message,true);b.disabled=false}});
  root.querySelectorAll('[data-customer-eta-response]').forEach(b=>b.onclick=async()=>{const id=b.dataset.customerEtaResponse,decision=b.dataset.decision,select=root.querySelector('[data-customer-eta-minutes="'+id+'"]');const requestedMinutes=Number(select?.value||0);b.disabled=true;try{await api('/api/orders/'+id+'/arrival-estimate-response',{method:'POST',body:JSON.stringify({decision,...(decision==='REQUEST_LONGER'?{requestedMinutes}:{})})});await customerView()}catch(error){message('#appMessage',error.message,true);b.disabled=false}});
  root.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>orderAction(b,'/api/orders/'+b.dataset.skip+'/skip'));
