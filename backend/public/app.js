@@ -249,7 +249,7 @@ function chatBodyMarkup(body){
   const trailing=url.match(/[),.!?;:։՝՛՞»]+$/u)?.[0]||'';
   if(trailing)url=url.slice(0,-trailing.length);
   if(!url)continue;
-  html+=esc(value.slice(last,match.index))+'<a class="stap-chat-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(url)+'</a>'+esc(trailing);
+  html+=esc(value.slice(last,match.index))+'<a class="stap-chat-link" href="'+esc(url)+'" target="_self">'+esc(url)+'</a>'+esc(trailing);
   last=match.index+raw.length;
  }
  html+=esc(value.slice(last));
