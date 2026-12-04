@@ -1317,7 +1317,8 @@ app.post('/api/orders/:id/inspection', auth, only('DRIVER'), verifiedDriver, asy
   const input=z.object({
     mode:z.literal('HANDOVER').default('HANDOVER'),
     checks:z.object({exteriorChecked:z.literal(true),vehicleMatches:z.literal(true)}),
-    passportPhotos:z.array(z.string().max(1800000).regex(/^data:image\/(jpeg|png|webp);base64,/)).length(2),
+    passportPhotos:z.array(z.string().max(1800000).regex(/^data:image\/(jpeg|png|webp);base64,/)).min(1).max(2),
+    vehicleConditionPhotos:z.array(z.string().max(1800000).regex(/^data:image\/(jpeg|png|webp);base64,/)).max(1).default([]),
     hasDamage:z.boolean(),
     damagePhotos:z.array(z.string().max(1800000).regex(/^data:image\/(jpeg|png|webp);base64,/)).max(5).default([])
   }).parse(req.body);
@@ -1326,6 +1327,7 @@ app.post('/api/orders/:id/inspection', auth, only('DRIVER'), verifiedDriver, asy
   if(input.mode==='HANDOVER'){
     if(order.status!=='ARRIVED'||order.vehicleInspectionPassed)return res.status(409).json({error:'Նախ սեղմեք «Տեղում եմ»։ Զննումը հասանելի է միայն տեղ հասնելուց հետո և մեկ անգամ։'});
     if(input.checks.exteriorChecked!==true||input.checks.vehicleMatches!==true)return res.status(400).json({error:'Հաստատեք մեքենայի արտաքին զննումը և համարանիշի նույնականացումը։'});
+    if(input.passportPhotos.length===1&&input.vehicleConditionPhotos.length!==1)return res.status(400).json({error:'Մեքենայի ընդհանուր տեսքի լուսանկարը պարտադիր է։'});
     if(input.hasDamage&&input.damagePhotos.length===0)return res.status(400).json({error:'Վնասվածք նշելու դեպքում առնվազն մեկ լուսանկար պարտադիր է։'});
     if(!input.hasDamage&&input.damagePhotos.length>0)return res.status(400).json({error:'Վնասվածքի լուսանկարները կցելուց առաջ նշեք վնասվածքի առկայությունը։'});
     const report={...input,driverId:req.user.id,driverName:req.user.name,orderId:order.id,orderCode:order.orderCode,recordedAt:new Date().toISOString(),ip:req.ip};
