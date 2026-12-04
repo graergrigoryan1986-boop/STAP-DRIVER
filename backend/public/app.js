@@ -145,6 +145,51 @@ function unlockOrderStatusAudio(){
 }
 window.addEventListener('pointerdown',unlockOrderStatusAudio,{passive:true});
 window.addEventListener('keydown',unlockOrderStatusAudio);
+
+function playDailyChristmasBells(){
+ const today=new Date().toLocaleDateString('en-CA');
+ const key='stap_daily_christmas_bells_'+today;
+ try{if(localStorage.getItem(key))return;}catch(_){}
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+ orderStatusAudioContext=orderStatusAudioContext||new AudioCtx();
+ const ctx=orderStatusAudioContext;
+ const start=()=>{
+  if(ctx.state!=='running')return;
+  try{if(localStorage.getItem(key))return;}catch(_){}
+  const now=ctx.currentTime+.08;
+  // Original festive major-key progression, voiced as soft sparkling bells.
+  const chords=[
+   [261.63,329.63,392.00,523.25],[220.00,261.63,329.63,440.00],
+   [174.61,220.00,261.63,349.23],[196.00,246.94,293.66,392.00],
+   [261.63,329.63,392.00,523.25],[196.00,246.94,293.66,392.00],
+   [220.00,261.63,329.63,440.00],[174.61,220.00,261.63,349.23],
+   [261.63,329.63,392.00,523.25],[293.66,349.23,440.00,587.33],
+   [196.00,246.94,293.66,392.00],[261.63,329.63,392.00,523.25]
+  ];
+  const bell=(frequency,at,velocity)=>{
+   [1,2.01,3.92].forEach((partial,index)=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(frequency*partial,at);
+    const level=velocity/(index===0?1:index===1?3.5:8);
+    gain.gain.setValueAtTime(.0001,at);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.0002,level),at+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,at+1.65);
+    osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+1.7);
+   });
+  };
+  chords.forEach((chord,index)=>{
+   const base=now+index*2.5;
+   chord.forEach((frequency,noteIndex)=>bell(frequency,base+noteIndex*.16,.055));
+   bell(chord[3]*2,base+.82,.035);
+   bell(chord[2]*2,base+1.35,.026);
+  });
+  try{localStorage.setItem(key,'1');}catch(_){}
+ };
+ if(ctx.state==='suspended')ctx.resume().then(start).catch(()=>{});
+ else start();
+}
+window.addEventListener('pointerdown',playDailyChristmasBells,{once:true,passive:true});
+
 function askAdminPhotoRejectionReason(){
  return new Promise(resolve=>{
   const reasons=['Նկարները լավ չեն երևում կամ անորակ են','Նկարները չեն համընկնում փաստաթղթերի հետ','Սխալ կամ թերի տվյալներ են ներկայացված','Պահանջվող լուսանկարներից մեկը բացակայում է','Կասկած կա կեղծված կամ խմբագրված լուսանկարի վերաբերյալ','Լուսանկարում այլ անձ կամ այլ մեքենա է','Այլ պատճառ'];
