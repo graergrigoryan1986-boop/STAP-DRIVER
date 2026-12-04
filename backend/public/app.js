@@ -224,15 +224,24 @@ function openStapPdfArchive(title,content){
  printWindow.document.close();
 }
 
+function chatAudioDataUrl(body){
+ const value=String(body||'').trim();
+ // Accept the current marker and older/imported messages that contain the data URI directly.
+ const match=value.match(/^(?:STAP_AUDIO\\s*:\\s*)?(data:audio\\/(?:webm|mp4|ogg|mpeg|wav)(?:;codecs=[a-z0-9.,_-]+)?;base64,[A-Za-z0-9+/=]+)$/i);
+ return match&&match[1].length<7000000?match[1]:null;
+}
+function chatBodyPreview(body){
+ const value=String(body||'').trim();
+ if(/^STAP_AUDIO\\s*:/i.test(value)||/^data:audio\\//i.test(value))return '🎙 Ձայնային հաղորդագրություն';
+ return value.slice(0,150);
+}
 function chatBodyMarkup(body){
- const value=String(body||'');
- if(value.startsWith('STAP_AUDIO:')){
-  const src=value.slice(11);
-  if(/^data:audio\/(?:webm|mp4|ogg|mpeg|wav)(?:;codecs=[a-z0-9.,_-]+)?;base64,[A-Za-z0-9+/=]+$/i.test(src)&&src.length<7000000){
-   return '<div class="stap-chat-audio" data-stap-audio-player><span>Ձայնային հաղորդագրություն</span><audio controls playsinline preload="metadata" controlslist="nodownload" data-stap-audio-src="'+esc(src)+'">Ձեր դիտարկիչը չի աջակցում ձայնային նվագարկմանը։</audio><button type="button" class="stap-audio-web-play" data-stap-audio-play data-stap-audio-src="'+esc(src)+'">▶ Լսել այլ նվագարկիչով</button><small class="stap-audio-fallback">Եթե հիմնական նվագարկիչը ձայն չի տալիս, սեղմեք «Լսել այլ նվագարկիչով»։</small></div>';
-  }
-  return '<p>Ձայնային հաղորդագրությունը հնարավոր չէ բացել։</p>';
+ const value=String(body||'').trim();
+ const src=chatAudioDataUrl(value);
+ if(src){
+  return '<div class="stap-chat-audio" data-stap-audio-player><span>🎙 Ձայնային հաղորդագրություն</span><audio controls playsinline preload="metadata" controlslist="nodownload" data-stap-audio-src="'+esc(src)+'">Ձեր դիտարկիչը չի աջակցում ձայնային նվագարկմանը։</audio><button type="button" class="stap-audio-web-play" data-stap-audio-play data-stap-audio-src="'+esc(src)+'">▶ Լսել այլ նվագարկիչով</button><small class="stap-audio-fallback">Եթե հիմնական նվագարկիչը ձայն չի տալիս, սեղմեք «Լսել այլ նվագարկիչով»։</small></div>';
  }
+ if(/^STAP_AUDIO\\s*:/i.test(value)||/^data:audio\\//i.test(value))return '<p>Ձայնային հաղորդագրությունը հնարավոր չէ բացել։ Խնդրում ենք կրկին ուղարկել ձայնը։</p>';
  return '<p>'+esc(value)+'</p>';
 }
 // Prepare the native player and provide a Web Audio fallback for Android WebViews
@@ -324,7 +333,7 @@ async function loadOrderChat(orderId){
  try{const data=await api('/api/orders/'+encodeURIComponent(orderId)+'/chat');if(activeChatOrderId!==orderId)return;list.innerHTML=(data.messages||[]).map(chatMessageMarkup).join('')||'<p class="stap-chat-empty">Հաղորդագրություններ դեռ չկան։ Գրեք առաջինը։</p>';list.scrollTop=list.scrollHeight;}
  catch(error){list.innerHTML='<p class="stap-chat-empty">'+esc(error.message||'Չհաջողվեց բեռնել չաթը։')+'</p>';}
 }
-function appendOrderChatMessage(item){if(!item||!item.orderId)return;const isOwn=String(item.senderId||'')===String(currentUser?.id||'');const activeModal=document.querySelector('#stapOrderChatModal');const isViewing=String(activeChatOrderId||'')===String(item.orderId)&&activeModal&&!activeModal.hidden;if(!isOwn&&!isViewing){const key=String(item.orderId);unreadChatByOrder.set(key,(unreadChatByOrder.get(key)||0)+1);updateChatUnreadBadge();const sender=item.sender?.name||({ADMIN:'Ադմին',DRIVER:'Վարորդ',CUSTOMER:'Հաճախորդ'}[item.senderRole]||'Նոր հաղորդագրություն');showLiveNotification({title:'ՆՈՐ ՆԱՄԱԿ · STAP ՉԱԹ',message:sender+': '+String(item.body||'').slice(0,150)});try{navigator.vibrate?.([120,60,120])}catch(_){}}if(String(item.orderId)!==String(activeChatOrderId||''))return;const list=document.querySelector('#stapChatMessages');if(!list)return;if(list.querySelector('.stap-chat-empty'))list.innerHTML='';if(!list.querySelector('[data-chat-message-id="'+item.id+'"]')){const holder=document.createElement('div');holder.innerHTML=chatMessageMarkup(item);const node=holder.firstElementChild;if(node){node.dataset.chatMessageId=item.id;list.appendChild(node);list.scrollTop=list.scrollHeight;}}}
+function appendOrderChatMessage(item){if(!item||!item.orderId)return;const isOwn=String(item.senderId||'')===String(currentUser?.id||'');const activeModal=document.querySelector('#stapOrderChatModal');const isViewing=String(activeChatOrderId||'')===String(item.orderId)&&activeModal&&!activeModal.hidden;if(!isOwn&&!isViewing){const key=String(item.orderId);unreadChatByOrder.set(key,(unreadChatByOrder.get(key)||0)+1);updateChatUnreadBadge();const sender=item.sender?.name||({ADMIN:'Ադմին',DRIVER:'Վարորդ',CUSTOMER:'Հաճախորդ'}[item.senderRole]||'Նոր հաղորդագրություն');showLiveNotification({title:'ՆՈՐ ՆԱՄԱԿ · STAP ՉԱԹ',message:sender+': '+chatBodyPreview(item.body)});try{navigator.vibrate?.([120,60,120])}catch(_){}}if(String(item.orderId)!==String(activeChatOrderId||''))return;const list=document.querySelector('#stapChatMessages');if(!list)return;if(list.querySelector('.stap-chat-empty'))list.innerHTML='';if(!list.querySelector('[data-chat-message-id="'+item.id+'"]')){const holder=document.createElement('div');holder.innerHTML=chatMessageMarkup(item);const node=holder.firstElementChild;if(node){node.dataset.chatMessageId=item.id;list.appendChild(node);list.scrollTop=list.scrollHeight;}}}
 async function openOrderChat(orderId,orderCode){
  activeChatOrderId=String(orderId);clearChatUnread(activeChatOrderId);
  let modal=document.querySelector('#stapOrderChatModal');
@@ -381,7 +390,7 @@ async function openGlobalChatInbox(){
   const contactOptions=contacts.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.name)+' · '+esc(u.phone||'Հեռախոս չկա')+' · '+(u.role==='ADMIN'?'Ադմին':u.role==='DRIVER'?'Վարորդ':'Հաճախորդ')+'</option>').join('');
   list.innerHTML=(currentUser.role==='ADMIN'?'<div class="stap-chat-new stap-admin-chat-search"><label>ԳՐԵԼ ՀԱՃԱԽՈՐԴԻՆ ԿԱՄ ՎԱՐՈՐԴԻՆ</label><input type="search" data-chat-contact-search placeholder="Փնտրել անունով կամ հեռախոսահամարով"><select data-chat-contact-select><option value="">Մուտքագրեք անունը կամ հեռախոսը</option>'+contactOptions+'</select><button type="button" data-create-direct-chat>ԳՐԵԼ</button></div>':(contacts.length?'<div class="stap-chat-new"><label>ԱԴՄԻՆԻՆ ԱՆՀԱՏԱԿԱՆ ՆԱՄԱԿ</label><button type="button" data-create-admin-chat data-recipient-id="'+esc(contacts[0].id)+'">ԴԻՄԵԼ ԱԴՄԻՆԻՆ</button></div>':''))+
    '<strong class="stap-chat-section-title">ԱՆՀԱՏԱԿԱՆ ՉԱԹԵՐ</strong>'+
-   (threads.length?threads.map(t=>'<button type="button" data-inbox-thread="'+esc(t.id)+'" data-other-name="'+esc(t.otherUser?.name||'')+'"><strong>'+esc(t.otherUser?.name||'Օգտատեր')+'</strong><span>'+esc(t.messages?.[0]?.body||'Նոր խոսակցություն')+'</span><small>'+(t.unreadCount?'<b class="stap-inline-unread">'+t.unreadCount+'</b> չկարդացած · ':'')+new Date(t.updatedAt).toLocaleString('hy-AM')+'</small></button>').join(''):'<p class="stap-chat-empty">Անհատական չատեր դեռ չկան։</p>')+
+   (threads.length?threads.map(t=>'<button type="button" data-inbox-thread="'+esc(t.id)+'" data-other-name="'+esc(t.otherUser?.name||'')+'"><strong>'+esc(t.otherUser?.name||'Օգտատեր')+'</strong><span>'+esc(chatBodyPreview(t.messages?.[0]?.body||'Նոր խոսակցություն'))+'</span><small>'+(t.unreadCount?'<b class="stap-inline-unread">'+t.unreadCount+'</b> չկարդացած · ':'')+new Date(t.updatedAt).toLocaleString('hy-AM')+'</small></button>').join(''):'<p class="stap-chat-empty">Անհատական չատեր դեռ չկան։</p>')+
    '<strong class="stap-chat-section-title">ՊԱՏՎԵՐԻ ՉԱԹԵՐ</strong>'+
    (orders.length?orders.map(order=>'<button type="button" data-inbox-order-chat="'+esc(order.id)+'" data-order-code="'+esc(String(order.orderCode||'----'))+'"><strong>Պատվեր №'+esc(String(order.orderCode||'----'))+'</strong><span>'+esc(order.pickupAddress||'—')+' → '+esc(order.destinationAddress||'—')+'</span><small>'+esc(({OPEN:'Սպասում է',ACCEPTED:'Ընդունված',ARRIVED:'Վարորդը տեղում է',IN_PROGRESS:'Ընթացքում',COMPLETED:'Ավարտված',CANCELLED:'Չեղարկված'}[order.status]||order.status||''))+' · '+new Date(order.createdAt).toLocaleString('hy-AM')+'</small></button>').join(''):'<p class="stap-chat-empty">Ակտիվ պատվերի չաթեր չկան։</p>');
  }catch(error){list.innerHTML='<p class="stap-chat-empty">'+esc(error.message||'Չհաջողվեց բեռնել խոսակցությունները։')+'</p>';}
