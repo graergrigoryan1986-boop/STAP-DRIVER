@@ -227,12 +227,12 @@ function openStapPdfArchive(title,content){
 function chatAudioDataUrl(body){
  const value=String(body||'').trim();
  // Accept the current marker and older/imported messages that contain the data URI directly.
- const match=value.match(/^(?:STAP_AUDIO\\s*:\\s*)?(data:audio\\/(?:webm|mp4|ogg|mpeg|wav)(?:;codecs=[a-z0-9.,_-]+)?;base64,[A-Za-z0-9+/=]+)$/i);
+ const match=value.match(/^(?:STAP_AUDIO\s*:\s*)?(data:audio\/(?:webm|mp4|ogg|mpeg|wav)(?:;codecs=[a-z0-9.,_-]+)?;base64,[A-Za-z0-9+/=]+)$/i);
  return match&&match[1].length<7000000?match[1]:null;
 }
 function chatBodyPreview(body){
  const value=String(body||'').trim();
- if(/^STAP_AUDIO\\s*:/i.test(value)||/^data:audio\\//i.test(value))return '🎙 Ձայնային հաղորդագրություն';
+ if(/^STAP_AUDIO\s*:/i.test(value)||/^data:audio\//i.test(value))return '🎙 Ձայնային հաղորդագրություն';
  return value.slice(0,150);
 }
 function chatBodyMarkup(body){
@@ -241,7 +241,7 @@ function chatBodyMarkup(body){
  if(src){
   return '<div class="stap-chat-audio" data-stap-audio-player><span>🎙 Ձայնային հաղորդագրություն</span><audio controls playsinline preload="metadata" controlslist="nodownload" data-stap-audio-src="'+esc(src)+'">Ձեր դիտարկիչը չի աջակցում ձայնային նվագարկմանը։</audio><button type="button" class="stap-audio-web-play" data-stap-audio-play data-stap-audio-src="'+esc(src)+'">▶ Լսել այլ նվագարկիչով</button><small class="stap-audio-fallback">Եթե հիմնական նվագարկիչը ձայն չի տալիս, սեղմեք «Լսել այլ նվագարկիչով»։</small></div>';
  }
- if(/^STAP_AUDIO\\s*:/i.test(value)||/^data:audio\\//i.test(value))return '<p>Ձայնային հաղորդագրությունը հնարավոր չէ բացել։ Խնդրում ենք կրկին ուղարկել ձայնը։</p>';
+ if(/^STAP_AUDIO\s*:/i.test(value)||/^data:audio\//i.test(value))return '<p>Ձայնային հաղորդագրությունը հնարավոր չէ բացել։ Խնդրում ենք կրկին ուղարկել ձայնը։</p>';
  return '<p>'+esc(value)+'</p>';
 }
 // Prepare the native player and provide a Web Audio fallback for Android WebViews
