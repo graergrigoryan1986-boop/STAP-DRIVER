@@ -242,7 +242,18 @@ function chatBodyMarkup(body){
   return '<div class="stap-chat-audio" data-stap-audio-player><span>🎙 Ձայնային հաղորդագրություն</span><audio controls playsinline preload="metadata" controlslist="nodownload" data-stap-audio-src="'+esc(src)+'">Ձեր դիտարկիչը չի աջակցում ձայնային նվագարկմանը։</audio><button type="button" class="stap-audio-web-play" data-stap-audio-play data-stap-audio-src="'+esc(src)+'">▶ Լսել այլ նվագարկիչով</button><small class="stap-audio-fallback">Եթե հիմնական նվագարկիչը ձայն չի տալիս, սեղմեք «Լսել այլ նվագարկիչով»։</small></div>';
  }
  if(/^STAP_AUDIO\s*:/i.test(value)||/^data:audio\//i.test(value))return '<p>Ձայնային հաղորդագրությունը հնարավոր չէ բացել։ Խնդրում ենք կրկին ուղարկել ձայնը։</p>';
- return '<p>'+esc(value)+'</p>';
+ const urlPattern=/https?:\/\/[^\s<>"']+/gi;
+ let html='',last=0,match;
+ while((match=urlPattern.exec(value))){
+  const raw=match[0];let url=raw;
+  const trailing=url.match(/[),.!?;:։՝՛՞»]+$/u)?.[0]||'';
+  if(trailing)url=url.slice(0,-trailing.length);
+  if(!url)continue;
+  html+=esc(value.slice(last,match.index))+'<a class="stap-chat-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(url)+'</a>'+esc(trailing);
+  last=match.index+raw.length;
+ }
+ html+=esc(value.slice(last));
+ return '<p>'+html+'</p>';
 }
 // Prepare the native player and provide a Web Audio fallback for Android WebViews
 // that cannot decode or render the browser's WAV audio control.
