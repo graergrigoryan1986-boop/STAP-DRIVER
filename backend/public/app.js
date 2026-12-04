@@ -493,6 +493,12 @@ function connectRealtime(){
   ['order:cancelled','order:accepted','order:fare-updated','order:completed','site-content:updated'].forEach(eventName=>realtimeSocket.on(eventName,refresh));
   realtimeSocket.on('connect',async()=>{if(currentUser?.role==='CUSTOMER'&&activeCustomerTrackingOrderId)realtimeSocket.emit('order:subscribe',activeCustomerTrackingOrderId);if(activeChatOrderId)realtimeSocket.emit('chat:subscribe',activeChatOrderId);if(activeDirectChatThreadId)realtimeSocket.emit('chat-thread:subscribe',activeDirectChatThreadId);try{const result=currentUser?.role==='ADMIN'?await api('/api/admin/orders/history'):await api('/api/orders/mine');(result.orders||[]).forEach(order=>{if(order?.id)realtimeSocket.emit('chat:subscribe',order.id)})}catch(error){console.warn('Chat room subscriptions:',error.message)}});
   if(realtimeFallbackTimer){clearInterval(realtimeFallbackTimer);realtimeFallbackTimer=null;}
+ if(currentUser?.role==='CUSTOMER'){
+  realtimeFallbackTimer=setInterval(()=>{
+   if(document.hidden||currentUser?.role!=='CUSTOMER'||customerLiveRefreshRunning)return;
+   refresh();
+  },10000);
+ }
  realtimeSocket.on('chat:message',appendOrderChatMessage);
   realtimeSocket.on('chat:thread-message',item=>{if(String(item.threadId)===String(activeDirectChatThreadId||'')){appendDirectChatMessage(item);}else if(String(item.senderId||'')!==String(currentUser?.id||'')){const key='thread:'+item.threadId;unreadChatByOrder.set(key,(unreadChatByOrder.get(key)||0)+1);updateChatUnreadBadge();showLiveNotification({title:'ՆՈՐ ՆԱՄԱԿ · STAP ՉԱԹ',message:(item.sender?.name||'Նոր հաղորդագրություն')+': '+String(item.body||'').slice(0,150)});}});
  realtimeSocket.on('rating:updated',()=>{});
@@ -1782,7 +1788,12 @@ async function customerView(){
  const customerVisibleOrders=(mine.orders||[]);
  renderOrders($('#myOrders'),customerVisibleOrders,'mine');
  const availableCustomerOrders=(mine.orders||[]).filter(order=>order.status==='OPEN');
- const inProgressCustomerOrders=(mine.orders||[]).filter(order=>['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(order.status)||(order.status==='COMPLETED'&&order.driver&&!order.ratings?.length));
+ const inProgressCustomerOrders=(Array.isArray(mine.orders)?mine.orders:[]).filter(order=>{
+  const status=String(order?.status||'').trim().toUpperCase();
+  const acceptedByDriver=Boolean(order?.driverId)&&Boolean(order?.acceptedAt)&&!['COMPLETED','CANCELLED'].includes(status);
+  return ['ACCEPTED','ARRIVED','IN_PROGRESS'].includes(status)||acceptedByDriver||
+   (status==='COMPLETED'&&order.driver&&!(order.ratings||[]).length);
+ }).sort((a,b)=>new Date(b.acceptedAt||b.updatedAt||b.createdAt||0)-new Date(a.acceptedAt||a.updatedAt||a.createdAt||0));
  const availableSection=$('#customerAvailableOrderSection');
  if(availableSection){availableSection.hidden=!availableCustomerOrders.length;renderOrders($('#customerAvailableOrders'),availableCustomerOrders,'customer-current');}
  const activeCustomerOrders=inProgressCustomerOrders;
