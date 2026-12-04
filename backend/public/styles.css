@@ -7743,3 +7743,24 @@ body.driver-user-mode #dashboard .driver-admin-data{font-size:14px!important}
 
 body.driver-user-mode #dashboard .driver-pending-compact[data-has-orders="false"],
 body.driver-user-mode #dashboard .driver-current-orders[data-has-active-orders="false"]{display:none!important}
+
+/* Driver dashboard cleanup: compact readable switches instead of oversized red circles. */
+body.driver-user-mode #dashboard>.driver-availability-bar{display:flex!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;margin:0 0 12px!important;padding:0 2px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+body.driver-user-mode #dashboard .driver-availability-actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:9px!important;width:100%!important}
+body.driver-user-mode #dashboard .driver-availability-actions .driver-mini-round{display:inline-flex!important;flex:0 1 auto!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:auto!important;min-width:112px!important;max-width:150px!important;height:36px!important;min-height:36px!important;padding:0 12px!important;margin:0!important;border:1px solid rgba(213,183,125,.58)!important;border-radius:999px!important;background:#17191a!important;color:#e9dfc9!important;font-size:11px!important;font-weight:900!important;line-height:1!important;letter-spacing:.04em!important;box-shadow:none!important;white-space:nowrap!important}
+body.driver-user-mode #dashboard .driver-availability-actions .driver-presence-switch.active{background:rgba(28,133,75,.2)!important;border-color:#36b879!important;color:#b9f2d0!important}
+body.driver-user-mode #dashboard .driver-availability-actions .driver-presence-switch:not(.active){background:rgba(117,79,40,.16)!important;border-color:#a98a52!important;color:#e8d4a6!important}
+body.driver-user-mode #dashboard .driver-availability-actions .driver-delivery-inline.active{background:rgba(28,133,75,.2)!important;border-color:#36b879!important;color:#b9f2d0!important}
+body.driver-user-mode #dashboard .driver-availability-actions .driver-delivery-inline:not(.active){background:#17191a!important;border-color:rgba(213,183,125,.48)!important;color:#d6c39b!important}
+body.driver-user-mode #dashboard .driver-toggle-dot{display:inline-block!important;width:8px!important;height:8px!important;flex:0 0 8px!important;border-radius:50%!important;background:#c49c55!important}
+body.driver-user-mode #dashboard .driver-presence-switch.active .driver-toggle-dot{background:#38d47d!important;box-shadow:0 0 8px rgba(56,212,125,.65)!important}
+body.driver-user-mode #dashboard .driver-availability-actions .driver-mini-round:disabled{opacity:.5!important}
+body.driver-user-mode #dashboard #driverReadyOrder:empty{display:none!important}
+body.driver-user-mode #dashboard .driver-current-orders:has(#driverAcceptedOrders:empty):has(#driverReadyOrder:empty){display:none!important}
+body.driver-user-mode #dashboard .driver-pending-compact:has(#openOrders .driver-orders-empty){margin:4px 0!important}
+body.driver-user-mode #dashboard .driver-orders-empty{margin:5px 0!important;padding:12px 10px!important;border:1px solid rgba(200,166,107,.22)!important;border-radius:12px!important;background:rgba(14,16,17,.72)!important;text-align:center!important}
+body.driver-user-mode #dashboard .driver-orders-empty>span{display:none!important}
+body.driver-user-mode #dashboard .driver-orders-empty strong{font-size:12px!important;color:#c8b78e!important}
+body.driver-user-mode #dashboard .driver-orders-empty small{display:none!important}
+body.driver-user-mode #dashboard .driver-availability-bar .delivery-elf-scene{pointer-events:none!important}
+@media(max-width:380px){body.driver-user-mode #dashboard .driver-availability-actions .driver-mini-round{min-width:0!important;max-width:none!important;flex:1 1 0!important;padding:0 8px!important}}
