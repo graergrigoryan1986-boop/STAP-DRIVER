@@ -1,4 +1,25 @@
 
+/* Driver accepted-order flow: one compact task per screen; no long-page scrolling. */
+(function(){
+ if(document.getElementById('stap-driver-order-step-style'))return;
+ const style=document.createElement('style');style.id='stap-driver-order-step-style';
+ style.textContent=`
+ .driver-order-step-wizard{display:grid;gap:12px;margin:12px 0;padding:12px;border:1px solid rgba(201,164,95,.28);border-radius:16px;background:rgba(201,164,95,.045);min-width:0}
+ .driver-order-step-progress{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(201,164,95,.2)}
+ .driver-order-step-title{font-size:13px;color:var(--gold,#d6b15c);letter-spacing:.03em}
+ .driver-order-step-count{font-size:10px;opacity:.7;white-space:nowrap;font-weight:800}
+ .driver-order-step-pages{min-width:0;min-height:90px}
+ .driver-order-step-page[hidden]{display:none!important}
+ .driver-order-step-page{display:grid;gap:12px;animation:driverPhasePageIn .18s ease-out}
+ .driver-order-step-controls{display:flex;justify-content:space-between;gap:10px}
+ .driver-order-step-controls button{min-height:42px;flex:1;margin:0;font-size:12px;padding:8px 10px}
+ .driver-phase-card>.driver-phase-extra,.driver-phase-card>.driver-phase-phone,.driver-phase-card>.driver-live-route-map,.driver-phase-card>.driver-route-sequence,.driver-phase-card>.driver-phase-destination,.driver-phase-card>.driver-photo-step,.driver-phase-card>[data-start],.driver-phase-card>[data-finish],.driver-phase-card>[data-arrive],.driver-phase-card>.driver-inspection-confirmed{margin-top:0}
+ @keyframes driverPhasePageIn{from{opacity:.55;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+ `;
+ document.head.appendChild(style);
+})();
+
+
 // Compact, horizontally swipeable driver order cards. Keep the rest of the dashboard untouched.
 (function(){
  if(document.getElementById('stap-driver-swipe-orders-style'))return;
@@ -1958,6 +1979,62 @@ function vehicleInspectionMarkup(order,mode){
  const id=esc(order.id);
  return '<form class="vehicle-inspection-form vehicle-handover-simple" data-vehicle-inspection="'+id+'" data-inspection-mode="HANDOVER"><header><span>STAP DRIVER · ՄԵՔԵՆԱՅԻ ԸՆԴՈՒՆՈՒՄ</span><h4>Մեքենայի արտաքին զննում և փաստաթղթի ստուգում</h4><p>Ընտրեք զննման արդյունքը։ Տեխնիկական անձնագրի երկու կողմերի լուսանկարները պարտադիր են։</p></header><div class="vehicle-inspection-choice-group"><label class="vehicle-inspection-choice"><input type="radio" name="inspectionResult" value="CLEAN" required><span>✓ Զննել եմ մեքենան․ թերություններ չկան, փաստաթուղթը համապատասխանում է ներկայացված մեքենային</span></label><label class="vehicle-inspection-choice"><input type="radio" name="inspectionResult" value="DAMAGE" required><span>⚠ Զննել եմ մեքենան․ կան տեսանելի թերություններ կամ վնասվածքներ</span></label></div><section class="handover-photo-section"><h5>ՏԵԽՆԻԿԱԿԱՆ ԱՆՁՆԱԳԻՐ · 2 ԼՈՒՍԱՆԿԱՐ</h5><p>Առջևի և հետևի կողմերը պետք է նկարահանվեն միայն տվյալ պահին բացված տեսախցիկով։ Պատկերասրահից ընտրել հնարավոր չէ։</p><div class="inspection-photo-grid passport-photo-grid camera-capture-grid"><div class="camera-capture-tile" data-camera-field="passportFront"><strong>Տեխնիկական անձնագիր · Առջևի կողմ</strong><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Տեխնիկական անձնագիր՝ առջև" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>ԲԱՑԵԼ ՏԵՍԱԽՑԻԿԸ</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ ՆԿԱՐԵԼ</button></div></div><div class="camera-capture-tile" data-camera-field="passportBack"><strong>Տեխնիկական անձնագիր · Հետևի կողմ</strong><p class="camera-capture-status">Լուսանկարը դեռ արված չէ</p><video class="camera-capture-video" playsinline autoplay muted hidden></video><img class="camera-capture-preview" alt="Տեխնիկական անձնագիր՝ հետև" hidden><div class="camera-capture-actions"><button type="button" class="action secondary" data-camera-start>ԲԱՑԵԼ ՏԵՍԱԽՑԻԿԸ</button><button type="button" class="action" data-camera-take hidden>ՆԿԱՐԵԼ</button><button type="button" class="action secondary" data-camera-retake hidden>ԿՐԿԻՆ ՆԿԱՐԵԼ</button></div></div></div></section><section class="handover-photo-section damage-toggle-section" data-damage-photo-area hidden><h5>ՎՆԱՍՎԱԾՔՆԵՐԻ ԼՈՒՍԱՆԿԱՐՆԵՐ · ՄԻՆՉԵՎ 5 ՀԱՏ</h5><p>Յուրաքանչյուր ընտրությունից հետո կարող եք ավելացնել հաջորդ նկարը․ նախորդները չեն ջնջվի։</p><div class="damage-photo-actions"><button type="button" data-open-damage-camera>📷 ՆԿԱՐԵԼ ՏԵՍԱԽՑԻԿՈՎ</button><button type="button" data-open-damage-gallery>🖼 ԸՆՏՐԵԼ ՊԱՏԿԵՐԱՍՐԱՀԻՑ</button></div><input type="file" name="damageCamera" accept="image/*" capture="environment" hidden><input type="file" name="damageGallery" accept="image/*" multiple hidden><div class="damage-photo-list" data-damage-file-list><small>Դեռ լուսանկար չի ընտրվել։</small></div><small data-damage-count>0 / 5 լուսանկար</small></section><small class="inspection-legal-note">Զննման արձանագրությունն ու լուսանկարները պահպանվում են պատվերի տվյալներում և հասանելի են ադմինիստրատորին։</small><button type="submit" class="action vehicle-inspection-submit">ՀԱՍՏԱՏԵԼ ԶՆՆՈՒՄՆ ՈՒ ԼՈՒՍԱՆԿԱՐՆԵՐԸ</button><p class="message" data-inspection-message role="status"></p></form>';
 }
+
+function enhanceDriverPhaseCards(root,kind){
+ if(kind!=='mine'||currentUser?.role!=='DRIVER'||!root)return;
+ root.querySelectorAll('.driver-phase-card').forEach(card=>{
+  if(card.dataset.phaseWizard==='ready')return;
+  const header=card.querySelector('header');if(!header)return;
+  const heading=(header.textContent||'').toLocaleUpperCase('hy-AM');
+  const take=(selector)=>card.querySelector(selector);
+  let groups=[];
+  if(heading.includes('ԸՆԴՈՒՆՎԱԾ')){
+   groups=[
+    ['Հաճախորդի տվյալներ',[take('.driver-phase-extra'),take('.driver-phase-phone')]],
+    ['Ճանապարհ դեպի հաճախորդ',[take('.driver-live-route-map')]],
+    ['Երթուղի և ժամանում',[take('.driver-route-sequence'),take('[data-arrive]')]]
+   ];
+  }else if(heading.includes('ՏԵՂՈՒՄ ԵՄ')){
+   groups=[
+    ['Հաճախորդ և նպատակակետ',[take('.driver-phase-phone'),take('.driver-phase-destination')]],
+    ['Մեքենայի զննում',[take('.driver-photo-step'),take('.driver-inspection-confirmed')]],
+    ['Սկսել ուղևորությունը',[take('[data-start]')]]
+   ];
+  }else if(heading.includes('ԸՆԹԱՑՔԻ ՄԵՋ')){
+   groups=[
+    ['Նպատակակետ',[take('.driver-phase-destination')]],
+    ['Ավարտել ուղևորությունը',[take('[data-finish]')]]
+   ];
+  }else return;
+  groups=groups.map(([title,nodes])=>({title,nodes:nodes.filter(Boolean)})).filter(group=>group.nodes.length);
+  if(groups.length<2)return;
+  const wizard=document.createElement('section');wizard.className='driver-order-step-wizard';wizard.setAttribute('aria-live','polite');
+  const progress=document.createElement('div');progress.className='driver-order-step-progress';
+  const title=document.createElement('strong');title.className='driver-order-step-title';
+  const count=document.createElement('span');count.className='driver-order-step-count';
+  progress.append(title,count);
+  const pages=document.createElement('div');pages.className='driver-order-step-pages';
+  groups.forEach((group,index)=>{
+   const page=document.createElement('section');page.className='driver-order-step-page';page.dataset.step=String(index);
+   group.nodes.forEach(node=>page.appendChild(node));
+   pages.appendChild(page);
+  });
+  const controls=document.createElement('div');controls.className='driver-order-step-controls';
+  const back=document.createElement('button');back.type='button';back.className='action secondary';back.textContent='← ՀԵՏ';
+  const next=document.createElement('button');next.type='button';next.className='action';next.textContent='ՀԱՋՈՐԴ ՔԱՅԼ →';
+  controls.append(back,next);wizard.append(progress,pages,controls);header.after(wizard);
+  let index=0;
+  const show=()=>{
+   [...pages.children].forEach((page,i)=>{page.hidden=i!==index;page.setAttribute('aria-hidden',String(i!==index))});
+   title.textContent=groups[index].title;count.textContent='ՔԱՅԼ '+(index+1)+' / '+groups.length;
+   back.hidden=index===0;next.hidden=index===groups.length-1;
+  };
+  back.addEventListener('click',()=>{if(index>0){index--;show()}});
+  next.addEventListener('click',()=>{if(index<groups.length-1){index++;show()}});
+  show();card.dataset.phaseWizard='ready';
+ });
+}
+
 function renderOrders(root,orders,kind){
  if(!root)return;
  if(kind==='mine'&&root.querySelector('[data-vehicle-inspection][data-dirty="true"],[data-completion-feedback][data-dirty="true"],[data-customer-rating][data-dirty="true"]'))return;
@@ -2028,6 +2105,7 @@ function renderOrders(root,orders,kind){
    if(kind==='mine'&&currentUser.role==='DRIVER'&&o.status==='COMPLETED'&&(o.ratings||[]).length)return '<details class="driver-completed-row"><summary><span class="driver-completed-id">#'+esc(String(o.orderCode||'----').padStart(4,'0'))+'</span><span class="driver-completed-route">'+esc(o.pickupAddress)+' → '+esc(o.destinationAddress)+'</span><strong class="driver-completed-price">'+money(o.fareAmd)+'</strong><span class="driver-completed-meta">'+(o.completedAt?new Date(o.completedAt).toLocaleString('hy-AM'):when)+' · Ավարտված</span><span class="driver-completed-toggle">Տեղեկություններ ＋</span></summary>'+card+'</details>';
   return card;
  }).join('');
+ enhanceDriverPhaseCards(root,kind);
  root.querySelectorAll('.driver-pending-head').forEach(head=>{head.style.cursor='pointer';head.addEventListener('click',event=>{if(event.target.closest('button'))return;head.querySelector('[data-toggle-order-details]')?.click()})});
  root.querySelectorAll('[data-toggle-order-details]').forEach(button=>button.onclick=()=>{const panel=button.closest('.driver-pending-card')?.querySelector('.driver-pending-details');if(!panel)return;panel.hidden=!panel.hidden;button.textContent=panel.hidden?'Մանրամասներ +':'Փակել մանրամասները −';button.setAttribute('aria-expanded',String(!panel.hidden))});
  root.querySelectorAll('[data-close-balance-hint]').forEach(b=>b.onclick=()=>b.closest('.driver-accept-balance-hint')?.remove());
