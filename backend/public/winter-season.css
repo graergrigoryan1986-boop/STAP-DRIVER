@@ -1,0 +1,38 @@
+/* STAP DRIVER — restrained Executive Luxury winter season */
+.stap-winter-layer{
+  position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden;
+  contain:layout paint;isolation:isolate;
+}
+.stap-winter-flake{
+  position:absolute;top:-8vh;left:var(--x);color:rgba(235,243,255,.78);
+  font:var(--size)/1 Georgia,serif;text-shadow:0 0 8px rgba(220,232,255,.28);
+  opacity:var(--opacity);animation:stapSnowFall var(--duration) linear var(--delay) infinite;
+  will-change:transform;
+}
+@keyframes stapSnowFall{
+  0%{transform:translate3d(0,-8vh,0) rotate(0deg)}
+  50%{transform:translate3d(var(--drift),52vh,0) rotate(180deg)}
+  100%{transform:translate3d(calc(var(--drift)*-.45),112vh,0) rotate(360deg)}
+}
+.stap-winter-corner{
+  position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+  z-index:9997;display:flex;align-items:flex-end;gap:5px;pointer-events:none;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,.48));opacity:.92;
+}
+.stap-winter-tree{font-size:clamp(23px,4vw,34px);line-height:1}
+.stap-winter-santa{font-size:clamp(21px,3.6vw,30px);line-height:1;transform:translateY(-2px)}
+.stap-winter-gold-star{
+  position:fixed;top:calc(env(safe-area-inset-top) + 76px);right:13px;z-index:9997;
+  color:#d8b56d;font-size:13px;opacity:.72;pointer-events:none;
+  text-shadow:0 0 9px rgba(216,181,109,.7);animation:stapStarGlow 3.8s ease-in-out infinite;
+}
+@keyframes stapStarGlow{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:.9;transform:scale(1.12)}}
+@media(max-width:600px){
+  .stap-winter-flake{color:rgba(235,243,255,.62)}
+  .stap-winter-corner{right:8px;bottom:calc(8px + env(safe-area-inset-bottom));gap:2px}
+  .stap-winter-gold-star{top:calc(env(safe-area-inset-top) + 68px);right:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .stap-winter-flake,.stap-winter-gold-star{animation:none!important}
+  .stap-winter-flake{top:var(--rest-y);opacity:.28}
+}
