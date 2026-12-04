@@ -7740,3 +7740,6 @@ body.driver-user-mode #dashboard .driver-compact-section>h3{display:none!importa
 body.driver-user-mode #dashboard .driver-current-orders:not(:has(>div:not(:empty))),
 body.driver-user-mode #dashboard .driver-pending-compact:has(#openOrders:empty){display:none!important}
 body.driver-user-mode #dashboard .driver-admin-data{font-size:14px!important}
+
+body.driver-user-mode #dashboard .driver-pending-compact[data-has-orders="false"],
+body.driver-user-mode #dashboard .driver-current-orders[data-has-active-orders="false"]{display:none!important}
