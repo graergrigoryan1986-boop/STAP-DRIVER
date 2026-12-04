@@ -7531,3 +7531,60 @@ body.stap-winter-active #driverDeliveryToggle .delivery-elf-scene.delivery-elf-d
  .driver-two-photo-check .camera-capture-frame img{height:205px}
  .driver-two-photo-check .camera-capture-plus{min-height:205px}
 }
+
+
+/* STAP DRIVER approved reference: four separate premium driver order screens */
+body.driver-user-mode #dashboard .driver-compact-section.driver-reference-active>h3,
+body.driver-portal-mode #dashboard .driver-compact-section.driver-reference-active>h3{display:none!important}
+body.driver-user-mode #dashboard .driver-reference-screen,
+body.driver-portal-mode #dashboard .driver-reference-screen{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+ padding:14px 13px 16px!important;border:1px solid rgba(229,194,119,.52)!important;border-radius:23px!important;
+ background:radial-gradient(ellipse at 50% 16%,rgba(216,177,94,.12),transparent 40%),linear-gradient(160deg,#141414,#070707 76%)!important;
+ box-shadow:0 15px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)!important;color:#f4f0e8!important;
+}
+.driver-reference-screen .driver-reference-brand{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:2px 4px 10px!important;border-bottom:1px solid rgba(222,188,111,.22)!important}
+.driver-reference-screen .driver-reference-logo{display:grid!important;justify-items:center!important;gap:0!important;min-width:0!important;flex:1!important;color:#e8c777!important;font-size:19px!important;font-weight:800!important;line-height:1!important}
+.driver-reference-screen .driver-reference-logo svg{width:128px!important;height:25px!important;display:block!important}
+.driver-reference-screen .driver-reference-online{font-size:11px!important;color:#eee!important;white-space:nowrap!important}
+.driver-reference-screen .driver-reference-online i{display:inline-block!important;width:9px!important;height:9px!important;margin-right:5px!important;border-radius:50%!important;background:#39df70!important;box-shadow:0 0 9px #39df70!important}
+.driver-reference-screen .driver-reference-progress{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:center!important;gap:0!important;padding:0 8px 4px!important;margin:0!important}
+.driver-reference-screen .driver-reference-progress span{position:relative!important;display:grid!important;place-items:center!important;width:22px!important;height:22px!important;margin:auto!important;border:2px solid #666!important;border-radius:50%!important;background:#111!important;color:#999!important;font-size:10px!important;font-weight:900!important}
+.driver-reference-screen .driver-reference-progress span:before{content:''!important;position:absolute!important;z-index:0!important;right:100%!important;top:8px!important;width:clamp(38px,16vw,68px)!important;height:2px!important;background:#555!important}
+.driver-reference-screen .driver-reference-progress span:first-child:before{display:none!important}
+.driver-reference-screen .driver-reference-progress span.done,.driver-reference-screen .driver-reference-progress span.current{border-color:#e9c979!important;color:#f3d78f!important;box-shadow:0 0 10px rgba(229,194,119,.45)!important}
+.driver-reference-screen .driver-reference-progress span.done:before,.driver-reference-screen .driver-reference-progress span.current:before{background:#dfbd70!important}
+.driver-reference-screen .driver-reference-heading{margin:0!important;text-align:center!important;color:#e8c77a!important;font-size:20px!important;line-height:1.25!important;font-weight:900!important;letter-spacing:.035em!important}
+.driver-reference-screen .driver-reference-check{display:grid!important;place-items:center!important;width:82px!important;height:82px!important;margin:2px auto 0!important;border:4px solid #e8c777!important;border-radius:50%!important;color:#f4d991!important;font-size:48px!important;line-height:1!important;box-shadow:0 0 24px rgba(228,190,102,.34),inset 0 0 15px rgba(228,190,102,.1)!important}
+.driver-reference-screen .driver-reference-facts{display:grid!important;gap:12px!important;padding:14px 15px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:17px!important;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018))!important}
+.driver-reference-screen .driver-reference-fact{display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important;font-size:15px!important;line-height:1.35!important;color:#f2eee5!important}
+.driver-reference-screen .driver-reference-fact i{flex:0 0 22px!important;color:#e9c879!important;font-style:normal!important;font-size:21px!important;text-align:center!important}
+.driver-reference-screen .driver-reference-fact strong{font-weight:600!important;overflow-wrap:anywhere!important}
+.driver-reference-screen .driver-reference-fact a{color:inherit!important;text-decoration:none!important}
+.driver-reference-screen .driver-reference-separator{height:1px!important;background:rgba(221,185,103,.35)!important}
+.driver-reference-screen .driver-reference-map{position:relative!important;min-height:185px!important;overflow:hidden!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:17px!important;background:linear-gradient(25deg,#252a2c,#343b3d 48%,#222729)!important}
+.driver-reference-screen .driver-reference-map svg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.driver-reference-screen .driver-reference-map-pill{position:absolute!important;right:10px!important;bottom:10px!important;padding:7px 12px!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:22px!important;background:rgba(8,8,8,.88)!important;color:#fff!important;font-size:13px!important}
+.driver-reference-screen .driver-reference-address{display:flex!important;align-items:flex-start!important;gap:12px!important;padding:0 10px!important;color:#f2eee5!important;font-size:14px!important;line-height:1.4!important}
+.driver-reference-screen .driver-reference-address i{font-style:normal!important;color:#edcc7d!important;font-size:25px!important}
+.driver-reference-screen .driver-reference-navigation{display:block!important;text-align:center!important;color:#e8c777!important;font-size:11px!important;font-weight:800!important;text-decoration:none!important}
+.driver-reference-screen .driver-reference-pin-art{display:grid!important;place-items:center!important;min-height:165px!important}
+.driver-reference-screen .driver-reference-pin-art svg{width:180px!important;height:150px!important;overflow:visible!important}
+.driver-reference-screen .driver-reference-arrival-facts{border:0!important;border-radius:0!important;border-top:1px solid rgba(221,185,103,.35)!important;border-bottom:1px solid rgba(221,185,103,.35)!important;background:transparent!important;padding:10px 5px!important;gap:9px!important}
+.driver-reference-screen .driver-reference-finish-art{display:grid!important;place-items:center!important;min-height:145px!important}
+.driver-reference-screen .driver-reference-finish-art svg{width:min(100%,360px)!important;height:145px!important;overflow:visible!important}
+.driver-reference-screen .driver-reference-action{width:100%!important;min-height:54px!important;margin:0!important;padding:11px 15px!important;border:1px solid #f5dfaa!important;border-radius:16px!important;background:linear-gradient(110deg,#f4d88f,#c99c47)!important;color:#17130a!important;font-size:15px!important;font-weight:950!important;letter-spacing:.025em!important;box-shadow:0 7px 20px rgba(201,155,67,.2)!important}
+.driver-reference-screen .driver-reference-action:after{content:'›';float:right;font-size:27px;line-height:18px}
+.driver-reference-screen .driver-reference-action:disabled{opacity:.48!important;filter:grayscale(.4)!important}
+.driver-reference-screen .driver-reference-inspection{padding:8px 10px!important;border:1px solid rgba(225,192,117,.25)!important;border-radius:13px!important;background:rgba(255,255,255,.025)!important;color:#e8c777!important}
+.driver-reference-screen .driver-reference-inspection summary{font-size:11px!important;font-weight:800!important}
+@media(max-width:420px){
+ body.driver-user-mode #dashboard .driver-reference-screen,body.driver-portal-mode #dashboard .driver-reference-screen{padding:12px 11px 13px!important;gap:12px!important}
+ .driver-reference-screen .driver-reference-heading{font-size:18px!important}
+ .driver-reference-screen .driver-reference-map{min-height:170px!important}
+ .driver-reference-screen .driver-reference-fact{font-size:14px!important}
+ .driver-reference-screen .driver-reference-action{min-height:51px!important;font-size:14px!important}
+}
+#dashboard .customer-active-order-top{position:relative!important;z-index:2!important;order:-10!important;width:100%!important;margin:0 auto 18px!important}
+#dashboard .customer-active-order-top:not([hidden]){display:block!important}
+#dashboard .customer-active-order-top .customer-order-ticket{border:1px solid rgba(215,177,105,.5)!important;border-radius:14px!important;overflow:hidden!important}
