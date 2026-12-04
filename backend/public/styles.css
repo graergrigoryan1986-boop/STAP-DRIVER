@@ -7393,3 +7393,19 @@ body.stap-winter-active #driverDeliveryToggle .delivery-elf-scene.delivery-elf-d
 @media(prefers-reduced-motion:reduce){
  body.stap-winter-active #driverDeliveryToggle .delivery-elf-scene *{animation-duration:.01ms!important}
 }
+
+
+/* Clickable links inside order and direct chats */
+.stap-chat-message .stap-chat-link{
+ color:#e2bd69!important;
+ text-decoration:underline!important;
+ text-decoration-thickness:1.5px!important;
+ text-underline-offset:3px!important;
+ font-weight:800!important;
+ overflow-wrap:anywhere!important;
+ word-break:break-word!important;
+ cursor:pointer!important;
+ pointer-events:auto!important;
+ -webkit-tap-highlight-color:rgba(226,189,105,.25);
+}
+.stap-chat-message .stap-chat-link:active{color:#fff0c2!important;opacity:.85}
