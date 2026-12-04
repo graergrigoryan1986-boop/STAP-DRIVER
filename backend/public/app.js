@@ -2057,6 +2057,7 @@ function driverReferencePhase(o,stage){
 
 function enhanceDriverPhaseCards(root,kind){
  if(kind!=='mine'||currentUser?.role!=='DRIVER')return;
+ const phaseParent=root.closest('.driver-compact-section');if(phaseParent)phaseParent.classList.toggle('driver-reference-active',Boolean(root.querySelector('.driver-reference-screen')));
  const styleId='stap-driver-premium-phase-style';
  if(!document.getElementById(styleId)){
   const style=document.createElement('style');style.id=styleId;
