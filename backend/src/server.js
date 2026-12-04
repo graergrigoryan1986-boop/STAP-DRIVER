@@ -1123,7 +1123,7 @@ app.get('/api/orders/open', auth, only('DRIVER'), verifiedDriver, asyncRoute(asy
 }));
 function maskDriverOrderEvidence(order){
  if(!order)return order;
- const trim=report=>report?{...report,photos:undefined,passportPhotos:undefined,damagePhotos:undefined,customerSignature:undefined,passportPhotoCount:Array.isArray(report.passportPhotos)?report.passportPhotos.length:0,damagePhotoCount:Array.isArray(report.damagePhotos)?report.damagePhotos.length:0}:null;
+ const trim=report=>report?{...report,photos:undefined,passportPhotos:undefined,vehicleConditionPhotos:undefined,damagePhotos:undefined,customerSignature:undefined,passportPhotoCount:Array.isArray(report.passportPhotos)?report.passportPhotos.length:0,vehicleConditionPhotoCount:Array.isArray(report.vehicleConditionPhotos)?report.vehicleConditionPhotos.length:0,damagePhotoCount:Array.isArray(report.damagePhotos)?report.damagePhotos.length:0}:null;
  return {...order,vehicleInspectionReport:trim(order.vehicleInspectionReport),vehicleReturnInspection:trim(order.vehicleReturnInspection)};
 }
 app.get('/api/orders/mine', auth, asyncRoute(async (req, res) => {
