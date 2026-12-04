@@ -1983,60 +1983,54 @@ function vehicleInspectionMarkup(order,mode){
 }
 
 function enhanceDriverPhaseCards(root,kind){
- return; // Driver stages now advance only after the actual action is completed.
+ if(kind!=='mine'||currentUser?.role!=='DRIVER')return;
+ const styleId='stap-driver-premium-phase-style';
+ if(!document.getElementById(styleId)){
+  const style=document.createElement('style');style.id=styleId;
+  style.textContent=`
+   .driver-phase-card{position:relative;overflow:hidden;border:1px solid rgba(213,174,96,.38)!important;border-radius:20px!important;background:radial-gradient(ellipse at 50% -25%,rgba(213,174,96,.15),transparent 58%),linear-gradient(155deg,#171717 0%,#090909 72%)!important;box-shadow:0 12px 34px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.045)!important;padding:16px!important}
+   .driver-phase-card>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px!important;border-bottom:1px solid rgba(213,174,96,.2)!important}
+   .driver-phase-card>header strong{color:#f1d28a!important;font-size:13px;letter-spacing:.06em}
+   .driver-phase-card>header span{color:#e4c477!important;font-size:11px;font-weight:850}
+   .driver-phase-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 16px}
+   .driver-phase-progress-step{display:grid;gap:6px;min-width:0;text-align:center}
+   .driver-phase-progress-line{height:4px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+   .driver-phase-progress-line>i{display:block;height:100%;border-radius:99px;background:#d8b565;box-shadow:0 0 10px rgba(216,181,101,.45)}
+   .driver-phase-progress-step small{font-size:9px;line-height:1.2;color:rgba(255,255,255,.58);white-space:normal}
+   .driver-phase-progress-step.is-done small,.driver-phase-progress-step.is-current small{color:#e7ca85}
+   .driver-phase-progress-step.is-current .driver-phase-progress-line{box-shadow:0 0 0 1px rgba(216,181,101,.32)}
+   .driver-phase-card .driver-simple-address{margin:14px 0;padding:15px;border:1px solid rgba(213,174,96,.2);border-radius:15px;background:rgba(255,255,255,.035)}
+   .driver-phase-card .driver-simple-address small{display:block;color:#c6a45d;font-size:10px;letter-spacing:.08em;margin-bottom:7px}
+   .driver-phase-card .driver-simple-address strong{display:block;color:#fff;font-size:17px;line-height:1.4}
+   .driver-phase-card .driver-phase-phone,.driver-phase-card .driver-simple-navigation{display:flex;align-items:center;justify-content:center;min-height:46px;margin:10px 0;padding:10px 12px;border:1px solid rgba(213,174,96,.26);border-radius:13px;background:rgba(255,255,255,.035);color:#f0d38e;font-weight:750;text-decoration:none}
+   .driver-phase-card .driver-wide-action{width:100%;min-height:52px;margin-top:14px;border:1px solid #f1d28a!important;border-radius:14px!important;background:linear-gradient(135deg,#f4d990,#c99b43)!important;color:#17130a!important;font-size:14px!important;font-weight:900!important;letter-spacing:.035em;box-shadow:0 7px 20px rgba(201,155,67,.2)}
+   .driver-phase-card .driver-photo-step{margin-top:12px;padding:13px;border:1px solid rgba(213,174,96,.2);border-radius:15px;background:rgba(255,255,255,.025)}
+   .driver-phase-card .driver-photo-step h4{color:#e8c979}
+   .driver-phase-card .driver-inspection-confirmed{margin:14px 0;padding:13px;border:1px solid rgba(78,190,123,.4);border-radius:12px;color:#83dfa8;background:rgba(35,120,70,.12);font-weight:800;text-align:center}
+   @media(max-width:420px){.driver-phase-card{padding:13px!important}.driver-phase-progress-step small{font-size:8px}.driver-phase-card .driver-simple-address strong{font-size:15px}}
+  `;
+  document.head.appendChild(style);
+ }
+ const stages=[{match:'ԸՆԴՈՒՆՎԱԾ',index:0},{match:'ՏԵՂՈՒՄ ԵՄ',index:1},{match:'ԸՆԹԱՑՔԻ ՄԵՋ',index:2},{match:'ԱՎԱՐՏՎԱԾ',index:3}];
+ const labels=['Ճանապարհ','Զննում','Ուղևորություն','Ավարտ'];
  root.querySelectorAll('.driver-phase-card').forEach(card=>{
-  if(card.dataset.phaseWizard==='ready')return;
-  const header=card.querySelector('header');if(!header)return;
+  if(card.dataset.premiumPhaseReady==='true')return;
+  const header=card.querySelector(':scope > header');if(!header)return;
   const heading=(header.textContent||'').toLocaleUpperCase('hy-AM');
-  const take=(selector)=>card.querySelector(selector);
-  let groups=[];
-  if(heading.includes('ԸՆԴՈՒՆՎԱԾ')){
-   groups=[
-    ['Հաճախորդի տվյալներ',[take('.driver-phase-extra'),take('.driver-phase-phone')]],
-    ['Ճանապարհ դեպի հաճախորդ',[take('.driver-live-route-map')]],
-    ['Երթուղի և ժամանում',[take('.driver-route-sequence'),take('[data-arrive]')]]
-   ];
-  }else if(heading.includes('ՏԵՂՈՒՄ ԵՄ')){
-   groups=[
-    ['Հաճախորդ և նպատակակետ',[take('.driver-phase-phone'),take('.driver-phase-destination')]],
-    ['Մեքենայի զննում',[take('.driver-photo-step'),take('.driver-inspection-confirmed')]],
-    ['Սկսել ուղևորությունը',[take('[data-start]')]]
-   ];
-  }else if(heading.includes('ԸՆԹԱՑՔԻ ՄԵՋ')){
-   groups=[
-    ['Նպատակակետ',[take('.driver-phase-destination')]],
-    ['Ավարտել ուղևորությունը',[take('[data-finish]')]]
-   ];
-  }else return;
-  groups=groups.map(([title,nodes])=>({title,nodes:nodes.filter(Boolean)})).filter(group=>group.nodes.length);
-  if(groups.length<2)return;
-  const wizard=document.createElement('section');wizard.className='driver-order-step-wizard';wizard.setAttribute('aria-live','polite');
-  const progress=document.createElement('div');progress.className='driver-order-step-progress';
-  const title=document.createElement('strong');title.className='driver-order-step-title';
-  const count=document.createElement('span');count.className='driver-order-step-count';
-  progress.append(title,count);
-  const pages=document.createElement('div');pages.className='driver-order-step-pages';
-  groups.forEach((group,index)=>{
-   const page=document.createElement('section');page.className='driver-order-step-page';page.dataset.step=String(index);
-   group.nodes.forEach(node=>page.appendChild(node));
-   pages.appendChild(page);
+  const stage=stages.find(item=>heading.includes(item.match));if(!stage)return;
+  const progress=document.createElement('div');progress.className='driver-phase-progress';progress.setAttribute('role','img');progress.setAttribute('aria-label','Պատվերի քայլ '+(stage.index+1)+'՝ '+labels[stage.index]);
+  labels.forEach((label,index)=>{
+   const item=document.createElement('div');item.className='driver-phase-progress-step'+(index<stage.index?' is-done':'')+(index===stage.index?' is-current':'');
+   const line=document.createElement('span');line.className='driver-phase-progress-line';
+   const fill=document.createElement('i');fill.style.width=index<=stage.index?'100%':'0%';line.appendChild(fill);
+   const caption=document.createElement('small');caption.textContent=label;item.append(line,caption);progress.appendChild(item);
   });
-  const controls=document.createElement('div');controls.className='driver-order-step-controls';
-  const back=document.createElement('button');back.type='button';back.className='action secondary';back.textContent='← ՀԵՏ';
-  const next=document.createElement('button');next.type='button';next.className='action';next.textContent='ՀԱՋՈՐԴ ՔԱՅԼ →';
-  controls.append(back,next);wizard.append(progress,pages,controls);header.after(wizard);
-  let index=0;
-  const show=()=>{
-   [...pages.children].forEach((page,i)=>{page.hidden=i!==index;page.setAttribute('aria-hidden',String(i!==index))});
-   title.textContent=groups[index].title;count.textContent='ՔԱՅԼ '+(index+1)+' / '+groups.length;
-   back.hidden=index===0;next.hidden=index===groups.length-1;
-  };
-  back.addEventListener('click',()=>{if(index>0){index--;show()}});
-  next.addEventListener('click',()=>{if(index<groups.length-1){index++;show()}});
-  show();card.dataset.phaseWizard='ready';
+  header.after(progress);
+  const action=card.querySelector('[data-arrive],[data-start],[data-finish],.vehicle-inspection-submit');
+  if(action){action.classList.add('driver-wide-action');action.dataset.autoAdvance='true';}
+  card.dataset.driverStage=String(stage.index+1);card.dataset.premiumPhaseReady='true';
  });
 }
-
 function renderOrders(root,orders,kind){
  if(!root)return;
  if(kind==='mine'&&root.querySelector('[data-vehicle-inspection][data-dirty="true"],[data-completion-feedback][data-dirty="true"],[data-customer-rating][data-dirty="true"]'))return;
@@ -2167,7 +2161,7 @@ function renderOrders(root,orders,kind){
  root.querySelectorAll('[data-customer-rating]').forEach(form=>form.onsubmit=e=>{e.preventDefault();const score=Number(new FormData(form).get('score'));const reasonTags=[...form.querySelectorAll('input[name="reasonTags"]:checked')].map(input=>input.value);if(score<=3&&!reasonTags.length){message('#appMessage','Ցածր գնահատականի դեպքում նշեք առնվազն մեկ պատճառ։',true);form.querySelector('[data-rating-reasons]')?.scrollIntoView({behavior:'smooth',block:'center'});return}const comment=form.elements.comment.value.trim();orderAction(form.querySelector('button[type="submit"]'),'/api/orders/'+form.dataset.customerRating+'/rate-driver',{score,reasonTags,comment})});
  root.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{if(confirm('Չեղարկե՞լ այս պատվերը։'))orderAction(b,'/api/orders/'+b.dataset.cancel+'/cancel')});
 }
-async function orderAction(button,url,body={}){const originalText=button?.textContent||'';try{if(button){button.disabled=true;if(url.endsWith('/accept'))button.textContent='Ընդունվում է…';else if(url.endsWith('/skip'))button.textContent='Մերժվում է…';else if(url.endsWith('/cancel'))button.textContent='Չեղարկվում է…'}const result=await api(url,{method:'POST',body:JSON.stringify(body)});if(currentUser.role==='DRIVER'&&Number.isInteger(result.balanceAmd))currentUser.balanceAmd=result.balanceAmd;message('#appMessage',result.commissionAmd>0?'Պատվերն ընդունվեց։ Միջնորդավճարը գանձվեց հաշվեկշռից։':result.message||'Պատվերի կարգավիճակը թարմացվեց։');if(currentUser.role==='DRIVER')await driverView();else await customerView()}catch(e){if(button){button.disabled=false;button.textContent=originalText}message('#appMessage',e.message||'Գործողությունը չհաջողվեց։ Կրկին փորձեք։',true)}}
+async function orderAction(button,url,body={}){const originalText=button?.textContent||'';try{if(button){button.disabled=true;if(url.endsWith('/accept'))button.textContent='Ընդունվում է…';else if(url.endsWith('/skip'))button.textContent='Մերժվում է…';else if(url.endsWith('/cancel'))button.textContent='Չեղարկվում է…';else if(url.endsWith('/arrive'))button.textContent='Հաստատվում է…';else if(url.endsWith('/start'))button.textContent='Մեկնարկում է…';else if(url.endsWith('/finish'))button.textContent='Ավարտվում է…'}const result=await api(url,{method:'POST',body:JSON.stringify(body)});if(currentUser.role==='DRIVER'&&Number.isInteger(result.balanceAmd))currentUser.balanceAmd=result.balanceAmd;message('#appMessage',result.commissionAmd>0?'Պատվերն ընդունվեց։ Միջնորդավճարը գանձվեց հաշվեկշռից։':result.message||'Պատվերի կարգավիճակը թարմացվեց։');if(currentUser.role==='DRIVER')await driverView();else await customerView()}catch(e){if(button){button.disabled=false;button.textContent=originalText}message('#appMessage',e.message||'Գործողությունը չհաջողվեց։ Կրկին փորձեք։',true)}}
 setInterval(()=>{if(currentUser?.role==='DRIVER'&&Date.now()>=driverScrollPauseUntil)pollDriverOpenOrders()},15000);
 setInterval(async()=>{if(!currentUser||document.hidden)return;try{if(currentUser.role==='ADMIN'&&$('[data-admin-online-count]')){const presence=await api('/api/admin/drivers'),drivers=presence.drivers||[],online=drivers.filter(x=>x.driverAvailability==='ONLINE').length,busy=drivers.filter(x=>x.driverAvailability==='BUSY').length;const a=$('[data-admin-online-count]'),b=$('[data-admin-busy-count]'),c=$('[data-admin-offline-count]');if(a)a.textContent=online;if(b)b.textContent=busy;if(c)c.textContent=Math.max(0,drivers.length-online-busy)}}catch(_){ }},15000);
 if(token)showApp();else setMode('login');
